@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מסלול חלוקה</title>
+<meta name="claude:search" content="A Hebrew mobile tool for a delivery driver: save delivery locations with their coordinates, then pick or paste the day's stops and get the shortest order to visit them. The route shows as a vertical road with numbered stops, each with Waze and Google Maps buttons and a done tick. Also known as a multi-stop route planner or route optimizer.">
+<meta name="theme-color" content="#262a31">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--ink:light-dark(#16191e,#eef0f3);--mute:light-dark(#5b6370,#9ca5b2);--card:light-dark(#f2f3f5,#1c2027);--line:light-dark(#dfe2e7,#2c313a);--road:#262a31;--btn:light-dark(#262a31,#3a414d);--yel:#ffc21a;--ok:light-dark(#0f7a4a,#4cc38a);--bad:light-dark(#b83229,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;padding:0 16px;cursor:pointer;font-weight:500;text-decoration:none;font-size:16px}
+button:disabled{opacity:.45;cursor:default}
+.b1{background:var(--yel);color:#16191e;font-weight:700}.b2{background:var(--btn);color:#fff}.b3{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.sm{padding:0 13px;font-size:15px}
+.big{width:100%;min-height:54px;font-size:18px;margin-top:16px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.mute{color:var(--mute);font-size:14px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:15;background:var(--road);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0;box-shadow:0 4px 14px #0003}
+html{scroll-padding-top:110px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.brand img{flex:none;width:clamp(52px,15vw,64px);height:auto}
+.bn{display:block;height:clamp(28px,7.6vw,36px);width:auto;max-width:100%;fill:#fff}
+header p{margin:0 0 10px;color:#ffd27a;font-size:14px}
+.lane{height:12px;background:repeating-linear-gradient(to left,var(--yel) 0 40px,transparent 40px 68px) center/100% 4px no-repeat,#1c1f25}
+</style>
+<header>
+  <div class="wrap"><div class="brand"><img src="data:image/webp;base64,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" alt="" width="80" height="80"><div><svg class="bn" viewBox="0 0 706.8 85.1" role="img" aria-label="פיצוחי אמונה"><path fill-rule="evenodd" d="M663.4 83.5C655.4 83.0 650.0 81.3 644.4 77.8C643.5 77.3 642.4 76.5 641.9 76.1C638.5 73.4 635.0 68.6 634.8 66.3C634.7 65.6 634.8 65.5 635.1 65.2C635.8 64.3 636.6 64.5 638.4 66.0C640.4 67.6 641.3 68.2 643.1 69.2C647.3 71.6 651.1 72.9 655.7 73.4C657.5 73.6 665.4 73.6 667.0 73.4C668.6 73.2 671.2 72.6 672.8 72.0C674.4 71.5 677.4 70.1 678.7 69.2C681.2 67.5 684.1 64.4 685.8 61.7C688.0 58.0 689.0 55.2 689.7 51.2C690.3 48.2 690.4 46.4 690.3 43.1C690.2 38.8 689.7 35.8 688.4 32.0C686.2 25.6 682.4 20.1 677.8 17.1C676.6 16.3 674.3 15.1 672.7 14.5C671.2 14.0 668.0 13.2 666.2 12.9C665.0 12.7 663.8 12.7 660.6 12.7C655.7 12.7 655.4 12.7 654.8 13.8C654.6 14.1 654.6 15.0 654.6 21.8C654.6 27.0 654.6 29.7 654.7 30.7C655.2 35.1 657.2 38.4 660.6 40.4C663.2 41.9 665.1 42.4 668.4 42.4C670.3 42.4 670.7 42.4 671.8 42.1C672.5 41.9 673.7 41.5 674.5 41.2C675.5 40.7 676.2 40.6 676.7 40.5C677.4 40.5 677.5 40.5 677.9 40.9C678.3 41.2 678.3 41.3 678.3 41.8C678.3 42.9 677.5 43.9 675.5 45.5C672.0 48.3 668.5 50.2 665.4 51.1C664.2 51.4 663.7 51.4 661.6 51.5C659.4 51.5 659.0 51.5 657.1 51.2C654.7 50.8 652.3 50.0 650.0 48.9C648.0 47.9 646.9 47.2 645.2 45.5C641.1 41.5 639.2 37.2 638.6 30.4C638.5 28.3 638.5 5.2 638.6 4.8C638.9 4.0 639.6 3.6 641.0 3.3C643.6 2.8 657.6 2.2 663.9 2.3C668.6 2.4 670.5 2.6 674.6 3.4C678.5 4.2 680.4 4.9 684.1 6.5C689.2 8.8 694.9 13.3 698.0 17.5C701.8 22.7 703.7 27.0 704.9 33.3C706.2 40.5 706.2 47.2 704.7 54.3C704.2 56.7 703.5 59.2 702.8 60.9C701.7 63.5 699.0 68.2 697.4 70.2C694.2 74.1 689.2 77.9 684.4 80.1C682.1 81.1 678.7 82.2 676.8 82.7C673.2 83.5 672.6 83.5 668.2 83.6C665.9 83.6 663.8 83.6 663.4 83.5ZM611.9 56.3C610.9 55.6 610.0 54.0 608.8 50.7C607.0 46.0 606.2 42.6 605.6 38.4C605.0 34.4 604.9 33.3 604.9 26.6C604.9 20.3 604.9 20.2 605.3 17.9C606.0 12.9 607.5 8.1 609.6 3.8C611.0 0.8 611.6 0.2 612.9 0.3C614.0 0.4 614.8 1.3 616.3 4.1C617.5 6.2 617.6 6.5 618.6 10.0C619.7 13.7 620.2 16.1 620.8 21.1C621.2 24.0 621.1 31.5 620.8 34.6C620.2 39.8 619.4 43.5 618.0 47.6C616.5 51.9 615.2 54.9 614.4 55.9C613.7 56.7 612.8 56.9 611.9 56.3ZM526.5 81.4C525.3 81.1 524.8 80.5 524.9 79.4C525.0 78.5 525.5 77.7 526.3 76.8C527.3 75.7 528.3 75.0 530.0 74.2C531.8 73.2 533.2 72.7 536.8 71.7C540.0 70.8 543.9 70.1 547.1 69.9C548.3 69.8 553.1 69.7 558.8 69.8C564.1 69.8 568.6 69.7 568.9 69.7C569.5 69.6 569.9 69.2 569.9 68.8C569.9 68.1 567.8 65.7 562.0 59.5C560.0 57.5 554.9 51.7 553.2 49.6C552.7 49.0 551.7 47.9 551.1 47.2C550.4 46.4 549.3 45.1 548.6 44.2C547.9 43.4 546.9 42.2 546.4 41.6C545.8 41.0 545.1 40.1 544.7 39.6C544.3 39.0 543.6 38.1 543.1 37.6C542.7 37.0 541.7 35.7 540.9 34.7C540.1 33.7 539.1 32.4 538.7 31.9C536.9 29.7 534.2 25.6 532.1 22.1C531.3 20.6 529.8 17.7 527.6 12.9C526.2 9.9 524.5 5.2 524.5 4.2C524.5 2.9 525.6 2.2 527.3 2.5C528.3 2.7 529.2 3.0 531.7 4.2C534.1 5.4 535.9 6.7 538.2 8.7C539.1 9.5 540.7 10.9 541.7 11.8C545.1 14.8 547.4 17.3 551.3 22.2C555.2 27.0 557.7 30.0 558.4 30.9C559.6 32.1 560.6 32.3 561.5 31.3C562.0 30.8 562.9 28.9 563.6 26.8C566.0 19.9 567.7 16.9 571.4 13.1C574.9 9.5 578.3 6.9 582.5 4.8C586.8 2.7 589.3 2.0 590.3 2.8C591.0 3.3 591.2 3.7 591.2 4.5C591.1 5.6 590.9 6.7 590.0 9.2C588.5 13.5 586.2 18.6 584.2 22.1C582.8 24.5 580.1 27.8 578.1 29.6C575.6 31.7 571.4 34.7 568.1 36.5C566.6 37.4 565.7 38.1 565.6 38.6C565.4 39.1 565.8 39.7 567.0 41.2C567.6 41.9 568.6 43.1 569.2 43.9C569.8 44.7 570.9 46.1 571.7 47.0C573.5 49.1 576.5 53.2 578.0 55.4C578.7 56.4 579.6 57.7 580.0 58.4C582.0 61.3 584.0 64.5 585.0 66.4C585.6 67.5 586.3 68.9 586.7 69.4C587.9 71.6 589.1 74.3 589.3 75.4C589.7 77.2 589.2 78.8 587.9 80.1C587.1 80.9 586.5 81.2 585.0 81.4C583.9 81.5 527.2 81.5 526.5 81.4ZM504.3 83.2C503.5 82.8 503.0 82.2 502.3 80.7C500.5 77.1 499.1 71.4 497.9 63.2C497.6 61.3 497.6 60.3 497.5 55.2C497.3 46.2 497.4 26.9 497.7 23.9C498.0 19.5 498.6 15.5 499.5 12.2C500.2 9.4 500.4 8.8 501.2 6.5C503.1 1.5 504.3 0.2 505.9 0.9C507.2 1.5 508.8 5.1 510.4 10.6C512.0 16.4 512.4 18.9 512.8 26.4C513.0 29.5 513.0 32.6 513.0 44.3C512.9 59.1 512.9 59.8 512.3 64.4C511.9 67.7 511.5 69.6 510.7 72.7C509.7 76.2 509.3 77.7 508.5 79.5C507.4 82.3 506.6 83.3 505.4 83.4C505.0 83.5 504.8 83.4 504.3 83.2ZM469.8 83.2C469.0 82.8 468.1 81.5 467.0 78.9C465.6 75.5 464.6 71.7 463.9 67.3C463.1 62.2 463.0 58.8 463.0 47.1C463.1 37.5 463.0 37.0 462.3 33.4C461.7 30.2 460.2 26.7 458.4 23.9C457.5 22.5 454.8 19.8 452.9 18.4C450.9 16.8 447.7 15.3 445.1 14.7C441.8 13.8 440.7 13.7 436.5 13.7C431.8 13.6 428.2 13.8 427.6 14.1C427.4 14.2 427.1 14.4 426.9 14.7C426.7 15.1 426.7 15.5 426.6 38.4L426.6 61.8L426.1 64.9C425.9 66.6 425.6 68.5 425.5 69.2C424.7 73.1 422.6 79.7 421.5 81.3C419.9 83.9 417.9 83.9 416.4 81.2C415.9 80.2 414.8 77.3 414.2 75.5C413.1 72.0 412.1 66.1 411.5 60.4C411.2 58.0 411.2 57.7 411.2 31.6C411.2 8.1 411.2 5.1 411.4 4.8C411.9 3.9 412.5 3.6 414.6 3.6C415.4 3.6 417.7 3.6 419.6 3.5C442.1 2.7 444.9 2.8 451.9 4.5C457.2 5.8 461.5 7.7 464.7 9.9C469.6 13.5 473.5 18.4 475.5 23.5C476.4 25.8 477.6 29.8 478.1 32.7L478.4 34.4L478.5 46.1C478.5 55.9 478.5 58.1 478.3 59.8C477.6 66.8 477.2 69.5 475.9 73.9C474.2 79.9 473.0 82.4 471.4 83.1C470.9 83.4 470.3 83.4 469.8 83.2ZM384.2 56.4C383.2 55.9 382.6 54.7 381.4 51.5C379.1 45.2 377.9 40.2 377.4 35.4C377.2 33.4 377.0 26.2 377.1 24.4C377.4 17.2 379.1 10.0 381.8 4.4C382.9 2.1 383.6 1.1 384.5 0.7C386.0 0.1 387.1 1.2 389.0 5.0C390.5 8.1 392.1 13.9 392.7 18.2C393.2 22.3 393.3 23.8 393.2 28.4C393.1 34.1 392.7 38.8 391.7 42.9C390.3 49.4 387.7 55.7 386.0 56.6C385.5 56.8 384.8 56.8 384.2 56.4ZM264.0 83.1C263.1 82.6 262.5 81.7 261.5 79.1C259.5 73.9 258.3 68.3 257.5 60.6C257.4 58.8 257.3 56.4 257.3 40.7C257.2 17.9 257.3 16.0 258.3 10.8C259.0 7.3 259.8 5.1 261.1 2.8C262.0 1.3 262.7 0.5 263.3 0.2C264.0 -0.1 264.5 -0.1 265.1 0.2C265.7 0.6 266.1 1.0 267.3 2.8C269.4 6.0 270.5 7.5 273.3 10.6C275.4 13.0 279.8 17.2 282.9 19.9C284.4 21.1 286.3 22.8 287.3 23.7C292.6 28.3 294.1 29.5 295.8 30.6C296.8 31.2 297.6 31.4 298.1 31.1C298.5 30.9 298.9 29.9 299.6 27.4C300.4 23.9 301.3 21.6 302.7 19.1C304.1 16.5 305.0 15.3 307.7 12.5C311.2 8.9 315.2 6.3 321.2 3.7C324.2 2.4 326.1 2.3 326.9 3.4C327.4 4.1 327.3 5.0 326.3 7.9C324.6 13.0 322.6 17.6 320.7 20.8C317.7 25.7 313.0 30.3 306.9 34.3C304.8 35.7 304.3 36.1 304.2 36.7C304.0 37.5 304.4 38.1 307.2 40.3C308.4 41.2 310.4 42.9 311.8 44.0C313.2 45.1 315.1 46.6 316.0 47.4C318.2 49.1 321.7 52.2 324.4 54.9C327.3 57.8 328.9 59.9 330.2 62.5C331.6 65.4 332.0 67.0 332.3 70.0C332.6 73.6 331.9 77.7 330.6 80.5C330.0 81.8 329.5 82.4 328.7 82.8C327.4 83.5 325.7 83.2 324.7 81.9C324.4 81.7 323.7 80.4 323.0 79.0C321.2 75.5 320.1 73.6 318.7 71.4C316.5 67.9 315.5 66.5 312.4 63.2C309.8 60.3 299.1 49.7 297.3 48.1C296.6 47.5 294.3 45.5 292.3 43.6C290.2 41.8 288.2 40.0 287.6 39.5C287.1 39.1 284.6 36.6 281.9 34.1C275.1 27.5 274.6 27.0 274.1 26.8C273.6 26.6 273.3 26.7 273.0 27.2C272.9 27.5 272.8 28.2 272.9 34.3C273.0 49.6 272.9 57.7 272.5 61.1C271.7 68.4 271.0 71.5 269.5 76.2C268.0 80.6 267.0 82.6 266.0 83.0C265.4 83.3 264.6 83.3 264.0 83.1ZM171.9 83.0C171.2 82.7 170.7 82.1 170.0 80.7C168.4 77.5 167.0 71.1 166.2 62.9C165.9 60.2 165.8 51.0 166.0 37.6C166.2 20.8 166.4 17.0 167.4 11.9C168.1 8.4 168.6 6.9 169.9 4.3C171.4 1.1 172.0 0.5 173.1 0.5C174.1 0.5 174.7 1.2 177.4 5.2C179.1 7.7 179.8 9.1 180.5 10.7C180.9 11.6 181.5 12.4 182.0 12.4C182.4 12.4 183.3 11.8 184.8 10.3C185.7 9.5 186.8 8.6 187.2 8.3C189.6 6.4 193.3 4.4 196.1 3.5C197.9 2.9 201.1 2.3 203.6 2.1C205.8 1.9 210.5 2.0 212.2 2.3C215.1 2.8 217.2 3.3 220.4 4.6C222.8 5.5 223.9 6.1 226.2 7.7C230.2 10.4 232.7 13.2 235.7 18.0C236.3 19.0 238.2 23.2 238.7 24.7C239.3 26.4 240.2 29.8 240.4 30.9C241.8 39.5 241.9 47.5 240.5 55.2C239.5 60.5 237.3 66.0 234.5 70.4C231.8 74.3 227.9 77.8 223.4 80.1C219.2 82.3 213.5 83.4 208.6 83.1C206.7 83.0 203.8 82.5 202.1 82.0C199.7 81.3 197.1 80.1 195.2 78.6C194.2 77.9 191.6 75.4 191.2 74.8C190.6 73.7 190.8 72.6 191.8 72.2C192.5 72.0 193.1 72.1 195.6 72.9C198.6 73.7 200.1 73.9 202.8 73.9C204.5 73.9 205.3 73.9 206.5 73.7C209.5 73.1 213.3 71.6 215.4 70.1C217.2 68.8 220.0 65.9 221.2 63.9C221.8 62.9 223.2 60.0 223.8 58.4C224.7 56.1 225.6 51.4 225.9 47.9C226.3 42.7 225.8 35.6 224.7 31.3C224.4 30.1 223.1 26.2 222.4 24.6C221.0 21.4 217.7 17.3 215.0 15.4C212.9 13.8 209.2 12.4 206.4 11.9C205.3 11.7 204.4 11.6 202.5 11.6C199.7 11.6 198.5 11.8 196.4 12.5C193.4 13.4 191.6 14.5 189.5 16.6C187.1 19.0 185.4 21.8 184.3 25.2C182.6 30.5 182.4 32.3 182.3 47.2C182.1 59.9 182.0 61.4 180.5 67.6C179.5 71.9 177.2 78.2 175.7 80.9C174.6 82.9 173.3 83.6 171.9 83.0ZM137.7 83.2C135.7 82.3 133.1 75.5 131.8 67.4C131.0 62.1 130.9 59.2 130.9 42.9C130.9 26.3 131.1 22.0 131.9 16.9C132.9 11.3 134.2 6.9 136.1 3.2C137.2 1.1 138.0 0.5 139.2 0.7C139.9 0.8 140.8 1.9 141.7 3.8C142.6 5.8 143.0 7.0 144.0 11.0C145.3 15.8 145.6 18.0 146.3 24.8L146.6 28.0L146.6 43.3C146.5 59.7 146.5 59.6 145.9 64.2C145.1 69.6 144.5 72.4 143.4 75.8C142.1 79.7 140.9 82.3 139.9 83.0C139.4 83.4 138.3 83.5 137.7 83.2ZM76.3 81.4C75.3 81.2 74.8 80.4 75.0 79.1C75.2 78.2 76.0 76.6 76.8 75.6C79.1 72.7 85.2 70.5 91.7 70.0C93.7 69.9 94.3 69.7 94.7 69.4C95.4 68.9 95.4 70.2 95.4 45.8C95.4 32.2 95.3 22.4 95.2 21.1C95.1 18.6 94.8 17.3 94.1 15.8C93.2 13.9 91.7 12.7 89.6 12.1C88.1 11.6 85.5 11.7 83.2 12.3C81.1 12.8 80.1 12.6 79.5 11.5C79.2 11.0 79.2 10.8 79.2 9.8C79.2 8.7 79.2 8.6 79.7 7.6C80.8 5.4 83.0 3.9 86.6 2.9C89.4 2.2 93.3 1.9 96.1 2.3C98.5 2.7 102.0 4.0 104.0 5.4C105.5 6.4 106.9 8.2 108.0 10.4C108.6 11.7 109.5 14.4 109.7 15.6C110.1 17.7 110.1 19.9 110.1 49.8C110.1 79.7 110.1 80.1 109.8 80.5C109.7 80.7 109.3 81.0 109.0 81.2L108.4 81.4L92.6 81.4C83.9 81.4 76.6 81.4 76.3 81.4ZM7.9 83.2C6.5 82.5 5.2 80.2 3.7 75.6C2.6 72.4 2.2 70.7 1.8 67.8C1.4 64.3 1.3 62.7 1.3 59.5C1.3 53.8 1.9 49.1 3.4 44.1C4.0 42.0 4.1 41.8 5.1 39.4C6.7 35.5 7.7 34.3 9.1 34.3C10.3 34.3 11.2 35.2 12.4 37.4C15.4 43.4 16.7 49.9 16.7 59.2C16.8 62.4 16.6 64.4 16.1 68.0C15.2 73.7 12.9 80.4 11.1 82.5C10.3 83.4 8.8 83.8 7.9 83.2ZM56.8 83.2C55.3 82.7 53.6 79.3 52.1 73.9C51.5 71.4 51.3 70.5 50.5 66.5C49.5 61.3 49.4 59.0 49.4 50.8C49.4 39.5 49.2 35.0 48.6 32.1C47.9 29.0 45.8 24.1 44.2 21.8C43.0 20.1 40.5 17.8 38.6 16.5C33.0 12.9 24.0 11.3 15.4 12.6C12.5 12.9 9.2 13.8 6.4 14.9C2.0 16.5 1.6 16.6 0.8 16.1C-0.1 15.6 -0.2 14.5 0.5 13.3C1.1 12.3 3.6 9.8 5.2 8.6C8.3 6.4 12.8 4.4 17.6 3.1C20.2 2.5 24.1 2.1 29.3 2.1C33.5 2.1 34.5 2.2 37.6 2.6C43.0 3.5 50.1 6.4 54.1 9.5C55.1 10.3 57.9 13.0 58.8 14.1C61.9 18.0 64.0 22.9 64.9 28.6C65.5 32.6 65.6 33.4 65.6 44.1C65.5 59.0 65.3 61.9 63.6 69.8C62.6 74.7 61.3 79.0 60.4 80.9C59.5 82.9 58.3 83.7 56.8 83.2Z"/></svg><h1 class="sr">מסלול חלוקה</h1></div></div><p id="status" hidden></p><button type="button" class="b1 sm" id="instBtn" style="margin:0 0 10px" hidden>התקן כאפליקציה במסך הבית</button></div>
+  <div class="lane"></div>
+</header>
+
+<style>
+main{padding-top:20px;touch-action:pan-y pinch-zoom}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.sec-h h2{font-size:clamp(26px,6.5vw,34px);font-weight:800}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mute);padding:14px 0;list-style:none}
+#next{background:var(--road);color:#fff;border-radius:16px;padding:18px;margin:12px 0;border-inline-start:8px solid var(--yel)}
+#next .k{color:#c9ced6;font-size:14px}
+#next h3{font-size:clamp(25px,6.5vw,34px);font-weight:800;margin:6px 0}
+#next .nt{color:#e3e6ea;margin:0 0 6px}
+#next .b3{background:transparent;color:#fff;border-color:#5b6270}
+#next .warn{color:#ffb4a8;font-weight:700;margin-top:4px}
+.bar{height:8px;border-radius:99px;background:#3d434d;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--yel)}
+.glinks{display:grid;gap:8px;margin:14px 0}
+.glinks .btn{justify-content:flex-start}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+#stops{list-style:none;margin:18px 0 8px;padding:0}
+#stops li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:8px 0 16px}
+#stops li::before{content:"";position:absolute;inset-block:0;inset-inline-start:16px;width:20px;background:var(--road)}
+#stops li::after{content:"";position:absolute;inset-block:0;inset-inline-start:25px;width:2px;background:repeating-linear-gradient(var(--yel) 0 10px,transparent 10px 20px)}
+#stops li:first-child::before,#stops li:first-child::after{top:30px}
+#stops li:last-child::before,#stops li:last-child::after{bottom:auto;height:30px}
+#stops li:only-child::before,#stops li:only-child::after{display:none}
+.num{position:relative;z-index:1;width:44px;height:44px;margin-inline-start:4px;margin-top:8px;border-radius:50%;background:var(--bg);color:var(--ink);border:4px solid var(--road);display:grid;place-items:center;font-weight:800;font-size:17px}
+.sq{border-radius:10px;background:var(--yel);color:#16191e;font-size:12px}
+.nx .num{background:var(--yel);color:#16191e}
+.dn .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.dn .nm{text-decoration:line-through;color:var(--mute)}
+.nm{font-weight:700;font-size:18px;line-height:1.25;margin-top:16px}
+.acts{margin-top:8px}
+.plan>summary{font-size:20px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tools{justify-content:space-between;margin-top:6px}
+.r3{margin:0 0 6px}.r3>.b2,.r3>.b3:not(.sqb2){flex:1}
+.endrow{display:flex;align-items:center;gap:10px}.endrow .lbl{flex:none;width:3.2em;font-weight:700}.endrow .chips{flex:1}
+.depbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.depbar label{font-weight:700}
+.depbar input{width:auto;padding:8px 10px}
+.sqb2{width:46px;height:46px;min-height:46px;padding:0}
+#bellBtn[aria-pressed=true]{background:var(--yel);color:#16191e;border-color:var(--yel)}
+.eta{margin-inline-start:auto;font-weight:800;font-size:18px;display:inline-flex;align-items:center;gap:6px}
+.tm{font-weight:700;color:var(--ink)}
+.sqb{width:58px;height:58px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.chip{flex:none;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.chip[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
+#pickList{max-height:52vh;overflow-y:auto;margin-top:8px;border-top:1px solid var(--line)}
+.pick{display:flex;gap:12px;align-items:center;min-height:50px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick input[type=checkbox],.chk input{width:22px;height:22px;flex:none;accent-color:#d99f00}
+div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;flex:1;min-height:44px;cursor:pointer}
+.qin{width:104px;flex:none;padding:8px 10px}
+.qty{display:inline-block;background:var(--yel);color:#16191e;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}
+.sheet h4{font-size:17px;margin:18px 0 6px}
+#keyBox ol{margin:6px 0 10px;padding-inline-start:22px}
+#photoLbl.busy{opacity:.6;pointer-events:none}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 6px}
+#matchOut ul{list-style:none;padding:0;margin:10px 0}
+#matchOut li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+</style>
+<main class="wrap">
+<section id="vRoute">
+  <div class="sec-h"><h2>מסלול היום</h2><span class="mute" id="rMeta"></span></div>
+  <div class="depbar">
+    <label for="depIn">שעת יציאה</label>
+    <input type="time" id="depIn">
+    <span id="depDay" class="mute"></span>
+    <button type="button" class="sqb2 b3" id="bellBtn" aria-pressed="false" aria-label="התראה בשעת היציאה" title="התראה בשעת היציאה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+    <span id="etaEnd" class="eta"></span>
+  </div>
+  <div id="routeOut"><p class="empty">טוען…</p></div>
+
+  <details id="planBox" class="card plan">
+    <summary id="planSum">נקודות להיום</summary>
+    <div class="row tools">
+      <label class="sqb b1" for="photoIn" id="photoLbl" role="button" tabindex="0" aria-label="צילום רשימה" title="צילום רשימה"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></label>
+      <input type="file" id="photoIn" accept="image/*" multiple hidden>
+      <button type="button" class="b3" data-act="new">חדש</button>
+    </div>
+    <p class="mute" id="photoMsg" hidden></p>
+    <div id="matchOut"></div>
+    <div class="chips" id="areaR" style="margin-top:12px"></div>
+    <input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
+    <div id="pickList"></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="clearSel">נקה סימון</button></div>
+    <div class="endrow" style="margin-top:14px"><span class="lbl">יציאה</span><div class="chips" id="startChips"></div></div>
+    <div class="endrow"><span class="lbl">סיום</span><div class="chips" id="endChips"></div></div>
+    <button type="button" class="b1 big" id="calcBtn">חשב מסלול</button>
+  </details>
+</section>
+
+<style>
+#form h3{font-size:20px;font-weight:800}
+#form input{margin-top:10px}
+.nrow{flex-wrap:nowrap;align-items:flex-end}.nrow input{flex:1}.nrow .sqb2{flex:none}
+#winList:empty{display:none}#winList{margin-top:8px}
+#winEd{margin-top:8px;flex-wrap:nowrap}#winEd select{width:auto;flex:1}#winEd input{width:auto;margin:0}
+#fCoordMsg:empty,#gpsMsg:empty{display:none}
+#howto{margin:8px 0 0;font-size:15px}
+#howto summary{cursor:pointer;color:var(--mute);min-height:40px;display:flex;align-items:center}
+#howto ol{margin:6px 0 10px;padding-inline-start:22px}
+#plist{list-style:none;margin:8px 0;padding:0}
+.pl{padding:14px 0;border-bottom:1px solid var(--line)}
+.pn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:18px}
+.tag{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-weight:400}
+.co{font-size:13px}
+#impTxt{height:90px;font-size:14px;margin-top:8px}
+</style>
+<section id="vPlaces" hidden>
+  <div class="sec-h"><h2>המקומות שלי</h2><span class="mute" id="pMeta"></span></div>
+
+  <form id="form" class="card" novalidate>
+    <h3 id="fTitle">מקום חדש</h3>
+    <p class="note" id="fRet" hidden></p>
+    <div id="gpsBox" hidden>
+      <button type="button" class="b1 big" id="gpsBtn" style="margin-top:10px">המיקום שלי עכשיו</button>
+      <p class="mute" id="gpsMsg"></p>
+    </div>
+    <input id="fCoord" dir="auto" placeholder="מיקום — מספרים או קישור" aria-label="מיקום" autocomplete="off" inputmode="text">
+    <p class="mute" id="fCoordMsg"></p>
+    <details id="howto">
+      <summary>איך מעתיקים מיקום מגוגל מפות?</summary>
+      <ol>
+        <li>לחיצה ארוכה על הנקודה הכחולה בגוגל מפות.</li>
+        <li>לוחצים על המספרים שמופיעים כדי להעתיק.</li>
+        <li>מדביקים כאן.</li>
+      </ol>
+    </details>
+    <input id="fName" placeholder="שם המקום" aria-label="שם המקום" autocomplete="off">
+    <div class="row nrow"><input id="fNote" placeholder="הערה" aria-label="הערה" autocomplete="off"><button type="button" class="sqb2 b3" id="winAdd" aria-label="הוספת מגבלת שעה" title="הוספת מגבלת שעה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="13.5" r="7"/><path d="M10 10v3.5l2.5 1.5"/><path d="M19 2.5v6M16 5.5h6"/></svg></button></div>
+    <div class="row" id="winList"></div>
+    <div class="row" id="winEd" hidden>
+      <select id="winType" aria-label="סוג המגבלה"><option value="close">להגיע עד</option><option value="open">להגיע החל מ</option></select>
+      <input type="time" id="winTime" aria-label="שעה">
+      <button type="button" class="b2 sm" id="winOk">הוסף</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button type="submit" class="b1" id="fSave">שמור</button>
+      <button type="button" class="b3" id="fCancel" hidden>ביטול</button>
+    </div>
+  </form>
+  <p class="note" id="noAdd" hidden>רק בעל הרשימה מוסיף מקומות (עם קוד העריכה בהגדרות). את הבית שלך מגדירים בהגדרות ⚙️.</p>
+
+  <div class="chips" id="areaP"></div>
+  <input id="qP" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off">
+  <ul id="plist"><li class="empty">טוען…</li></ul>
+
+</section>
+</main>
+
+<style>
+#toast{position:fixed;z-index:25;inset-inline:16px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#16191e;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #0005}
+#toast button{background:var(--yel);color:#16191e;font-weight:700}
+.sheet{position:fixed;z-index:30;inset-inline:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--bg);border-top:4px solid var(--yel);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006}
+#sheet textarea{height:42vh;font-size:14px;margin:8px 0}
+#addList,#pkList{max-height:48vh;overflow-y:auto;margin-top:8px;border-top:1px solid var(--line)}
+.pkitem{display:flex;width:100%;justify-content:flex-start;gap:8px;background:none;border-bottom:1px solid var(--line);border-radius:0;min-height:52px;text-align:start;font-weight:700}#nav{position:fixed;z-index:20;inset-inline:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 64px;background:var(--road);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{background:none;color:#c9ced6;border-radius:0;min-height:62px;font-size:16px;border-top:4px solid transparent}
+#nav button[aria-current=page]{color:#fff;font-weight:700;border-top-color:var(--yel)}
+#setBtn{border-inline-start:1px solid #3a404b!important}
+</style>
+<style>
+#pickSheet{z-index:31} /* opens over the settings */
+#nvBody h3{font-size:22px;margin:10px 0 4px}#nvBody .duo{margin-top:14px}#nvBody .big{margin-top:0}
+#mapSheet{position:fixed;inset:0;z-index:40;background:#e9e5dc}
+#mapBox{position:absolute;inset:0;direction:ltr}
+#mapBox.plain{background:#eef0e8}
+.maptop{position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));inset-inline:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.maptop>*{pointer-events:auto;box-shadow:0 2px 10px #0004}
+.mk{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #262a31;display:grid;place-items:center;font:800 14px/1 Rubik,Arial,sans-serif;color:#16191e}
+.mk.dn{background:#0f7a4a;border-color:#0f7a4a;color:#fff}
+.mk.nx{background:#ffc21a}
+.mk.sq{border-radius:9px;background:#ffc21a}
+.mk.fin{border-radius:9px;background:#262a31;color:#fff}
+.mk svg{width:18px;height:18px}
+.leaflet-popup-content{direction:rtl;text-align:right;font:15px/1.4 Rubik,Arial,sans-serif;margin:10px 12px}
+.leaflet-popup-content a.btn{color:#fff;margin-top:6px;min-height:38px}
+.mlbl{direction:rtl;font:700 12px Rubik,Arial,sans-serif;padding:2px 6px}
+</style>
+<div id="mapSheet" hidden>
+  <div id="mapBox"></div>
+  <div class="maptop"><button type="button" class="b3" data-act="mapClose" style="background:var(--bg)">סגור</button><a class="btn b1" id="mapG" target="_blank" rel="noopener">גוגל מפות</a></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="addSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:19px">הוספת נקודה למסלול</b><button type="button" class="b3 sm" data-act="addClose">סגור</button></div>
+  <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
+  <div id="addList"></div>
+  <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
+</div>
+<div id="navSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">✓ בוצע</b><button type="button" class="b3 sm" data-act="nvClose">סגור</button></div>
+  <div id="nvBody"></div>
+</div>
+<div id="pickSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b id="pkTitle" style="font-size:19px"></b><button type="button" class="b3 sm" data-act="pkClose">סגור</button></div>
+  <div id="pkExtra"></div>
+  <input id="qK" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום" style="margin-top:10px">
+  <div id="pkList"></div>
+</div>
+<div id="setSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">הגדרות</b><button type="button" class="b3 sm" data-act="setClose">סגור</button></div>
+  <div id="keyBox">
+    <h4>Gemini — קריאת רשימה מתמונה</h4>
+    <ol class="mute">
+      <li>נכנסים ל-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+      <li>לוחצים <span class="ltr">Create API key</span> ומעתיקים</li>
+      <li>מדביקים כאן ושומרים</li>
+    </ol>
+    <input id="keyIn" dir="ltr" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="מפתח Gemini">
+    <div class="row" style="margin-top:8px"><button type="button" class="b2 sm" id="keySave">שמור ובדוק</button><button type="button" class="b3 sm" id="keyDel">מחק</button></div>
+    <p class="mute" id="keyMsg"></p>
+  </div>
+  <div id="shBox" hidden>
+    <h4>רשימה משותפת</h4>
+    <p class="mute" id="shMsg"></p>
+    <div class="row"><button type="button" class="b3 sm" id="shRef">רענן עכשיו</button></div>
+    <details id="shOwn" style="margin-top:8px"><summary class="mute">בעל הרשימה</summary>
+      <div class="row" style="margin-top:8px"><input id="shKeyIn" dir="ltr" inputmode="numeric" placeholder="קוד עריכה" autocomplete="off" spellcheck="false" aria-label="קוד עריכה" style="width:150px"><button type="button" class="b2 sm" id="shKeySave">שמור</button><button type="button" class="b3 sm" id="shKeyDel">צא</button></div>
+      <p class="mute" id="shKeyMsg"></p>
+    </details>
+  </div>
+  <h4>הבית שלי</h4>
+  <div class="row"><b id="homeName"></b><button type="button" class="b3 sm" data-act="setHome">בחר</button></div>
+  <h4>זמן בכל עצירה</h4>
+  <div class="row"><input type="number" id="dwellIn" min="1" max="120" inputmode="numeric" style="width:96px" aria-label="דקות בכל עצירה"><span>דקות</span></div>
+  <div id="mapsBox">
+    <h4>Google Maps — זמני נסיעה עם פקקים</h4>
+    <ol class="mute">
+      <li>נכנסים ל-<a href="https://console.cloud.google.com/apis/library/routes.googleapis.com" target="_blank" rel="noopener">Routes API ב-Google Cloud</a> ולוחצים <span class="ltr">Enable</span> (צריך חשבון חיוב; יש מכסה חודשית בחינם)</li>
+      <li>ב-<span class="ltr">Credentials</span> יוצרים מפתח, או משתמשים במפתח של Gemini אם הוא באותו פרויקט</li>
+      <li>מדביקים כאן ושומרים</li>
+    </ol>
+    <input id="mkeyIn" dir="ltr" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="מפתח Google Maps">
+    <div class="row" style="margin-top:8px"><button type="button" class="b2 sm" id="mkeySave">שמור ובדוק</button><button type="button" class="b3 sm" id="mkeyGem">כמו של Gemini</button><button type="button" class="b3 sm" id="mkeyDel">מחק</button></div>
+    <p class="mute" id="mkeyMsg"></p>
+  </div>
+  <h4>גיבוי המקומות</h4>
+  <div class="row"><button type="button" class="b2 sm" id="expBtn">העתק גיבוי</button></div>
+  <textarea id="impTxt" dir="ltr" placeholder="הדבק גיבוי כדי לשחזר" aria-label="טקסט גיבוי"></textarea>
+  <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="impBtn">שחזר</button><span class="mute" id="impMsg"></span></div>
+</div>
+<div id="sheet" class="sheet" hidden>
+  <b>לא הצלחתי להעתיק אוטומטית — סמן את הטקסט והעתק:</b>
+  <textarea id="sheetTxt" readonly></textarea>
+  <button type="button" class="b3" id="sheetClose">סגור</button>
+</div>
+<nav id="nav">
+  <button type="button" data-v="route" aria-current="page">מסלול היום</button>
+  <button type="button" data-v="places" aria-current="false">המקומות שלי <span id="pc"></span></button>
+  <button type="button" id="setBtn" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</nav>
+
+<script>
+{
+/*pure*/
+const R = 6371;
+function hav(a, b) {
+  const t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// D: (n+1)x(n+1) costs, node 0 = start (all zeros when there is no fixed start)
+function hk(D, n, ret) {
+  const N = 1 << n, INF = 3e38, dp = new Float32Array(N * n).fill(INF), par = new Int8Array(N * n).fill(-1);
+  for (let j = 0; j < n; j++) dp[(1 << j) * n + j] = D[0][j + 1];
+  for (let m = 1; m < N; m++) {
+    for (let j = 0; j < n; j++) {
+      if (!((m >> j) & 1)) continue;
+      const v = dp[m * n + j];
+      if (v >= INF) continue;
+      const Dj = D[j + 1];
+      for (let k = 0; k < n; k++) {
+        if ((m >> k) & 1) continue;
+        const nm = m | (1 << k), c = v + Dj[k + 1];
+        if (c < dp[nm * n + k]) { dp[nm * n + k] = c; par[nm * n + k] = j; }
+      }
+    }
+  }
+  const full = N - 1;
+  let best = INF, bj = 0;
+  for (let j = 0; j < n; j++) {
+    const c = dp[full * n + j] + (ret ? D[j + 1][0] : 0);
+    if (c < best) { best = c; bj = j; }
+  }
+  const ord = [];
+  let m = full, j = bj;
+  while (j >= 0) { ord.push(j + 1); const p = par[m * n + j]; m ^= 1 << j; j = p; }
+  return ord.reverse();
+}
+function tourCost(D, seq) { let c = 0; for (let i = 1; i < seq.length; i++) c += D[seq[i - 1]][seq[i]]; return c; }
+// Nearest-neighbour start, then 2-opt and segment moves, tried from several first stops; keeps the best.
+function heur(D, n, ret) {
+  const improve = seq => {
+    const L = seq.length, last = L - (ret ? 1 : 0);
+    let best = tourCost(D, seq), imp = true, guard = 0;
+    while (imp && guard++ < 400) {
+      imp = false;
+      for (let i = 1; i < last - 1; i++) for (let k = i + 1; k < last; k++) {
+        const t = seq.slice(0, i).concat(seq.slice(i, k + 1).reverse(), seq.slice(k + 1));
+        const c = tourCost(D, t);
+        if (c < best - 1e-9) { seq = t; best = c; imp = true; }
+      }
+      for (let len = 1; len <= 3; len++) for (let i = 1; i + len <= last; i++) {
+        const seg = seq.slice(i, i + len), rest = seq.slice(0, i).concat(seq.slice(i + len));
+        for (let j = 1; j <= rest.length - (ret ? 1 : 0); j++) {
+          if (j === i) continue;
+          const t = rest.slice(0, j).concat(seg, rest.slice(j));
+          const c = tourCost(D, t);
+          if (c < best - 1e-9) { seq = t; best = c; imp = true; }
+        }
+      }
+    }
+    return { seq, best };
+  };
+  const firsts = Array.from({ length: n }, (_, i) => i + 1).sort((a, b) => D[0][a] - D[0][b]).slice(0, Math.min(n, 8));
+  let top = null;
+  for (const f of firsts) {
+    const left = new Set();
+    for (let i = 1; i <= n; i++) if (i !== f) left.add(i);
+    const seq = [0, f];
+    let cur = f;
+    while (left.size) {
+      let b = -1, bd = Infinity;
+      for (const k of left) if (D[cur][k] < bd) { bd = D[cur][k]; b = k; }
+      seq.push(b); left.delete(b); cur = b;
+    }
+    if (ret) seq.push(0);
+    const r = improve(seq);
+    if (!top || r.best < top.best) top = r;
+  }
+  return top.seq.filter(x => x !== 0);
+}
+/* Time windows. T: (n+1)x(n+1) driving minutes, node 0 = where the day starts (or a free start).
+   win[k] = [earliest, latest] arrival at stop k, in minutes after leaving node 0 (±Infinity when open).
+   Arriving early means waiting; every stop then takes `dwell` minutes. R(t) scales driving time
+   for the traffic at minute t. Finds the order that is on time everywhere and finishes earliest;
+   when no order can be on time, the one with the least total lateness. */
+function twEval(order, T, win, dwell, ret, free, R) {
+  let t = 0, prev = 0, late = 0, travel = 0;
+  order.forEach((k, i) => {
+    const d = i === 0 && free ? 0 : T[prev][k] * R(t);
+    const a = t + d;
+    travel += d;
+    if (a > win[k][1]) late += a - win[k][1];
+    t = Math.max(a, win[k][0]) + dwell;
+    prev = k;
+  });
+  if (ret && order.length) { const d = T[prev][0] * R(t); t += d; travel += d; }
+  return { late, finish: t, travel };
+}
+const twKey = e => e.late * 1e6 + e.finish + e.travel * 1e-3;
+// moves single stops and reverses stretches while that makes the day better
+function twPolish(best, T, win, dwell, ret, free, R) {
+  const n = best.length;
+  let bk = twKey(twEval(best, T, win, dwell, ret, free, R)), imp = true, guard = 0;
+  while (imp && guard++ < 60) {
+    imp = false;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const o = best.slice(), [x] = o.splice(i, 1);
+      o.splice(j, 0, x);
+      const k = twKey(twEval(o, T, win, dwell, ret, free, R));
+      if (k < bk - 1e-9) { best = o; bk = k; imp = true; }
+    }
+    for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+      const o = best.slice(0, i).concat(best.slice(i, j + 1).reverse(), best.slice(j + 1));
+      const k = twKey(twEval(o, T, win, dwell, ret, free, R));
+      if (k < bk - 1e-9) { best = o; bk = k; imp = true; }
+    }
+  }
+  return best;
+}
+function twSolve(T, n, win, dwell, ret, free, R) {
+  if (!n) return [];
+  if (n <= 16) {
+    for (const soft of [false, true]) {
+      const N = 1 << n, INF = 3e38;
+      const tm = new Float32Array(N * n).fill(INF), lt = new Float32Array(N * n), tr = new Float32Array(N * n), par = new Int8Array(N * n).fill(-1);
+      const better = (i, t, l, r) => soft ? (l < lt[i] - 1e-6 || (Math.abs(l - lt[i]) <= 1e-6 && (t < tm[i] - 1e-6 || (Math.abs(t - tm[i]) <= 1e-6 && r < tr[i])))) : (t < tm[i] - 1e-6 || (Math.abs(t - tm[i]) <= 1e-6 && r < tr[i]));
+      for (let k = 0; k < n; k++) {
+        const d = free ? 0 : T[0][k + 1] * R(0), a = d, w = win[k + 1];
+        if (!soft && a > w[1]) continue;
+        const i = (1 << k) * n + k;
+        tm[i] = Math.max(a, w[0]) + dwell; lt[i] = Math.max(0, a - w[1]); tr[i] = d;
+      }
+      for (let m = 1; m < N; m++) for (let j = 0; j < n; j++) {
+        const i = m * n + j;
+        if (!((m >> j) & 1) || tm[i] >= INF) continue;
+        const t = tm[i], f = R(t), Tj = T[j + 1];
+        for (let k = 0; k < n; k++) {
+          if ((m >> k) & 1) continue;
+          const d = Tj[k + 1] * f, a = t + d, w = win[k + 1];
+          if (!soft && a > w[1]) continue;
+          const q = (m | (1 << k)) * n + k, nt = Math.max(a, w[0]) + dwell, nl = lt[i] + Math.max(0, a - w[1]), nr = tr[i] + d;
+          if (tm[q] >= INF || better(q, nt, nl, nr)) { tm[q] = nt; lt[q] = nl; tr[q] = nr; par[q] = j; }
+        }
+      }
+      const full = N - 1;
+      let bj = -1, bt = INF, bl = INF, br = INF;
+      for (let j = 0; j < n; j++) {
+        const i = full * n + j;
+        if (tm[i] >= INF) continue;
+        const t = tm[i] + (ret ? T[j + 1][0] * R(tm[i]) : 0), l = lt[i], r = tr[i];
+        const win2 = soft ? (l < bl - 1e-6 || (Math.abs(l - bl) <= 1e-6 && (t < bt - 1e-6 || (Math.abs(t - bt) <= 1e-6 && r < br)))) : (t < bt - 1e-6 || (Math.abs(t - bt) <= 1e-6 && r < br));
+        if (bj < 0 || win2) { bj = j; bt = t; bl = l; br = r; }
+      }
+      if (bj < 0) continue; // nothing on time: try again allowing lateness
+      const ord = [];
+      let m = full, j = bj;
+      while (j >= 0) { ord.push(j + 1); const pj = par[m * n + j]; m ^= 1 << j; j = pj; }
+      return twPolish(ord.reverse(), T, win, dwell, ret, free, R);
+    }
+  }
+  // many stops: start from the earliest deadlines, then improve by moving stops around
+  const start = Array.from({ length: n }, (_, i) => i + 1).sort((a, b) => (win[a][1] - win[b][1]) || (win[a][0] - win[b][0]) || (T[0][a] - T[0][b]));
+  return twPolish(start, T, win, dwell, ret, free, R);
+}
+function solve(D, n, ret) {
+  if (!n) return [];
+  return n <= 17 ? hk(D, n, ret) : heur(D, n, ret);
+}
+const GH = '0123456789bcdefghjkmnpqrstuvwxyz';
+function geohash(h) {
+  let even = true, lat = [-90, 90], lng = [-180, 180];
+  for (const ch of h.toLowerCase()) {
+    const v = GH.indexOf(ch);
+    if (v < 0) return null;
+    for (let b = 4; b >= 0; b--) {
+      const r = even ? lng : lat, bit = (v >> b) & 1, mid = (r[0] + r[1]) / 2;
+      if (bit) r[0] = mid; else r[1] = mid;
+      even = !even;
+    }
+  }
+  return { lat: (lat[0] + lat[1]) / 2, lng: (lng[0] + lng[1]) / 2 };
+}
+function okLL(a, b) {
+  a = +a; b = +b;
+  if (!isFinite(a) || !isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return null;
+  if (a > 34 && a < 36.6 && b > 29 && b < 34) [a, b] = [b, a]; // swapped lng,lat
+  return { lat: a, lng: b };
+}
+function parseLoc(s) {
+  s = (s || '').trim();
+  if (!s) return null;
+  let t = s;
+  try { t = decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) {}
+  let m;
+  if ((m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/))) return okLL(m[1], m[2]);
+  if ((m = t.match(/[?&](?:q|query|ll|destination|daddr|center|to)=(?:loc:)?\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/))) return okLL(m[1], m[2]);
+  if ((m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))) return okLL(m[1], m[2]);
+  if ((m = t.match(/waze\.com\/ul\/h([0-9a-z]{5,12})/i))) return geohash(m[1]);
+  if ((m = t.match(/(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([NS])[\s,]+(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([EW])/i))) {
+    let a = +m[1] + m[2] / 60 + m[3] / 3600, b = +m[5] + m[6] / 60 + m[7] / 3600;
+    if (/s/i.test(m[4])) a = -a;
+    if (/w/i.test(m[8])) b = -b;
+    return okLL(a, b);
+  }
+  if ((m = t.match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/))) return okLL(m[1], m[2]);
+  return null;
+}
+const norm = s => String(s || '').toLowerCase().replace(/[״׳"'`.,\-–—_()\/\\:|]/g, ' ').replace(/\s+/g, ' ').trim();
+const cleanLine = s => String(s).replace(/^[\s‏‎]*(?:\d+\s*[.)\-:]?|[-•*·▪])\s*/, '').trim();
+function matchList(text, list) {
+  let lines = String(text || '').split(/\n+/).map(cleanLine).filter(Boolean);
+  if (lines.length === 1 && lines[0].includes(',')) lines = lines[0].split(',').map(cleanLine).filter(Boolean);
+  const ps = list.map(p => ({ p, n: norm(p.name), w: norm(p.name).split(' ').filter(x => x.length > 1) }));
+  return lines.map(line => {
+    const n = norm(line);
+    if (!n) return null;
+    const lw = n.split(' ').filter(x => x.length > 1);
+    let best = null, bs = 0;
+    for (const x of ps) {
+      let s = 0;
+      if (x.n === n) s = 100;
+      else if (n.length > 1 && (x.n.startsWith(n) || n.startsWith(x.n))) s = 70;
+      else if (n.length > 2 && (x.n.includes(n) || n.includes(x.n))) s = 55;
+      else if (lw.length) {
+        const hit = lw.filter(w => x.w.some(v => v === w || (w.length > 2 && v.startsWith(w)))).length;
+        const r = hit / Math.max(lw.length, x.w.length);
+        if (r >= 0.5) s = 40 * r;
+      }
+      if (s) { s -= Math.abs(x.n.length - n.length) * 0.05; if (s > bs) { bs = s; best = x.p; } }
+    }
+    return { line, place: best };
+  }).filter(Boolean);
+}
+function chunks(pts, size) {
+  // pts: [{lat,lng,label}] in driving order; first link starts from the phone's current location
+  const out = [];
+  let origin = null;
+  for (let i = 0; i < pts.length; i += size) {
+    const ch = pts.slice(i, i + size), dest = ch[ch.length - 1], wps = ch.slice(0, -1);
+    let u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + llq(dest);
+    if (origin) u += '&origin=' + llq(origin);
+    if (wps.length) u += '&waypoints=' + wps.map(llq).join('%7C');
+    out.push({ u, a: ch[0].label, b: dest.label });
+    origin = dest;
+  }
+  return out;
+}
+function llq(p) { return (+p.lat).toFixed(6) + '%2C' + (+p.lng).toFixed(6); }
+/*endpure*/
+
+const DEMO = false; // demo build: sample data, nothing saved, no adding places
+const SEED = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const embedded = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const canGPS = !embedded && 'geolocation' in navigator && window.isSecureContext;
+const LS = 'deliv-route-v1';
+// Area of a place, from the district OpenStreetMap gives for its location.
+// צפון: Northern and Haifa districts (Hadera, Zichron included). השרון: the Sharon subdistrict, and Kfar Saba,
+// Ra'anana, Hod HaSharon, Herzliya, Ramat HaSharon (north of 32.13° in the Petah Tikva and Tel Aviv subdistricts).
+function areaOf(a, lat) {
+  const cc = a.country_code || '', st = a.state || '', sd = a.state_district || '';
+  if (cc === 'ps' || /יהודה ושומרון|הגדה המערבית/.test(st + ' ' + sd)) return 'יו"ש';
+  if (cc === 'sy') return 'צפון'; // the Golan
+  if (cc && cc !== 'il') return '';
+  if (/הצפון|חיפה/.test(st)) return 'צפון';
+  if (/ירושלים/.test(st)) return 'ירושלים';
+  if (/הדרום/.test(st)) return 'דרום';
+  if (/תל אביב/.test(st)) return lat >= 32.13 ? 'השרון' : 'מרכז';
+  if (/המרכז/.test(st)) return /השרון/.test(sd) || (/פתח תקווה/.test(sd) && lat >= 32.13) ? 'השרון' : 'מרכז';
+  return '';
+}
+const llKey = p => (+p.lat).toFixed(5) + ',' + (+p.lng).toFixed(5);
+let areaBusy = false;
+// Goes over the places whose area was not yet worked out for their current location (one lookup a second).
+async function fixAreas() {
+  if (embedded || DEMO || areaBusy || navigator.onLine === false) return;
+  areaBusy = true;
+  let changed = 0;
+  try {
+    for (const p of [...places.values()]) {
+      if (p.areaAt === llKey(p) || !canEdit(p)) continue;
+      let area;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${(+p.lat).toFixed(6)}&lon=${(+p.lng).toFixed(6)}&zoom=10&addressdetails=1&accept-language=he`);
+        if (!r.ok) break;
+        const j = await r.json();
+        area = areaOf((j && j.address) || {}, +p.lat);
+      } catch (e) { break; }
+      const cur = places.get(p.id);
+      if (cur && llKey(cur) === llKey(p)) {
+        if (area && area !== cur.area) changed++;
+        await putPlace({ ...cur, area: area || cur.area || '', areaAt: llKey(cur) });
+      }
+      await new Promise(r => setTimeout(r, 1100));
+    }
+  } finally { areaBusy = false; }
+  if (changed > 1) toast(`האזור עודכן ל-${changed} מקומות`);
+}
+const places = new Map();
+const S = { win: { open: '', close: '' }, mode: 'init', pCol: null, rDoc: null, pLoaded: false, rLoaded: false, fresh: false, viewSet: false, areaP: '', areaR: '', editId: null, gpsAcc: null, match: null, view: 'route', scroll: {}, returnTo: null, addSel: new Set(), busy: false };
+let route = normRoute(null);
+
+/* ---------- the shared list: a Google Sheet everyone with the link reads; only the owner (edit code) writes ---------- */
+const SHARED_URL = 'https://script.google.com/macros/s/AKfycbyii8ysgnGmnZySi8ng1kErcy4TijmBCA_DlZj0kiWPtJbrvLChD9MUjSe-yFM7XSJ9/exec'; // the sheet's web app address
+const SHK = 'deliv-share-key', SHQ = 'deliv-share-queue';
+const SHF = ['id', 'name', 'area', 'areaAt', 'note', 'lat', 'lng', 'open', 'close', 'created', 'updated'];
+const shUrl = () => !embedded && !DEMO && SHARED_URL ? SHARED_URL : '';
+const isOwner = () => !!(shUrl() && lsGet(SHK));
+const canEdit = p => !(p && p.sh && shUrl() && !isOwner());
+const canAdd = () => !shUrl() || isOwner(); // others with the link only set their own home
+function updForm() {
+  if (DEMO) return;
+  const ok = canAdd() || !!S.editId;
+  $('#form').hidden = !ok;
+  $('#noAdd').hidden = ok;
+  const a = $('[data-act=addNew]'); if (a) a.hidden = !canAdd();
+  $('#impTxt').hidden = $('#impBtn').parentElement.hidden = !canAdd();
+}
+const homeName = n => /^ה?בית( שלי)?$/.test(norm(n));
+// the owner's home is never shared
+const shareable = (p, old) => old && old.sh ? true : !(p.priv || p.id === lsGet(HOME) || homeName(p.name));
+const shRow = p => Object.fromEntries(SHF.map(k => [k, p[k] ?? '']));
+function shQ() { try { const q = JSON.parse(lsGet(SHQ) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+let shN = Date.now(), shT = 0, shBusy = false, shAgain = false;
+function shEnq(op) {
+  const id = op.del || op.put.id;
+  const q = shQ().filter(o => (o.del || (o.put && o.put.id)) !== id);
+  q.push({ ...op, n: ++shN });
+  lsSet(SHQ, JSON.stringify(q));
+  clearTimeout(shT);
+  shT = setTimeout(shSync, 800);
+}
+function fromSheet(r) {
+  const t = k => String(r[k] ?? '').trim();
+  const p = { id: t('id'), name: t('name'), area: t('area'), areaAt: t('areaAt'), note: t('note'), lat: +t('lat'), lng: +t('lng'), open: /^\d\d?:\d\d$/.test(t('open')) ? t('open').padStart(5, '0') : '', close: /^\d\d?:\d\d$/.test(t('close')) ? t('close').padStart(5, '0') : '', created: +t('created') || 0, updated: +t('updated') || 0 };
+  return p.id && validPlace(p) && t('lat') && t('lng') ? p : null;
+}
+// The list from the sheet, with the owner's changes that were not sent yet on top.
+function shApply(list) {
+  const srv = new Map();
+  for (const r of list) { const p = fromSheet(r); if (p) srv.set(p.id, p); }
+  for (const o of shQ()) { if (o.del) srv.delete(o.del); else if (o.put) { const p = fromSheet(o.put); if (p) srv.set(p.id, p); } }
+  let ch = false;
+  for (const p of [...places.values()]) if (p.sh && !srv.has(p.id)) { places.delete(p.id); ch = true; }
+  for (const p of srv.values()) {
+    const cur = places.get(p.id);
+    if (cur && cur.sh && SHF.every(k => String(cur[k] ?? '') === String(p[k] ?? ''))) continue;
+    places.set(p.id, { ...(cur || {}), ...p, sh: true });
+    ch = true;
+  }
+  S.shCount = srv.size;
+  if (ch) { lsSave(); renderAll(); }
+}
+async function shSync() {
+  if (!shUrl() || S.mode !== 'local') return;
+  if (shBusy) { shAgain = true; return; }
+  if (navigator.onLine === false) { S.shErr = 'off'; renderShare(); return; }
+  shBusy = true;
+  try {
+    do {
+      shAgain = false;
+      if (isOwner()) { // places this phone has that were never sent
+        let up = false;
+        for (const p of [...places.values()]) if (!p.sh && shareable(p)) { places.set(p.id, { ...p, sh: true }); shEnq({ put: shRow(p) }); up = true; }
+        if (up) { clearTimeout(shT); lsSave(); }
+      }
+      const q = isOwner() ? shQ() : [];
+      let j = null;
+      try {
+        const r = q.length ? await fetch(shUrl(), { method: 'POST', body: JSON.stringify({ k: lsGet(SHK), ops: q.map(({ n, ...o }) => o) }) })
+          : await fetch(shUrl() + '?t=' + Date.now(), { cache: 'no-store' });
+        j = await r.json();
+      } catch (e) { j = null; }
+      if (j && j.err === 'key') { lsSet(SHK, ''); toast('קוד העריכה לא נכון — הזן אותו שוב בהגדרות'); S.shErr = 'key'; break; }
+      if (!j || !j.ok || !Array.isArray(j.places)) { S.shErr = 'net'; break; }
+      if (q.length) { const sent = new Set(q.map(o => o.n)), left = shQ().filter(o => !sent.has(o.n)); lsSet(SHQ, left.length ? JSON.stringify(left) : ''); }
+      S.shErr = '';
+      S.shAt = Date.now();
+      shApply(j.places);
+    } while (shAgain && !S.shErr);
+  } finally { shBusy = false; }
+  renderShare();
+  if (!S.shErr && isOwner() && shQ().length) { clearTimeout(shT); shT = setTimeout(shSync, 800); }
+}
+function renderShare() {
+  const box = $('#shBox');
+  if (!box) return;
+  box.hidden = !shUrl();
+  if (!shUrl()) return;
+  const n = [...places.values()].filter(p => p.sh).length, q = isOwner() ? shQ().length : 0;
+  const t = S.shAt ? new Date(S.shAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('#shMsg').className = 'mute' + (S.shErr ? '' : S.shAt ? ' good' : '');
+  $('#shMsg').textContent = (S.shErr === 'key' ? 'קוד העריכה לא התקבל — הזן אותו שוב. ' : S.shErr ? 'אין חיבור לרשימה — מוצגת הרשימה ששמורה בטלפון. ' : S.shAt ? `✓ ${n} מקומות משותפים · עודכן ${t}. ` : 'טוען את הרשימה… ')
+    + (isOwner() ? `אתה בעל הרשימה: מה שתוסיף או תשנה יופיע אצל כולם. הבית שלך נשאר רק בטלפון שלך.${q ? ` ממתינים לשליחה: ${q}.` : ''}` : 'רק בעל הרשימה יכול לשנות את המקומות המשותפים.');
+  $('#shKeyDel').hidden = !isOwner();
+  $('#shKeyIn').hidden = $('#shKeySave').hidden = isOwner();
+}
+async function saveShKey() {
+  const k = $('#shKeyIn').value.trim();
+  if (!k) { $('#shKeyMsg').textContent = 'הקלד את קוד העריכה'; return; }
+  $('#shKeyMsg').textContent = 'בודק…';
+  let j = null;
+  try { j = await (await fetch(shUrl(), { method: 'POST', body: JSON.stringify({ k, ops: [] }) })).json(); } catch (e) {}
+  if (!j) { $('#shKeyMsg').textContent = 'אין חיבור — נסה שוב'; return; }
+  if (!j.ok) { $('#shKeyMsg').textContent = 'הקוד לא נכון'; return; }
+  lsSet(SHK, k);
+  $('#shKeyIn').value = '';
+  const up = [...places.values()].filter(p => !p.sh && shareable(p)).length;
+  $('#shKeyMsg').textContent = up ? `✓ מחובר. מעלה ${up} מקומות לרשימה המשותפת…` : '✓ מחובר';
+  shApply(j.places);
+  renderAll();
+  await shSync();
+  if (!S.shErr) $('#shKeyMsg').textContent = up ? `✓ ${up} מקומות עלו לרשימה המשותפת` : '✓ מחובר';
+}
+
+function normRoute(r) {
+  r = r && typeof r === 'object' ? r : {};
+  const okP = p => p && typeof p === 'object' && isFinite(p.lat) && isFinite(p.lng);
+  return {
+    sel: Array.isArray(r.sel) ? r.sel.filter(x => typeof x === 'string') : [],
+    start: typeof r.start === 'string' ? r.start : '',
+    end: typeof r.end === 'string' ? r.end : r.ret ? (r.start === 'gps' ? '' : r.start || '') : '',
+    stops: Array.isArray(r.stops) ? r.stops.filter(okP).map(s => ({ ...s })) : [],
+    startPt: okP(r.startPt) ? { ...r.startPt } : null,
+    endPt: okP(r.endPt) ? { ...r.endPt } : r.ret && r.retLeg && okP(r.startPt) ? { ...r.startPt } : null,
+    retLeg: r.retLeg && typeof r.retLeg === 'object' ? { ...r.retLeg } : null,
+    done: r.done && typeof r.done === 'object' ? { ...r.done } : {},
+    doneAt: r.doneAt && typeof r.doneAt === 'object' ? { ...r.doneAt } : {},
+    mode: r.mode === 'road' ? 'road' : 'air',
+    at: +r.at || 0,
+    depAt: +r.depAt || 0,
+    alarm: !!r.alarm,
+    alarmFired: +r.alarmFired || 0,
+    etaSrc: r.etaSrc === 'google' ? 'google' : 'est',
+    qty: r.qty && typeof r.qty === 'object' ? Object.fromEntries(Object.entries(r.qty).filter(([, v]) => +v > 0 && +v < 100000).map(([k, v]) => [k, Math.round(+v)])) : {}
+  };
+}
+
+/* ---------- storage ---------- */
+function lsLoad() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
+function lsSave() {
+  if (S.mode !== 'local') return;
+  try { localStorage.setItem(LS, JSON.stringify({ places: [...places.values()], route })); } catch (e) {}
+}
+function setStatus(t, warn) { const el = $('#status'); el.textContent = t; el.hidden = !warn; }
+function validPlace(p) { return p && typeof p === 'object' && typeof p.name === 'string' && p.name && isFinite(p.lat) && isFinite(p.lng); }
+function useLocal(msg) {
+  S.mode = 'local';
+  const d = lsLoad();
+  (Array.isArray(d.places) ? d.places : []).forEach(p => { if (validPlace(p) && p.id) places.set(String(p.id), { ...p, id: String(p.id) }); });
+  route = normRoute(d.route);
+  if (!d.route) route.start = canGPS ? 'gps' : '';
+  S.pLoaded = S.rLoaded = true;
+  setStatus(msg);
+  renderAll();
+}
+function werr(e) {
+  const c = e && e.code;
+  toast(c === 'quota_exceeded' ? 'אין מקום לשמור עוד — מחק מקומות ישנים' : c === 'invalid_argument' ? 'אין הרשאה לשמור כאן' : 'השמירה נכשלה — נסה שוב');
+}
+const demoNo = what => toast(what || 'בגרסת ההדגמה אי אפשר לשנות את הנתונים');
+async function putPlace(p) {
+  if (DEMO && !S.seeding) { demoNo(); return; }
+  if (shUrl() && S.mode === 'local') {
+    const old = places.get(p.id);
+    if (!canEdit(old)) { toast('רק בעל הרשימה יכול לשנות מקום משותף'); return false; }
+    if (isOwner() && shareable(p, old)) { p = { ...p, sh: true }; shEnq({ put: shRow(p) }); }
+    else p = { ...p, sh: false };
+  }
+  places.set(p.id, p);
+  renderAll();
+  if (S.mode === 'db') { try { await S.pCol.doc(p.id).set({ ...p }); } catch (e) { werr(e); } }
+  else lsSave();
+}
+async function delPlace(id) {
+  if (DEMO) { demoNo(); return; }
+  const old = places.get(id);
+  if (!canEdit(old)) { toast('רק בעל הרשימה יכול למחוק מקום משותף'); return false; }
+  if (old && old.sh && shUrl()) shEnq({ del: id });
+  places.delete(id);
+  renderAll();
+  if (S.mode === 'db') { try { await S.pCol.doc(id).delete(); } catch (e) { werr(e); } }
+  else lsSave();
+}
+let rBusy = false, rAgain = false, rPend = false, rTimer = 0;
+function saveRoute(delay) {
+  if (S.mode === 'local') { lsSave(); return; }
+  if (S.mode !== 'db' || !S.rLoaded) return;
+  rPend = true;
+  clearTimeout(rTimer);
+  rTimer = setTimeout(flushRoute, delay || 0);
+}
+async function flushRoute() {
+  if (rBusy) { rAgain = true; return; }
+  rBusy = true;
+  do {
+    rAgain = false;
+    try { await S.rDoc.set(JSON.parse(JSON.stringify(route))); } catch (e) { werr(e); }
+  } while (rAgain);
+  rBusy = false;
+  rPend = false;
+}
+
+async function init() {
+  if (DEMO) { startDemo(); return; }
+  const hasClaude = !!(window.claude && typeof window.claude.use === 'function');
+  if (!hasClaude) { useLocal(canGPS ? 'נשמר בטלפון הזה · GPS פעיל' : 'נשמר בדפדפן הזה'); return; }
+  setStatus('מתחבר לשמירה…');
+  const wait = ms => new Promise(r => setTimeout(() => r(null), ms));
+  let db = null, uid = null;
+  try { db = await Promise.race([window.claude.use('db'), wait(15000)]); } catch (e) {}
+  if (db) {
+    try {
+      const u = await Promise.race([window.claude.use('user'), wait(8000)]);
+      uid = u ? await Promise.race([u.id(), wait(8000)]) : null;
+    } catch (e) {}
+  }
+  if (!db || !uid) { useLocal('נשמר בדפדפן הזה בלבד'); return; }
+  try {
+    const base = 'data/users/' + uid;
+    S.pCol = db.doc(base + '/profile').collection('places');
+    S.rDoc = db.doc(base + '/route');
+  } catch (e) { useLocal('נשמר בדפדפן הזה בלבד'); return; }
+  S.mode = 'db';
+  setStatus('טוען את המקומות השמורים…');
+  const lt = setTimeout(() => { if (!S.fresh) setStatus('אין עדיין חיבור לשמירה — ייתכן שהרשימה לא מעודכנת', true); }, 10000);
+  S.pCol.onSnapshot(snap => {
+    places.clear();
+    for (const d of snap.docs) { const v = d.data(); if (validPlace(v)) places.set(d.id, { ...v, id: d.id }); }
+    S.pLoaded = true;
+    if (!snap.metadata.fromCache && !S.fresh) { S.fresh = true; clearTimeout(lt); setStatus('נשמר בחשבון Claude שלך · זמין מכל מכשיר'); }
+    renderAll();
+  }, () => { clearTimeout(lt); S.pLoaded = true; setStatus('החיבור לשמירה נותק — פתח את הדף מחדש', true); renderAll(); });
+  S.rDoc.onSnapshot(snap => {
+    S.rLoaded = true;
+    if (rBusy || rPend) return;
+    route = normRoute(snap.exists ? snap.data() : null);
+    renderAll();
+  }, () => { S.rLoaded = true; renderAll(); });
+}
+
+/* ---------- helpers ---------- */
+const byName = (a, b) => a.name.localeCompare(b.name, 'he');
+const fmtLL = p => (+p.lat).toFixed(5) + ', ' + (+p.lng).toFixed(5);
+const waze = p => 'https://waze.com/ul?ll=' + llq(p) + '&navigate=yes';
+const gnav = p => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + llq(p);
+const gview = p => 'https://www.google.com/maps/search/?api=1&query=' + llq(p);
+const fmtKm = k => k < 10 ? k.toFixed(1) : String(Math.round(k));
+const fmtMin = m => m < 60 ? Math.round(m) + ' דק׳' : Math.floor(m / 60) + ':' + String(Math.round(m % 60)).padStart(2, '0') + ' שע׳';
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const navBtns = p => `<a class="btn b2 sm" href="${esc(waze(p))}" target="_blank" rel="noopener">וויז</a><a class="btn b3 sm" href="${esc(gnav(p))}" target="_blank" rel="noopener">גוגל מפות</a>`;
+function areasList() { const s = new Set(); places.forEach(p => p.area && s.add(p.area)); return [...s].sort((a, b) => a.localeCompare(b, 'he')); }
+function chipsHtml(cur) {
+  const a = areasList();
+  if (!a.length) return '';
+  return ['', ...a].map(x => `<button type="button" class="chip" data-a="${esc(x)}" aria-pressed="${x === cur}">${x ? esc(x) : 'הכל'}</button>`).join('');
+}
+function filt(q, area) {
+  q = norm(q);
+  return [...places.values()].filter(p => (!area || p.area === area) && (!q || norm(p.name + ' ' + (p.note || '') + ' ' + (p.area || '')).includes(q))).sort(byName);
+}
+let tt = 0;
+function toast(msg, act, fn) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act)}</button>` : ''}`;
+  t.hidden = false;
+  if (act) t.querySelector('button').onclick = () => { t.hidden = true; fn(); };
+  clearTimeout(tt);
+  tt = setTimeout(() => { t.hidden = true; }, act ? 7000 : 3200);
+}
+async function copyText(txt, okMsg) {
+  try { await navigator.clipboard.writeText(txt); toast(okMsg || 'הועתק'); }
+  catch (e) { $('#sheetTxt').value = txt; $('#sheet').hidden = false; $('#sheetTxt').focus(); $('#sheetTxt').select(); }
+}
+// Watches the GPS for a few seconds and keeps the most accurate reading.
+function getGPS(onProg) {
+  return new Promise((res, rej) => {
+    if (!canGPS) return rej(new Error('אין גישה ל-GPS כאן'));
+    let best = null, id = null, done = false, late = false;
+    const stop = () => { done = true; if (id !== null) navigator.geolocation.clearWatch(id); clearTimeout(t1); clearTimeout(t2); };
+    const fin = () => { if (done) return; stop(); best ? res(best) : rej(new Error('לא הצלחתי לקבל מיקום — בדוק שה-GPS דלוק ונסה שוב')); };
+    const t1 = setTimeout(() => { late = true; if (best) fin(); }, 8000);
+    const t2 = setTimeout(fin, 25000);
+    id = navigator.geolocation.watchPosition(p => {
+      if (done) return;
+      const r = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      if (!best || r.acc < best.acc) best = r;
+      if (onProg) onProg(best);
+      if (best.acc <= 15 || late) fin();
+    }, e => {
+      if (done) return;
+      if (e.code === 1) { stop(); rej(new Error('צריך לאשר לדפדפן גישה למיקום (בהגדרות האתר בדפדפן)')); }
+    }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+  });
+}
+
+/* ---------- views ---------- */
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sec = v => v === 'places' ? $('#vPlaces') : $('#vRoute');
+function show(v, keep) {
+  const from = S.view || 'route';
+  if (from !== v) {
+    S.scroll[from] = window.scrollY;
+    const a = document.activeElement;
+    if (a && a !== document.body && sec(from).contains(a)) a.blur(); // closes the keyboard of the screen we leave
+  }
+  S.view = v;
+  $('#vRoute').hidden = v !== 'route';
+  $('#vPlaces').hidden = v !== 'places';
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  if (!keep) window.scrollTo(0, from === v ? 0 : S.scroll[v] || 0);
+  // "המקומות שלי" sits to the left of "מסלול היום", so it slides in from the left
+  if (from !== v && !calm && sec(v).animate) sec(v).animate([{ transform: `translateX(${v === 'places' ? -30 : 30}%)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+}
+function updRet() {
+  const r = S.returnTo, el = $('#fRet');
+  el.hidden = !r;
+  el.textContent = !r ? '' : r.kind === 'route' ? 'אחרי השמירה המקום יתווסף למסלול של היום.' : 'אחרי השמירה המקום יסומן ברשימה של היום.';
+}
+function renderAll() {
+  $('#pc').textContent = places.size ? '(' + places.size + ')' : '';
+  if (S.rLoaded) { armAlarm(); checkLate(); }
+  renderPlaces();
+  renderPicker();
+  renderRoute();
+  if (!S.viewSet && S.pLoaded && S.rLoaded) {
+    S.viewSet = true;
+    $('#planBox').open = !route.stops.length;
+    show(places.size ? 'route' : 'places');
+    setTimeout(fixAreas, 1500);
+    if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); }
+  }
+}
+
+function renderPlaces() {
+  if (S.areaP && !areasList().includes(S.areaP)) S.areaP = '';
+  $('#pMeta').textContent = places.size ? places.size + ' מקומות' : '';
+  $('#areaP').innerHTML = chipsHtml(S.areaP);
+  $('#gpsBox').hidden = !canGPS;
+  $('#howto').hidden = canGPS;
+  updForm();
+  const list = filt($('#qP').value, S.areaP);
+  $('#plist').innerHTML = !S.pLoaded ? '<li class="empty">טוען…</li>'
+    : !places.size ? '<li class="empty">עוד אין מקומות שמורים. כשאתה מגיע לנקודת חלוקה, שמור אותה כאן — ובפעם הבאה היא כבר תחכה ברשימה.</li>'
+    : !list.length ? '<li class="empty">לא נמצאו מקומות</li>'
+    : list.map(p => `<li class="pl">
+        <div class="pn"><b>${esc(p.name)}</b>${p.area ? `<span class="tag">${esc(p.area)}</span>` : ''}${winTxt(p) ? `<span class="tag">${winTxt(p)}</span>` : ''}</div>
+        ${p.note ? `<div class="mute">${esc(p.note)}</div>` : ''}
+        <div class="mute co ltr">${esc(fmtLL(p))}</div>
+        <div class="row acts">${navBtns(p)}${canEdit(p) ? `<button type="button" class="b3 sm" data-edit="${esc(p.id)}">עריכה</button><button type="button" class="b3 sm" data-del="${esc(p.id)}">מחיקה</button>` : ''}</div>
+      </li>`).join('');
+}
+
+const HOME = 'deliv-home', DWELL = 'deliv-dwell', MKEY = 'deliv-maps-key', DEPK = 'deliv-dep';
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+function homeId() {
+  const h = lsGet(HOME);
+  if (places.has(h)) return h;
+  for (const p of places.values()) if (/^ה?בית( שלי)?$/.test(norm(p.name))) return p.id;
+  return '';
+}
+const ptOf = id => { const p = places.get(id); return p ? { id: p.id, name: p.name, lat: p.lat, lng: p.lng } : null; };
+const endId = v => v === 'home' ? homeId() : v;
+function selValid() {
+  const skip = new Set([endId(route.start), endId(route.end)].filter(Boolean));
+  return route.sel.filter(id => places.has(id) && !skip.has(id));
+}
+const seChip = (k, v, t, on) => `<button type="button" class="chip" data-se="${k}" data-sv="${v}" aria-pressed="${on}">${esc(t)}</button>`;
+function renderEnds() {
+  const other = v => v && v !== 'home' && v !== 'gps' && places.has(v) ? places.get(v).name : '';
+  const so = other(route.start), eo = other(route.end);
+  $('#startChips').innerHTML = seChip('s', 'home', 'בית', route.start === 'home') + (canGPS ? seChip('s', 'gps', 'המיקום שלי', route.start === 'gps') : '') + seChip('s', 'other', so || 'אחר…', !!so);
+  $('#endChips').innerHTML = seChip('e', 'home', 'בית', route.end === 'home') + seChip('e', '', 'עצירה אחרונה', !route.end) + seChip('e', 'other', eo || 'אחר…', !!eo);
+}
+// a small sheet to choose one saved place; resolves with its id, or null when closed
+let pkDone = null;
+function pickPlace(title, extra) {
+  $('#pkTitle').textContent = title;
+  $('#pkExtra').innerHTML = extra || '';
+  $('#qK').value = '';
+  renderPk();
+  $('#pickSheet').hidden = false;
+  return new Promise(res => { pkDone = res; });
+}
+function renderPk() {
+  const list = filt($('#qK').value, '');
+  $('#pkList').innerHTML = list.length ? list.map(p => `<button type="button" class="pkitem" data-pk="${esc(p.id)}">${esc(p.name)}${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</button>`).join('') : '<p class="empty">לא נמצאו מקומות</p>';
+}
+// After "done": go straight on to the next stop (or back at the end).
+function openNavNext(doneId) {
+  const st = route.stops, i = st.findIndex(s => !route.done[s.id]);
+  const endP = route.retLeg && route.endPt ? route.endPt : null;
+  const tl = timeline();
+  let to, h;
+  if (i >= 0) {
+    to = st[i];
+    const dm = to.tmin != null ? to.tmin : baseMin(to);
+    h = `<div class="mute">העצירה הבאה · ${i + 1} מתוך ${st.length}</div><h3>${esc(to.name)}${route.qty[to.id] ? `<span class="qty">פופקורן ${route.qty[to.id]}</span>` : ''}</h3>${to.note ? `<div>${esc(to.note)}</div>` : ''}<div class="mute">${dm != null ? `נסיעה ${fmtMin(dm)} · ` : ''}הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span></div>`;
+  } else if (endP) {
+    to = endP;
+    h = `<div class="mute">כל העצירות בוצעו</div><h3>חזרה: ${esc(endP.name)}</h3><div class="mute">הגעה <span class="ltr">~${fmtT(tl.end)}</span></div>`;
+  } else { toast('כל העצירות בוצעו'); return; }
+  h += `<div class="duo"><a class="btn b1 big" href="${esc(waze(to))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b2 big" href="${esc(gnav(to))}" target="_blank" rel="noopener">גוגל מפות</a></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" data-act="nvUndo">לא בוצע — בטל</button></div>`;
+  S.nvDone = doneId;
+  $('#nvBody').innerHTML = h;
+  $('#navSheet').hidden = false;
+}
+function pkClose(v) { $('#pickSheet').hidden = true; const f = pkDone; pkDone = null; if (f) f(v); }
+async function chooseHome() {
+  const v = await pickPlace('איפה הבית?', (canGPS ? '<button type="button" class="b1 big" data-pk="__gps" style="margin-top:10px">אני בבית עכשיו</button>' : '')
+    + '<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="homeLL" dir="auto" placeholder="או מיקום הבית — מספרים או קישור" aria-label="מיקום הבית" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="b2 sm" data-pk="__ll">שמור</button></div>');
+  if (!v) return '';
+  if (v === '__gps' || v === '__ll') {
+    try {
+      let ll, acc = null;
+      if (v === '__gps') { toast('מאתר מיקום…'); ll = await getGPS(); acc = Math.round(ll.acc); }
+      else {
+        const t = $('#homeLL').value.trim();
+        ll = /goo\.gl|maps\.app/i.test(t) ? null : parseLoc(t);
+        if (!ll) throw new Error(t ? 'לא זיהיתי מיקום — הדבק את המספרים מגוגל מפות' : 'הדבק את מיקום הבית');
+      }
+      const cur = places.get(homeId()), keep = cur && !cur.sh; // move the home this phone already has
+      const p = { ...(keep ? cur : {}), id: keep ? cur.id : newId(), name: keep ? cur.name : 'בית', area: '', areaAt: '', note: keep ? cur.note || '' : '', lat: +(+ll.lat).toFixed(6), lng: +(+ll.lng).toFixed(6), acc, priv: true, created: keep ? cur.created || Date.now() : Date.now(), updated: Date.now() };
+      lsSet(HOME, p.id);
+      await putPlace(p);
+      fixAreas();
+      toast('הבית נשמר');
+      return p.id;
+    } catch (e) { toast(e.message); return ''; }
+  }
+  lsSet(HOME, v);
+  renderSettings();
+  return v;
+}
+function updSel() {
+  const n = selValid().length;
+  $('#calcBtn').textContent = n ? `חשב מסלול (${n})` : 'חשב מסלול';
+  $('#calcBtn').disabled = !n;
+}
+function renderPicker() {
+  if (S.areaR && !areasList().includes(S.areaR)) S.areaR = '';
+  $('#areaR').innerHTML = chipsHtml(S.areaR);
+  const sel = new Set(route.sel);
+  const list = filt($('#qR').value, S.areaR);
+  $('#pickList').innerHTML = !places.size
+    ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
+    : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
+    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label><input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
+  renderEnds();
+  updSel();
+}
+
+function renderRoute() {
+  const out = $('#routeOut'), st = route.stops;
+  $('#planSum').textContent = st.length ? 'שינוי נקודות' : 'נקודות להיום';
+  if (!st.length) {
+    $('#rMeta').textContent = '';
+    renderEta();
+    out.innerHTML = !S.rLoaded ? '<p class="empty">טוען…</p>' : '';
+    return;
+  }
+  const doneN = st.filter(s => route.done[s.id]).length;
+  const nextI = st.findIndex(s => !route.done[s.id]);
+  const tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
+  const km = st.reduce((a, s) => a + (s.km || 0), 0) + (route.retLeg && route.retLeg.km || 0);
+  const mins = route.mode === 'road' ? st.reduce((a, s) => a + (s.min || 0), 0) + (route.retLeg && route.retLeg.min || 0) : 0;
+  const when = route.at ? new Date(route.at) : null;
+  const pop = st.reduce((a, s) => a + (route.qty[s.id] || 0), 0);
+  $('#rMeta').textContent = `${st.length} עצירות · ${route.mode === 'road' ? '' : '≈ '}${fmtKm(km)} ק״מ${mins ? ' · כ-' + fmtMin(mins) : ''}${pop ? ' · פופקורן ' + pop : ''}${when ? ' · ' + when.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : ''}`;
+
+  let h = '';
+  if (nextI < 0) {
+    h += `<div id="next"><h3>כל העצירות בוצעו</h3><div class="bar"><i style="width:100%"></i></div>
+      <div class="row" style="margin-top:12px">${endP ? `<a class="btn b1" href="${esc(waze(endP))}" target="_blank" rel="noopener">וויז: ${esc(endP.name)}</a>` : ''}<button type="button" class="b3" data-act="new">חדש</button></div></div>`;
+  } else {
+    const s = st[nextI];
+    h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
+      <div class="bar"><i style="width:${Math.round(doneN / st.length * 100)}%"></i></div><div class="k">${doneN} בוצעו</div>
+      <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button></div></div>`;
+    const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
+    if (endP) rem.push({ lat: endP.lat, lng: endP.lng, label: 'סיום' });
+    const ch = chunks(rem, 9);
+    h += '<div class="glinks">' + ch.map((c, i) => `<a class="btn b3" href="${esc(c.u)}" target="_blank" rel="noopener">${ch.length === 1 ? (doneN ? 'כל ההמשך בגוגל מפות' : 'כל המסלול בגוגל מפות') : `גוגל מפות · עצירות ${esc(c.a)}–${esc(c.b)}`}</a>`).join('') + '</div>';
+  }
+  h += `<div class="row r3"><button type="button" class="b2" data-act="addOpen">הוסף נקודה</button>${canGPS && st.length - doneN > 1 ? '<button type="button" class="b3" data-act="reopt">סדר מהמיקום שלי</button>' : ''}<button type="button" class="sqb2 b3" data-act="map" aria-label="המסלול על המפה" title="המסלול על המפה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>`;
+
+  h += '<ol id="stops">';
+  if (route.startPt) h += `<li><span class="num sq">יציאה</span><div><div class="nm">${esc(route.startPt.name)}</div></div></li>`;
+  st.forEach((s, i) => {
+    const d = !!route.done[s.id];
+    const dm = i === 0 && !route.startPt ? null : s.tmin != null ? s.tmin : baseMin(s);
+    const leg = `<span class="tm ltr">~${fmtT(tl.arr[i])}</span>${dm != null ? ` · נסיעה ${fmtMin(dm)}` : ''}${s.km != null ? ` · ${fmtKm(s.km)} ק״מ` : ''}`;
+    h += `<li class="${d ? 'dn' : ''}${i === nextI ? ' nx' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div>
+      <div class="nm">${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</div>${s.note ? `<div class="mute">${esc(s.note)}</div>` : ''}${leg ? `<div class="mute">${leg}</div>` : ''}${d ? '' : tl.late[i] ? `<div class="bad">⚠ איחור של ${fmtMin(tl.late[i] / 60000)} · ${winTxt(s)}</div>` : tl.wait[i] > 60000 ? `<div class="mute">המתנה ${fmtMin(tl.wait[i] / 60000)} · ${winTxt(s)}</div>` : winTxt(s) ? `<div class="mute">${winTxt(s)}</div>` : ''}
+      <div class="row acts">${navBtns(s)}<button type="button" class="b3 sm" data-done="${esc(s.id)}">${d ? 'בטל סימון' : 'בוצע'}</button>${d ? '' : `<button type="button" class="b3 sm" data-rm="${esc(s.id)}">הסר</button>`}</div></div></li>`;
+  });
+  if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span> · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
+  h += '</ol>';
+  h += `<div class="row" style="margin:14px 0 4px"><button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
+  out.innerHTML = h;
+  renderEta();
+}
+
+/* ---------- route planning ---------- */
+async function osrm(pts) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const u = 'https://router.project-osrm.org/table/v1/driving/' + pts.map(p => (+p.lng).toFixed(6) + ',' + (+p.lat).toFixed(6)).join(';') + '?annotations=duration,distance';
+    const r = await fetch(u, { signal: ctl.signal });
+    const j = await r.json();
+    return j && j.code === 'Ok' && j.durations && j.distances ? { dur: j.durations, dist: j.distances } : null;
+  } finally { clearTimeout(t); }
+}
+// Node 0 is the start (or a free start when there is none). With ret, the trip
+// ends at `end` (the start unless another point is given): column 0 of D means "to the end".
+async function plan(start, stops, ret, end, t0) {
+  const n = stops.length;
+  end = ret ? (end || start) : null;
+  const pts = start ? [start, ...stops] : stops.slice();
+  const sep = !!end && end !== start;
+  if (sep) pts.push(end);
+  const E = sep ? pts.length - 1 : 0; // index of the end point in pts (0 = the start)
+  let mat = null;
+  if (!embedded && pts.length > 1) { try { mat = await osrm(pts); } catch (e) { mat = null; } }
+  const ix = i => start ? i : i - 1;
+  const pi = (i, to) => i === 0 && to && sep ? E : ix(i); // node -> pts index
+  const raw = (a, b, f) => {
+    if (mat) { const m = f === 'km' ? mat.dist : mat.dur, v = m[a][b]; return v == null ? null : f === 'km' ? v / 1000 : v / 60; }
+    return f === 'km' ? hav(pts[a], pts[b]) : null;
+  };
+  const cost = (i, j) => {
+    if (i === j) return 0;
+    if (!start && i === 0) return 0;
+    if (j === 0 && !ret) return 0;
+    const a = pi(i, false), b = pi(j, true);
+    if (mat) { const v = mat.dur[a][b]; return v == null ? 1e7 : v; }
+    return hav(pts[a], pts[b]);
+  };
+  const D = [];
+  for (let i = 0; i <= n; i++) { D.push([]); for (let j = 0; j <= n; j++) D[i].push(cost(i, j)); }
+  let order;
+  if (stops.some(s => s.open || s.close)) {
+    // some stops have opening hours: pick the order that is on time everywhere and done earliest
+    const T0 = t0 || Date.now();
+    const tmin = (i, j) => {
+      if (i === j || (!start && i === 0) || (j === 0 && !ret)) return 0;
+      const a = pi(i, false), b = pi(j, true);
+      if (mat) { const v = mat.dur[a][b]; return v == null ? 1e5 : v / 60; }
+      return hav(pts[a], pts[b]) * 1.3;
+    };
+    const T = [];
+    for (let i = 0; i <= n; i++) { T.push([]); for (let j = 0; j <= n; j++) T[i].push(tmin(i, j)); }
+    const win = [[-Infinity, Infinity], ...stops.map(s => [s.open ? (atHM(s.open, T0) - T0) / 60000 : -Infinity, s.close ? (atHM(s.close, T0) - T0) / 60000 : Infinity])];
+    const rt = [];
+    const R = t => { const b = Math.max(0, Math.floor(t / 15)); return rt[b] || (rt[b] = rush(T0 + b * 15 * 60000)); };
+    order = twSolve(T, n, win, dwellMin(), ret, !start, R);
+  } else order = solve(D, n, ret);
+  // Out and back to the same place: the shortest loop goes down one side and back up the other
+  // (a ח shape, no zigzag). Of its two directions, start with the stop nearer home.
+  if (!stops.some(s => s.open || s.close) && ret && start && end && hav(start, end) < 1.5 && order.length > 1) {
+    const rev = order.slice().reverse(), fw = tourCost(D, [0, ...order, 0]), bw = tourCost(D, [0, ...rev, 0]);
+    if ((D[0][rev[0]] < D[0][order[0]] && bw <= fw * 1.05) || bw < fw * 0.95) order = rev;
+  }
+  let prev = 0;
+  const legs = order.map(i => {
+    const leg = prev === 0 && !start ? { km: null, min: null } : { km: raw(ix(prev), ix(i), 'km'), min: raw(ix(prev), ix(i), 'min') };
+    prev = i;
+    return leg;
+  });
+  const last = ix(order[order.length - 1]);
+  return { order, legs, mode: mat ? 'road' : 'air', ret: ret ? { km: raw(last, E, 'km'), min: raw(last, E, 'min') } : null };
+}
+async function reopt() {
+  const rem = route.stops.filter(s => !route.done[s.id]);
+  if (!rem.length) return;
+  const b = document.querySelector('[data-act=reopt]');
+  if (b) { b.disabled = true; b.textContent = 'מאתר מיקום…'; }
+  try {
+    const g = await getGPS(p => { if (b) b.textContent = `מאתר מיקום… ±${Math.round(p.acc)} מ׳`; });
+    if (b) b.textContent = 'מחשב…';
+    const back = !!(route.retLeg && route.endPt);
+    const res = await plan({ name: 'המיקום שלי', lat: g.lat, lng: g.lng }, rem, back, back ? route.endPt : null, Date.now());
+    const done = route.stops.filter(s => route.done[s.id]);
+    route.stops = [...done, ...res.order.map((i, k) => ({ ...rem[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
+    if (back) route.retLeg = res.ret;
+    route.mode = res.mode;
+    saveRoute();
+    renderRoute();
+    etaSoon(0);
+    toast('הסדר עודכן מהמיקום שלך');
+  } catch (e) { toast(e.message || 'החישוב נכשל'); renderRoute(); }
+}
+async function calc() {
+  const ids = selValid();
+  if (!ids.length) { toast('סמן לפחות נקודה אחת'); return; }
+  const btn = $('#calcBtn');
+  btn.disabled = true;
+  btn.textContent = 'מחשב…';
+  try {
+    let start = null, endPt = null;
+    if (route.start === 'gps') {
+      btn.textContent = 'מאתר מיקום…';
+      const g = await getGPS(p => { btn.textContent = `מאתר מיקום… ±${Math.round(p.acc)} מ׳`; });
+      btn.textContent = 'מחשב…';
+      start = { name: 'המיקום שלי', lat: g.lat, lng: g.lng };
+    }
+    else start = ptOf(endId(route.start));
+    endPt = ptOf(endId(route.end));
+    const stops = ids.map(id => stopOf(places.get(id)));
+    const res = await plan(start, stops, !!endPt, endPt, route.depAt || Date.now());
+    route.stops = res.order.map((i, k) => ({ ...stops[i - 1], km: res.legs[k].km, min: res.legs[k].min }));
+    route.startPt = start;
+    route.endPt = endPt;
+    route.retLeg = res.ret;
+    route.mode = res.mode;
+    route.done = {};
+    route.doneAt = {};
+    route.at = Date.now();
+    saveRoute();
+    etaSoon(0);
+    if (timeline().late.some(x => x > 60000)) toast('אי אפשר להגיע לכל הנקודות בזמן — האיחורים מסומנים באדום');
+    $('#planBox').open = false;
+    renderAll();
+    window.scrollTo(0, 0);
+  } catch (e) { toast(e.message || 'החישוב נכשל'); }
+  finally { updSel(); }
+}
+function routeText() {
+  const d = new Date(route.at || Date.now());
+  let t = `מסלול חלוקה — ${d.toLocaleDateString('he-IL')}\n`;
+  if (route.startPt) t += `יציאה: ${route.startPt.name}\n`;
+  const tl = timeline();
+  route.stops.forEach((s, i) => { t += `${i + 1}. ${fmtT(tl.arr[i])} ${s.name}${route.qty[s.id] ? ' — פופקורן ' + route.qty[s.id] : ''}${s.note ? ' (' + s.note + ')' : ''}\n   ${waze(s)}\n`; });
+  if (route.retLeg && route.endPt) t += `סיום: ${route.endPt.name} ~${fmtT(tl.end)}\n`;
+  return t;
+}
+
+/* ---------- places form ---------- */
+function coordMsg() {
+  const v = $('#fCoord').value.trim(), m = $('#fCoordMsg');
+  if (!v) { m.className = 'mute'; m.textContent = ''; return null; }
+  if (/goo\.gl|maps\.app/i.test(v)) { m.className = 'mute bad'; m.textContent = 'זה קישור מקוצר שאי אפשר לקרוא כאן. פתח אותו בגוגל מפות והעתק משם את המספרים.'; return null; }
+  const ll = parseLoc(v);
+  if (!ll) { m.className = 'mute bad'; m.textContent = 'לא זיהיתי מיקום. צריך שני מספרים, למשל 31.76830, 35.21371'; return null; }
+  const il = ll.lat > 29 && ll.lat < 34 && ll.lng > 34 && ll.lng < 36.6;
+  m.className = 'mute ' + (il ? 'good' : 'bad');
+  m.innerHTML = `${il ? '✓ מיקום תקין' : 'שים לב: המיקום מחוץ לישראל'} · <span class="ltr">${esc(fmtLL(ll))}</span> · <a href="${esc(gview(ll))}" target="_blank" rel="noopener">בדוק במפה</a>`;
+  return ll;
+}
+function renderWin() {
+  const w = S.win || {};
+  $('#winList').innerHTML = (w.open ? `<button type="button" class="chip" data-wdel="open" aria-label="הסר מגבלה">מ-${esc(w.open)} ✕</button>` : '') + (w.close ? `<button type="button" class="chip" data-wdel="close" aria-label="הסר מגבלה">עד ${esc(w.close)} ✕</button>` : '');
+}
+function resetForm() {
+  S.editId = null;
+  S.win = { open: '', close: '' };
+  $('#winEd').hidden = true;
+  renderWin();
+  S.gpsAcc = null;
+  $('#fCoord').value = '';
+  $('#fName').value = '';
+  $('#fNote').value = '';
+  $('#gpsMsg').textContent = '';
+  $('#fTitle').textContent = 'מקום חדש';
+  $('#fSave').textContent = 'שמור';
+  $('#fCancel').hidden = true;
+  coordMsg();
+  updForm();
+}
+function editPlace(id) {
+  if (DEMO) { demoNo(); return; }
+  const p = places.get(id);
+  if (!p) return;
+  S.editId = id;
+  $('#fCoord').value = (+p.lat).toFixed(6) + ', ' + (+p.lng).toFixed(6);
+  $('#fName').value = p.name;
+  $('#fNote').value = p.note || '';
+  S.win = { open: p.open || '', close: p.close || '' };
+  renderWin();
+  $('#fTitle').textContent = 'עריכת מקום';
+  $('#fSave').textContent = 'שמור שינויים';
+  $('#fCancel').hidden = false;
+  coordMsg();
+  updForm();
+  $('#form').scrollIntoView({ block: 'start' });
+  $('#fName').focus();
+}
+
+/* ---------- list matching (pasted text or photo) ---------- */
+const gsearch = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+function matchOne(text) { const r = matchList(String(text).replace(/[,\n]/g, ' '), [...places.values()])[0]; return r && r.place || null; }
+function renderMatch() {
+  const res = S.match;
+  if (!res) { $('#matchOut').innerHTML = ''; return; }
+  const found = res.filter(r => r.place).length;
+  $('#matchOut').innerHTML = `<p class="mute">נמצאו ${found} מתוך ${res.length}</p><ul>` + res.map((r, i) => r.place
+    ? `<li><span class="good">✓ ${esc(r.line)}</span><span>← <b>${esc(r.place.name)}</b>${r.pop > 0 ? `<span class="qty">פופקורן ${r.pop}</span>` : ''}</span></li>`
+    : `<li><span class="bad">✗ ${esc(r.line)} — לא שמור</span><span class="row"><a class="btn b3 sm" href="${esc(gsearch(r.q || r.line))}" target="_blank" rel="noopener">חפש במפה</a>${canAdd() ? `<button type="button" class="b3 sm" data-addidx="${i}">הוסף מקום</button>` : ''}</span></li>`).join('') + '</ul>';
+}
+function applyMatch(res) {
+  const old = route.sel.slice();
+  route.sel = [...new Set(res.filter(r => r.place).map(r => r.place.id))];
+  S.match = res;
+  saveRoute();
+  renderPicker();
+  renderMatch();
+  const changed = old.length && old.some(id => !route.sel.includes(id));
+  if (changed) toast('הסימון הקודם הוחלף ברשימה החדשה', 'בטל', () => { route.sel = old; saveRoute(); renderPicker(); });
+}
+
+/* ---------- reading a photo of the list with Gemini ---------- */
+const GKEY = 'deliv-gemini-key';
+const MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const gkey = () => { try { return localStorage.getItem(GKEY) || ''; } catch (e) { return ''; } };
+const PROMPT = `You are reading photos of a printed delivery list from Israel (usually in Hebrew).
+Return every delivery point (customer / store / business) in the order it appears. For each point give:
+- name: the customer or business name exactly as printed
+- city: the city or town, if printed
+- address: street and number, if printed
+- popcorn: the amount of popcorn (פופקורן) for this point, only if the list shows it explicitly for this point; otherwise 0
+Skip headers, dates, driver or truck details, product lines, quantities, prices, totals, signatures, and repeats of the same customer.
+Below is the driver's list of saved places, one per line as "id | name | area | note". If a delivery point is clearly the same place as a saved one (same business, even if spelled a little differently or with the branch or city added), set match_id to that id. Otherwise set match_id to "". Never invent an id.`;
+const SCHEMA = { type: 'OBJECT', properties: { stops: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, city: { type: 'STRING' }, address: { type: 'STRING' }, match_id: { type: 'STRING' }, popcorn: { type: 'INTEGER' } }, required: ['name'] } } }, required: ['stops'] };
+function parseJSON(t) {
+  try { return JSON.parse(t); } catch (e) {}
+  const m = String(t).match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }
+  throw new Error('Gemini החזיר תשובה לא ברורה — נסה שוב');
+}
+async function gemini(parts) {
+  const key = gkey();
+  let last = null;
+  for (const m of MODELS) {
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA } })
+      });
+    } catch (e) { throw new Error('אין חיבור לאינטרנט — נסה שוב כשיש קליטה'); }
+    if (r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+      if (t) return parseJSON(t);
+      last = new Error('Gemini לא החזיר תשובה — נסה לצלם שוב');
+      continue;
+    }
+    const j = await r.json().catch(() => ({}));
+    const msg = (j.error && j.error.message) || '';
+    if ((r.status === 400 && /api key/i.test(msg)) || r.status === 401 || r.status === 403) {
+      const e = new Error('המפתח לא עובד — בדוק אותו ב"הגדרת מפתח Gemini"');
+      e.detail = msg;
+      throw e;
+    }
+    last = new Error(r.status === 429 ? 'הגעת למגבלת השימוש החינמית של Gemini — נסה שוב בעוד דקה' : 'Gemini לא זמין כרגע — נסה שוב');
+    last.detail = r.status + ' ' + msg;
+  }
+  throw last || new Error('Gemini לא זמין כרגע');
+}
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('לא הצלחתי לפתוח את התמונה')); img.src = url; });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readPhotos(files) {
+  files = [...files].filter(f => /^image\//.test(f.type)).slice(0, 4);
+  if (!files.length) return;
+  const msg = $('#photoMsg'), lbl = $('#photoLbl');
+  if (!gkey()) { S.pendingFiles = files; openSettings('צריך מפתח Gemini פעם אחת. אחרי השמירה התמונה תיקרא לבד.'); return; }
+  lbl.classList.add('busy');
+  pmsg(files.length > 1 ? `קורא ${files.length} תמונות…` : 'קורא את הרשימה…');
+  try {
+    const imgs = await Promise.all(files.map(shrink));
+    const list = [...places.values()].sort(byName).map(p => [p.id, p.name, p.area || '', p.note || ''].join(' | ')).join('\n');
+    const parts = [{ text: PROMPT + '\n\nSaved places:\n' + (list || '(none)') }, ...imgs.map(d => ({ inlineData: { mimeType: 'image/jpeg', data: d } }))];
+    const out = await gemini(parts);
+    const stops = (Array.isArray(out && out.stops) ? out.stops : []).filter(s => s && String(s.name || '').trim());
+    if (!stops.length) { pmsg('לא מצאתי נקודות בתמונה. נסה לצלם קרוב וישר, באור טוב.', 'bad'); return; }
+    const res = stops.map(s => {
+      const name = String(s.name).trim(), city = String(s.city || '').trim(), addr = String(s.address || '').trim();
+      const place = places.get(String(s.match_id || '')) || matchOne(name + (city ? ' ' + city : '')) || matchOne(name);
+      return { line: name + (city ? ' — ' + city : ''), name, place, pop: Math.round(+s.popcorn) || 0, addr: [addr, city].filter(Boolean).join(', '), q: [name, addr, city].filter(Boolean).join(' ') };
+    });
+    res.forEach(r => { if (r.place && r.pop > 0 && r.pop < 100000) route.qty[r.place.id] = r.pop; });
+    applyMatch(res);
+    pmsg(`✓ נקראו ${res.length} נקודות`, 'good');
+  } catch (e) {
+    pmsg(e.message + (e.detail ? ` (${e.detail.slice(0, 120)})` : ''), 'bad');
+  } finally {
+    lbl.classList.remove('busy');
+    $('#photoIn').value = '';
+  }
+}
+function pmsg(t, cls) { const m = $('#photoMsg'); m.className = 'mute' + (cls ? ' ' + cls : ''); m.textContent = t || ''; m.hidden = !t; }
+function showKey() {
+  const k = gkey();
+  $('#keyMsg').className = 'mute' + (k ? ' good' : '');
+  $('#keyMsg').textContent = k ? `✓ שמור מפתח שמסתיים ב-${k.slice(-4)}` : 'עוד לא הוגדר מפתח.';
+}
+function openSettings(note) {
+  showKey();
+  renderSettings();
+  if (note) { $('#keyMsg').className = 'mute bad'; $('#keyMsg').textContent = note; }
+  $('#setSheet').hidden = false;
+  if (note) $('#keyIn').focus();
+}
+async function saveKey() {
+  const k = $('#keyIn').value.trim();
+  if (!k) { $('#keyMsg').textContent = 'הדבק קודם את המפתח'; return; }
+  $('#keyMsg').className = 'mute';
+  $('#keyMsg').textContent = 'בודק את המפתח…';
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });
+    if (!r.ok) { $('#keyMsg').className = 'mute bad'; $('#keyMsg').textContent = r.status === 400 || r.status === 403 ? 'המפתח לא תקין. העתק אותו שוב מ-AI Studio.' : 'לא הצלחתי לבדוק (' + r.status + '). נסה שוב.'; return; }
+  } catch (e) { $('#keyMsg').className = 'mute bad'; $('#keyMsg').textContent = 'אין חיבור לאינטרנט — נסה שוב'; return; }
+  try { localStorage.setItem(GKEY, k); } catch (e) { $('#keyMsg').textContent = 'לא הצלחתי לשמור בטלפון'; return; }
+  $('#keyIn').value = '';
+  showKey();
+  $('#setSheet').hidden = true;
+  toast('המפתח נשמר ועובד');
+  if (S.pendingFiles) { const f = S.pendingFiles; S.pendingFiles = null; readPhotos(f); }
+}
+
+/* ---------- changing a route that is already planned ---------- */
+// Re-orders the stops not yet done, from the last done stop (or the start), keeping the return trip.
+async function replan(rem) {
+  const done = route.stops.filter(s => route.done[s.id]);
+  const back = !!(route.retLeg && route.endPt);
+  const last = done[done.length - 1];
+  const origin = last ? { name: last.name, lat: last.lat, lng: last.lng } : route.startPt;
+  if (!rem.length) {
+    route.stops = done;
+    route.retLeg = back && last ? { km: hav(last, route.endPt), min: null } : back ? route.retLeg : null;
+    if (!done.length) { route.retLeg = null; route.startPt = null; route.endPt = null; }
+  } else {
+    const res = await plan(origin || null, rem, back, back ? route.endPt : null, done.length ? Date.now() : route.depAt || Date.now());
+    route.stops = [...done, ...res.order.map((i, k) => ({ ...rem[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
+    if (back) route.retLeg = res.ret;
+    route.mode = res.mode;
+  }
+  saveRoute();
+  renderAll();
+  etaSoon(0);
+}
+function stopOf(p) { return { id: p.id, name: p.name, note: p.note || '', lat: p.lat, lng: p.lng, open: p.open || '', close: p.close || '' }; }
+const clone = o => JSON.parse(JSON.stringify(o));
+async function addStops(ps) {
+  if (S.busy || !ps.length) return;
+  S.busy = true;
+  const old = clone(route);
+  toast('מחשב את הסדר מחדש…');
+  try {
+    const have = new Set(route.stops.map(s => s.id));
+    const rem = route.stops.filter(s => !route.done[s.id]);
+    route.sel = [...new Set([...route.sel, ...ps.map(p => p.id)])];
+    await replan([...rem, ...ps.filter(p => !have.has(p.id)).map(stopOf)]);
+    toast(ps.length > 1 ? `נוספו ${ps.length} נקודות — הסדר עודכן` : `נוסף: ${ps[0].name} — הסדר עודכן`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
+  } catch (e) { toast(e.message || 'החישוב נכשל'); }
+  finally { S.busy = false; }
+}
+async function removeStop(id) {
+  if (S.busy) return;
+  const s = route.stops.find(x => x.id === id);
+  if (!s) return;
+  S.busy = true;
+  const old = clone(route);
+  try {
+    await replan(route.stops.filter(x => !route.done[x.id] && x.id !== id));
+    toast('הוסר: ' + s.name, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
+  } catch (e) { toast(e.message || 'החישוב נכשל'); }
+  finally { S.busy = false; }
+}
+function renderAdd() {
+  const inRoute = new Set(route.stops.map(s => s.id));
+  const list = filt($('#qA').value, '').filter(p => !inRoute.has(p.id));
+  $('#addList').innerHTML = list.length
+    ? list.map(p => `<label class="pick"><input type="checkbox" data-aid="${esc(p.id)}"${S.addSel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label>`).join('')
+    : `<p class="empty">${places.size ? 'לא נמצאו מקומות שמורים נוספים' : 'אין עדיין מקומות שמורים'}</p>`;
+  $('#addGo').disabled = !S.addSel.size;
+  $('#addGo').textContent = S.addSel.size > 1 ? `הוסף ${S.addSel.size} למסלול` : 'הוסף למסלול';
+}
+function resetDay() {
+  const old = clone(route), oldMatch = S.match;
+  const hm = lsGet(DEPK);
+  route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0 });
+  S.match = null;
+  $('#qR').value = '';
+  S.areaR = '';
+  pmsg('');
+  saveRoute();
+  renderAll();
+  renderMatch();
+  $('#planBox').open = true;
+  window.scrollTo(0, 0);
+  toast('התחלת יום חדש', 'בטל', () => { route = normRoute(old); S.match = oldMatch; saveRoute(); renderAll(); renderMatch(); });
+}
+
+/* ---------- swiping between the two screens ---------- */
+let sw = null;
+const mainEl = document.querySelector('main');
+mainEl.addEventListener('touchstart', e => {
+  sw = null;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden) return;
+  // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
+  const el = e.target, ch = el.closest('.chips');
+  if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
+  const t = e.touches[0];
+  sw = { x: t.clientX, y: t.clientY, dx: 0, lock: null };
+}, { passive: true });
+mainEl.addEventListener('touchmove', e => {
+  if (!sw) return;
+  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (sw.lock === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) sw.lock = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'h' : 'v';
+  if (sw.lock !== 'h') return;
+  sw.dx = dx;
+  const can = (dx > 0 && S.view === 'route') || (dx < 0 && S.view === 'places');
+  if (!calm) sec(S.view).style.transform = `translateX(${dx * (can ? 0.45 : 0.12)}px)`;
+}, { passive: true });
+function swEnd() {
+  if (!sw) return;
+  const v = sec(S.view), go = sw.lock === 'h' && Math.abs(sw.dx) > 70 ? (sw.dx > 0 ? 'places' : 'route') : null;
+  v.style.transform = '';
+  sw = null;
+  if (go && go !== S.view) { if (go === 'places') { S.returnTo = null; updRet(); } show(go); }
+}
+mainEl.addEventListener('touchend', swEnd);
+mainEl.addEventListener('touchcancel', swEnd);
+
+/* ---------- departure time, arrival times and the departure alarm ---------- */
+function atHM(hm, base) { const [h, m] = String(hm).split(':').map(Number); const d = new Date(base); d.setHours(h || 0, m || 0, 0, 0); return d.getTime(); }
+const winTxt = s => [s.open && `מ-${s.open}`, s.close && `עד ${s.close}`].filter(Boolean).join(' · ');
+const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const fmtT = ms => ms ? hhmm(ms) : '--:--';
+function nextAt(hm) {
+  const [h, m] = String(hm).split(':').map(Number);
+  const d = new Date();
+  d.setHours(h || 0, m || 0, 0, 0);
+  if (d.getTime() < Date.now() - 5 * 60000) d.setDate(d.getDate() + 1); // a time already past means tomorrow
+  return d.getTime();
+}
+const dwellMin = () => { const v = +lsGet(DWELL); return v > 0 && v <= 120 ? v : 10; };
+const mkey = () => lsGet(MKEY);
+// typical Israeli traffic, used only when there is no Google key
+function rush(ms) {
+  const d = new Date(ms), h = d.getHours() + d.getMinutes() / 60, w = d.getDay();
+  if (w === 6) return 1;
+  if (w === 5) return h >= 11 && h < 14 ? 1.15 : 1.05;
+  if (h >= 6.5 && h < 9.5) return 1.4;
+  if (h >= 15 && h < 18.5) return 1.35;
+  return 1.1;
+}
+const baseMin = s => s.min != null ? s.min : s.km != null ? s.km * 1.3 : 0; // road minutes, or air km at about 46 km/h
+function timeline() {
+  const dw = dwellMin() * 60000;
+  let cur = route.depAt || route.at || Date.now();
+  const base = cur, arr = [], wait = [], late = [];
+  route.stops.forEach((s, i) => {
+    const lm = (s.tmin != null ? s.tmin : baseMin(s)) * 60000;
+    const a = cur + (i === 0 && !route.startPt ? 0 : lm);
+    const op = s.open ? atHM(s.open, base) : 0, cl = s.close ? atHM(s.close, base) : 0;
+    arr.push(a);
+    wait.push(op && a < op ? op - a : 0);
+    late.push(cl && a > cl ? a - cl : 0);
+    cur = route.done[s.id] && route.doneAt[s.id] ? route.doneAt[s.id] : Math.max(a, op) + dw;
+  });
+  const L = route.retLeg;
+  const end = L && route.endPt ? cur + (L.tmin != null ? L.tmin : baseMin(L)) * 60000 : null;
+  return { arr, wait, late, end, last: cur };
+}
+async function gLeg(a, b, t, key) {
+  const body = { origin: { location: { latLng: { latitude: +a.lat, longitude: +a.lng } } }, destination: { location: { latLng: { latitude: +b.lat, longitude: +b.lng } } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE' };
+  if (t > Date.now() + 60000) body.departureTime = new Date(t).toISOString();
+  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = (j.error && j.error.message) || '';
+    const e = new Error(r.status === 403 || /api key/i.test(msg) ? 'מפתח Google Maps לא עובד — בדוק בהגדרות' : 'גוגל לא החזיר זמני נסיעה — הוצגה הערכה');
+    e.detail = msg;
+    throw e;
+  }
+  const d = j.routes && j.routes[0] && j.routes[0].duration;
+  return d ? parseFloat(d) / 60 : null;
+}
+// Works out each leg's driving time for the hour you will be on it: Google's traffic forecast when there is a key, else an estimate.
+let etaRun = 0, etaTimer = 0;
+function etaSoon(ms) { clearTimeout(etaTimer); etaTimer = setTimeout(computeEta, ms == null ? 700 : ms); }
+async function computeEta() {
+  const st = route.stops;
+  if (!st.length) return;
+  const run = ++etaRun, dw = dwellMin() * 60000;
+  const legs = [];
+  let t = route.depAt || Date.now(), prev = route.startPt;
+  const base = t;
+  for (const s of st) {
+    const est = prev ? baseMin(s) * rush(t) : 0;
+    legs.push({ from: prev, to: s, t, est });
+    t = Math.max(t + est * 60000, s.open ? atHM(s.open, base) : 0) + dw;
+    prev = s;
+  }
+  if (route.retLeg && route.endPt) legs.push({ from: prev, to: route.endPt, t, est: baseMin(route.retLeg) * rush(t), end: true });
+  let src = 'est', err = null;
+  const key = mkey();
+  if (key && !embedded) {
+    S.etaBusy = true;
+    renderEta();
+    try {
+      const res = await Promise.all(legs.map(l => l.from ? gLeg(l.from, l.to, l.t, key) : Promise.resolve(0)));
+      res.forEach((m, i) => { if (m != null) legs[i].g = m; });
+      src = 'google';
+    } catch (e) { err = e; }
+    S.etaBusy = false;
+  }
+  if (run !== etaRun) return;
+  legs.forEach((l, i) => { const v = l.g != null ? l.g : l.est; if (l.end) route.retLeg.tmin = v; else st[i].tmin = v; });
+  route.etaSrc = src;
+  saveRoute();
+  renderRoute();
+  if (err) toast(err.message);
+}
+const HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>';
+function renderEta() {
+  const d = route.depAt;
+  if (document.activeElement !== $('#depIn')) $('#depIn').value = d ? hhmm(d) : '';
+  const day = d ? new Date(d) : null, now = new Date(), tom = new Date(); tom.setDate(now.getDate() + 1);
+  $('#depDay').textContent = !day || day.toDateString() === now.toDateString() ? '' : day.toDateString() === tom.toDateString() ? 'מחר' : day.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+  $('#bellBtn').setAttribute('aria-pressed', route.alarm ? 'true' : 'false');
+  const el = $('#etaEnd');
+  if (!route.stops.length) { el.innerHTML = ''; return; }
+  if (S.etaBusy) { el.textContent = 'מחשב זמנים…'; return; }
+  const tl = timeline(), home = route.retLeg && route.endPt;
+  const name = home ? route.endPt.name : route.stops[route.stops.length - 1].name;
+  el.innerHTML = (home && endId(route.end) === homeId() ? HOUSE : FLAG) + `<span class="ltr">~${fmtT(home ? tl.end : tl.last)}</span>`;
+  el.title = `${name} · ${route.etaSrc === 'google' ? 'לפי הפקקים של גוגל' : 'הערכה'}`;
+}
+let alarmT = 0;
+function armAlarm() {
+  clearTimeout(alarmT);
+  if (!route.alarm || !route.depAt) return;
+  const ms = route.depAt - Date.now();
+  if (ms > 0 && ms < 2147483000) alarmT = setTimeout(fireAlarm, ms);
+}
+async function fireAlarm() {
+  if (route.alarmFired === route.depAt) return;
+  route.alarmFired = route.depAt;
+  saveRoute();
+  const first = route.stops.find(s => !route.done[s.id]);
+  const body = first ? `העצירה הראשונה: ${first.name}` : 'הגיע זמן היציאה';
+  try {
+    if (window.Notification && Notification.permission === 'granted') {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.showNotification('יוצאים לחלוקה', { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'dep', vibrate: [400, 150, 400, 150, 400], requireInteraction: true });
+      else new Notification('יוצאים לחלוקה', { body, icon: 'icon-192.png' });
+    }
+  } catch (e) {}
+  try { navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+  toast('יוצאים לחלוקה — ' + body);
+}
+function checkLate() {
+  if (route.alarm && route.depAt && route.alarmFired !== route.depAt && Date.now() >= route.depAt && Date.now() - route.depAt < 30 * 60000) fireAlarm();
+}
+window.addEventListener('online', () => { fixAreas(); shSync(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLate(); armAlarm(); renderEta(); if (Date.now() - (S.shAt || 0) > 60000) shSync(); } });
+
+/* ---------- settings: home, minutes per stop, Google Maps key ---------- */
+function renderSettings() {
+  const h = homeId();
+  $('#homeName').textContent = h ? places.get(h).name : 'לא נבחר';
+  if (document.activeElement !== $('#dwellIn')) $('#dwellIn').value = dwellMin();
+  const k = mkey();
+  $('#mkeyMsg').className = 'mute' + (k ? ' good' : '');
+  $('#mkeyMsg').textContent = k ? `✓ שמור מפתח שמסתיים ב-${k.slice(-4)}` : 'בלי מפתח — הזמנים הם הערכה.';
+  $('#mkeyGem').hidden = !gkey();
+  renderShare();
+}
+async function saveMKey(k) {
+  k = (k || '').trim();
+  if (!k) { $('#mkeyMsg').textContent = 'הדבק קודם את המפתח'; return; }
+  $('#mkeyMsg').className = 'mute';
+  $('#mkeyMsg').textContent = 'בודק את המפתח…';
+  try {
+    const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': k, 'X-Goog-FieldMask': 'routes.duration' }, body: JSON.stringify({ origin: { location: { latLng: { latitude: 32.0853, longitude: 34.7818 } } }, destination: { location: { latLng: { latitude: 32.0809, longitude: 34.7806 } } }, travelMode: 'DRIVE' }) });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const msg = (j.error && j.error.message) || '';
+      $('#mkeyMsg').className = 'mute bad';
+      $('#mkeyMsg').textContent = /not been used|disabled|not enabled/i.test(msg) ? 'צריך להפעיל את Routes API בפרויקט של המפתח (שלב 1).' : /billing/i.test(msg) ? 'צריך לחבר חשבון חיוב לפרויקט ב-Google Cloud.' : 'המפתח לא עובד: ' + msg.slice(0, 120);
+      return;
+    }
+  } catch (e) { $('#mkeyMsg').className = 'mute bad'; $('#mkeyMsg').textContent = 'אין חיבור לאינטרנט — נסה שוב'; return; }
+  lsSet(MKEY, k);
+  $('#mkeyIn').value = '';
+  renderSettings();
+  toast('מפתח Google Maps נשמר ועובד');
+  if (route.stops.length) etaSoon(0);
+}
+
+/* ---------- the route on a map ---------- */
+let leafP = null, map = null, mapLayers = null;
+const geoCache = {};
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (leafP) return leafP;
+  leafP = new Promise((res, rej) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';
+    document.head.appendChild(css);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    sc.onload = res;
+    sc.onerror = () => { leafP = null; rej(new Error('לא הצלחתי לטעון את המפה — בדוק חיבור לאינטרנט')); };
+    document.head.appendChild(sc);
+  });
+  return leafP;
+}
+// the driving line along the roads, from OpenStreetMap; straight lines when it can't be reached
+async function roadGeom(pts) {
+  if (embedded || pts.length < 2) return null;
+  const key = pts.map(p => (+p.lat).toFixed(5) + ',' + (+p.lng).toFixed(5)).join(';');
+  if (geoCache[key]) return geoCache[key];
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + pts.map(p => (+p.lng).toFixed(6) + ',' + (+p.lat).toFixed(6)).join(';') + '?overview=full&geometries=geojson', { signal: ctl.signal });
+    const j = await r.json();
+    const c = j && j.routes && j.routes[0] && j.routes[0].geometry && j.routes[0].geometry.coordinates;
+    return c ? (geoCache[key] = c.map(([x, y]) => [y, x])) : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function openMap() {
+  if (!route.stops.length) return;
+  $('#mapSheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (!embedded) { try { history.pushState({ map: 1 }, ''); } catch (e) {} }
+  try { await loadLeaflet(); } catch (e) { toast(e.message); closeMap(); return; }
+  if (!map) {
+    map = L.map('mapBox', { zoomControl: false, zoomSnap: 0.25 });
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    if (embedded) $('#mapBox').classList.add('plain'); // the Claude page cannot load map pictures
+    else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  }
+  map.invalidateSize();
+  drawMap();
+}
+function closeMap(fromBack) {
+  if ($('#mapSheet').hidden) return;
+  $('#mapSheet').hidden = true;
+  document.body.style.overflow = '';
+  if (!fromBack && !embedded && history.state && history.state.map) history.back();
+}
+window.addEventListener('popstate', () => closeMap(true));
+function drawMap() {
+  if (mapLayers) mapLayers.remove();
+  mapLayers = L.layerGroup().addTo(map);
+  const st = route.stops, tl = timeline(), nextI = st.findIndex(s => !route.done[s.id]);
+  const endP = route.retLeg && route.endPt ? route.endPt : null;
+  const loop = endP && route.startPt && hav(endP, route.startPt) < 0.3;
+  const pts = [...(route.startPt ? [route.startPt] : []), ...st, ...(endP ? [endP] : [])];
+  const ll = pts.map(p => [+p.lat, +p.lng]);
+  const base = L.polyline(ll, { color: '#262a31', weight: 9, opacity: 0.85 }).addTo(mapLayers);
+  const lane = L.polyline(ll, { color: '#ffc21a', weight: 2.5, dashArray: '8 10' }).addTo(mapLayers);
+  roadGeom(pts).then(g => { if (g) { base.setLatLngs(g); lane.setLatLngs(g); } });
+  const icon = (cls, html) => L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16] });
+  const put = (p, cls, html, pop, z) => {
+    const m = L.marker([+p.lat, +p.lng], { icon: icon(cls, html), zIndexOffset: z || 0 }).addTo(mapLayers).bindPopup(pop);
+    if (embedded) m.bindTooltip(esc(p.name), { permanent: true, direction: 'top', offset: [0, -18], className: 'mlbl' });
+    return m;
+  };
+  const isHome = p => p && p.id && p.id === homeId();
+  if (route.startPt) put(route.startPt, 'sq', isHome(route.startPt) ? HOUSE : 'יצ', `<b>${loop ? 'יציאה וסיום' : 'יציאה'}: ${esc(route.startPt.name)}</b>${route.depAt ? `<br>${hhmm(route.depAt)}` : ''}`, 500);
+  if (endP && !loop) put(endP, 'fin', isHome(endP) ? HOUSE : FLAG, `<b>סיום: ${esc(endP.name)}</b><br><span class="ltr">~${fmtT(tl.end)}</span>`, 400);
+  st.forEach((s, i) => {
+    const d = !!route.done[s.id];
+    put(s, d ? 'dn' : i === nextI ? 'nx' : '', d ? '✓' : String(i + 1),
+      `<b>${i + 1}. ${esc(s.name)}</b>${route.qty[s.id] ? `<br>פופקורן ${route.qty[s.id]}` : ''}${s.note ? `<br>${esc(s.note)}` : ''}${winTxt(s) ? `<br>${winTxt(s)}` : ''}<br>${d ? 'בוצע' : `הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span>`}${d ? '' : `<br><a class="btn b2 sm" href="${esc(waze(s))}" target="_blank" rel="noopener">וויז</a>`}`,
+      i === nextI ? 1000 : d ? -100 : 0);
+  });
+  map.fitBounds(L.latLngBounds(ll).pad(0.15), { maxZoom: 14 });
+  const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
+  if (endP) rem.push({ lat: endP.lat, lng: endP.lng, label: 'סיום' });
+  const ch = rem.length ? chunks(rem, 9) : [];
+  $('#mapG').hidden = !ch.length;
+  if (ch.length) $('#mapG').href = ch[0].u;
+  if (canGPS) navigator.geolocation.getCurrentPosition(p => {
+    if (!mapLayers) return;
+    L.circleMarker([p.coords.latitude, p.coords.longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(mapLayers).bindPopup('אתה כאן');
+  }, () => {}, { maximumAge: 60000, timeout: 8000 });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v],[data-edit],[data-del],[data-done],[data-a],[data-go],[data-addidx],[data-rm],[data-act],[data-se],[data-pk],[data-wdel]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.v) { S.returnTo = null; updRet(); show(d.v); }
+  else if (d.go) show(d.go);
+  else if (d.edit) editPlace(d.edit);
+  else if (d.rm) removeStop(d.rm);
+  else if (d.pk) pkClose(d.pk);
+  else if (d.wdel) { S.win[d.wdel] = ''; renderWin(); }
+  else if (d.se) pickEnd(d.se, d.sv);
+  else if (d.addidx !== undefined) {
+    const r = S.match && S.match[+d.addidx];
+    if (!r || !canAdd()) return;
+    resetForm();
+    $('#fName').value = r.name || r.line;
+    $('#fNote').value = r.addr || '';
+    S.returnTo = { kind: 'plan', idx: +d.addidx };
+    updRet();
+    show('places');
+    $('#form').scrollIntoView({ block: 'start' });
+  } else if (d.act === 'addOpen') { S.addSel = new Set(); $('#qA').value = ''; renderAdd(); $('#addSheet').hidden = false; }
+  else if (d.act === 'addClose') $('#addSheet').hidden = true;
+  else if (d.act === 'setClose') $('#setSheet').hidden = true;
+  else if (d.act === 'nvClose') $('#navSheet').hidden = true;
+  else if (d.act === 'nvUndo') {
+    const id = S.nvDone;
+    $('#navSheet').hidden = true;
+    if (id && route.done[id]) { delete route.done[id]; delete route.doneAt[id]; saveRoute(); renderRoute(); }
+  }
+  else if (d.act === 'pkClose') pkClose(null);
+  else if (d.act === 'setHome') chooseHome().then(() => { renderSettings(); renderPicker(); });
+  else if (d.act === 'addNew') {
+    $('#addSheet').hidden = true;
+    resetForm();
+    S.returnTo = { kind: 'route' };
+    updRet();
+    show('places');
+    $('#form').scrollIntoView({ block: 'start' });
+  }
+  else if (d.del) {
+    if (DEMO) { demoNo(); return; }
+    const p = places.get(d.del);
+    if (!p) return;
+    if (delPlace(p.id) && canEdit(p)) toast('נמחק: ' + p.name, 'בטל', () => putPlace(p));
+  } else if (d.done) {
+    const was = !!route.done[d.done];
+    if (was) { delete route.done[d.done]; delete route.doneAt[d.done]; } else { route.done[d.done] = true; route.doneAt[d.done] = Date.now(); }
+    saveRoute();
+    renderRoute();
+    if (!was) openNavNext(d.done);
+  } else if (d.a !== undefined) {
+    if (b.closest('#areaP')) { S.areaP = d.a; renderPlaces(); } else { S.areaR = d.a; renderPicker(); }
+  } else if (d.act === 'reopt') reopt();
+  else if (d.act === 'map') openMap();
+  else if (d.act === 'mapClose') closeMap();
+  else if (d.act === 'copy') copyText(routeText(), 'הרשימה הועתקה');
+  else if (d.act === 'rev') {
+    const o = route.stops, n = o.length;
+    route.stops = o.slice().reverse().map((s, p) => ({ ...s, km: p === 0 ? null : o[n - p].km, min: p === 0 ? null : o[n - p].min }));
+    saveRoute();
+    renderRoute();
+  } else if (d.act === 'new') resetDay();
+});
+$('#addList').addEventListener('change', e => {
+  const id = e.target.dataset.aid;
+  if (!id) return;
+  if (e.target.checked) S.addSel.add(id); else S.addSel.delete(id);
+  $('#addGo').disabled = !S.addSel.size;
+  $('#addGo').textContent = S.addSel.size > 1 ? `הוסף ${S.addSel.size} למסלול` : 'הוסף למסלול';
+});
+$('#qA').oninput = renderAdd;
+$('#addGo').onclick = () => {
+  const ps = [...S.addSel].map(id => places.get(id)).filter(Boolean);
+  $('#addSheet').hidden = true;
+  addStops(ps);
+};
+$('#photoIn').onchange = e => readPhotos(e.target.files);
+$('#setBtn').onclick = () => DEMO ? demoNo('בגרסה המלאה: מפתחות לקריאת תמונות ולפקקים, הבית, וגיבוי') : openSettings();
+$('#photoLbl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#photoIn').click(); } };
+$('#keySave').onclick = saveKey;
+$('#keyDel').onclick = () => { try { localStorage.removeItem(GKEY); } catch (e) {} showKey(); };
+$('#pickList').addEventListener('change', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  const s = new Set(route.sel);
+  if (e.target.checked) s.add(id); else s.delete(id);
+  route.sel = [...s];
+  const q = e.target.closest('.pick').querySelector('.qin');
+  if (q) q.hidden = !e.target.checked;
+  updSel();
+  saveRoute(800);
+});
+$('#pickList').addEventListener('input', e => {
+  const id = e.target.dataset.qid;
+  if (!id) return;
+  const v = Math.round(+e.target.value);
+  if (v > 0 && v < 100000) route.qty[id] = v; else delete route.qty[id];
+  saveRoute(800);
+  if (route.stops.length) renderRoute();
+});
+$('#clearSel').onclick = () => { route.sel = []; saveRoute(); renderPicker(); };
+$('#qK').oninput = renderPk;
+$('#winAdd').onclick = () => { $('#winEd').hidden = !$('#winEd').hidden; if (!$('#winEd').hidden) $('#winTime').focus(); };
+$('#winOk').onclick = () => {
+  const t = $('#winTime').value, k = $('#winType').value;
+  if (!t) { toast('בחר שעה'); return; }
+  const w = { ...S.win, [k]: t };
+  if (w.open && w.close && w.open >= w.close) { toast('השעה של "החל מ" צריכה להיות לפני השעה של "עד"'); return; }
+  S.win = w;
+  $('#winEd').hidden = true;
+  $('#winTime').value = '';
+  renderWin();
+};
+async function pickEnd(k, v) {
+  const key = k === 's' ? 'start' : 'end';
+  if (v === 'other') {
+    const id = await pickPlace(k === 's' ? 'יוצאים מ…' : 'מסיימים ב…');
+    if (!id) return;
+    route[key] = id;
+  } else if (v === 'home') {
+    if (route[key] === 'home' && k === 's') route[key] = '';
+    else {
+      if (!homeId() && !(await chooseHome())) return;
+      route[key] = 'home';
+    }
+  } else if (v === 'gps') route[key] = route[key] === 'gps' ? '' : 'gps';
+  else route[key] = v;
+  saveRoute();
+  renderPicker();
+}
+$('#depIn').onchange = e => {
+  const v = e.target.value;
+  if (!v) { route.depAt = 0; route.alarm = false; }
+  else { route.depAt = nextAt(v); lsSet(DEPK, v); }
+  route.alarmFired = 0;
+  saveRoute();
+  armAlarm();
+  renderEta();
+  if (route.stops.length) etaSoon();
+};
+$('#bellBtn').onclick = async () => {
+  if (DEMO) { demoNo('בגרסה המלאה: התראה בשעת היציאה'); return; }
+  if (route.alarm) { route.alarm = false; saveRoute(); armAlarm(); renderEta(); toast('ההתראה בוטלה'); return; }
+  if (!route.depAt) { toast('בחר קודם שעת יציאה'); $('#depIn').focus(); return; }
+  let perm = 'denied';
+  try { perm = await Notification.requestPermission(); } catch (e) {}
+  if (perm !== 'granted') { toast('צריך לאשר התראות לאתר בהגדרות של Chrome'); return; }
+  route.alarm = true;
+  route.alarmFired = 0;
+  saveRoute();
+  armAlarm();
+  renderEta();
+  toast(`התראה ב-${hhmm(route.depAt)} — השאר את האפליקציה פתוחה ברקע`);
+};
+$('#dwellIn').onchange = e => { const v = Math.round(+e.target.value); if (v > 0 && v <= 120) { lsSet(DWELL, String(v)); renderRoute(); } else renderSettings(); };
+$('#mkeySave').onclick = () => saveMKey($('#mkeyIn').value);
+$('#mkeyGem').onclick = () => saveMKey(gkey());
+$('#mkeyDel').onclick = () => { lsSet(MKEY, ''); renderSettings(); };
+$('#shKeySave').onclick = saveShKey;
+$('#shRef').onclick = () => { S.shErr = ''; $('#shMsg').textContent = 'מרענן…'; shSync(); };
+$('#shKeyDel').onclick = () => { lsSet(SHK, ''); $('#shKeyMsg').textContent = 'יצאת. המקומות המשותפים נשארים, רק בלי עריכה בטלפון הזה.'; renderAll(); renderShare(); };
+$('#calcBtn').onclick = calc;
+$('#qR').oninput = renderPicker;
+$('#qP').oninput = renderPlaces;
+$('#fCoord').oninput = coordMsg;
+$('#fCancel').onclick = resetForm;
+$('#form').onsubmit = e => {
+  e.preventDefault();
+  if (DEMO) { demoNo('בגרסה המלאה מוסיפים מקום בלחיצה — לפי ה-GPS או קישור מגוגל מפות'); return; }
+  const ll = coordMsg(), name = $('#fName').value.trim();
+  if (!ll) { toast('חסר מיקום'); $('#fCoord').focus(); return; }
+  if (!name) { toast('חסר שם למקום'); $('#fName').focus(); return; }
+  const old = S.editId && places.get(S.editId);
+  if (!canAdd() && !(old && canEdit(old))) { toast('רק בעל הרשימה יכול להוסיף מקומות'); return; }
+  const same = old && old.lat === +ll.lat.toFixed(6) && old.lng === +ll.lng.toFixed(6);
+  const p = { id: old ? old.id : newId(), name, area: same ? old.area || '' : '', areaAt: same ? old.areaAt || '' : '', note: $('#fNote').value.trim(), open: (S.win && S.win.open) || '', close: (S.win && S.win.close) || '', lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), acc: S.gpsAcc, created: old ? old.created || Date.now() : Date.now(), updated: Date.now() };
+  putPlace(p).then(fixAreas);
+  const ret = !old && S.returnTo;
+  S.returnTo = null;
+  updRet();
+  resetForm();
+  if (ret && ret.kind === 'plan') {
+    if (S.match && S.match[ret.idx]) S.match[ret.idx].place = p;
+    route.sel = [...new Set([...route.sel, p.id])];
+    saveRoute();
+    renderPicker();
+    renderMatch();
+    show('route');
+    $('#planBox').open = true;
+    $('#matchOut').scrollIntoView({ block: 'center' });
+    toast('נשמר וסומן ברשימה של היום: ' + name);
+  } else if (ret && ret.kind === 'route') {
+    show('route');
+    addStops([p]);
+  } else toast(old ? 'המקום עודכן' : 'נשמר: ' + name);
+};
+$('#gpsBtn').onclick = async () => {
+  const b = $('#gpsBtn');
+  b.disabled = true;
+  b.textContent = 'מאתר מיקום…';
+  $('#gpsMsg').textContent = 'מחפש לוויינים…';
+  try {
+    const g = await getGPS(b2 => { $('#gpsMsg').textContent = `דיוק כרגע: כ-${Math.round(b2.acc)} מטר — משפר…`; });
+    $('#fCoord').value = g.lat.toFixed(6) + ', ' + g.lng.toFixed(6);
+    S.gpsAcc = Math.round(g.acc);
+    coordMsg();
+    $('#gpsMsg').textContent = `דיוק: כ-${S.gpsAcc} מטר${g.acc > 50 ? ' — נמוך, כדאי לנסות שוב בעוד רגע' : ''}`;
+    $('#fName').focus();
+  } catch (err) { $('#gpsMsg').textContent = err.message; }
+  finally { b.disabled = false; b.textContent = 'המיקום שלי עכשיו'; }
+};
+$('#expBtn').onclick = () => copyText(JSON.stringify({ app: 'deliv-route', v: 1, places: [...places.values()].sort(byName) }), 'הגיבוי הועתק — שמור אותו במקום בטוח');
+$('#impBtn').onclick = async () => {
+  let data;
+  try { data = JSON.parse($('#impTxt').value); } catch (e) { $('#impMsg').textContent = 'הטקסט לא נראה כמו גיבוי'; return; }
+  const arr = Array.isArray(data) ? data : data && Array.isArray(data.places) ? data.places : [];
+  const ok = arr.filter(validPlace);
+  if (!ok.length) { $('#impMsg').textContent = 'לא נמצאו מקומות בגיבוי'; return; }
+  $('#impMsg').textContent = 'משחזר…';
+  if (!canAdd()) { $('#impMsg').textContent = 'רק בעל הרשימה יכול לשחזר מקומות'; return; }
+  for (const p of ok) {
+    if (!canEdit(places.get(String(p.id || '')))) continue;
+    await putPlace({ id: /^[A-Za-z0-9_\-]{2,60}$/.test(String(p.id || '')) ? String(p.id) : newId(), name: String(p.name), area: String(p.area || ''), note: String(p.note || ''), lat: +p.lat, lng: +p.lng, open: /^\d\d:\d\d$/.test(p.open || '') ? p.open : '', close: /^\d\d:\d\d$/.test(p.close || '') ? p.close : '', acc: null, created: +p.created || Date.now(), updated: Date.now() });
+  }
+  $('#impMsg').textContent = `שוחזרו ${ok.length} מקומות`;
+  fixAreas();
+  $('#impTxt').value = '';
+};
+$('#sheetClose').onclick = () => { $('#sheet').hidden = true; };
+$('#navSheet').addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() => { $('#navSheet').hidden = true; }, 300); }); // off to Waze or Google Maps
+
+// Installed as its own website: home-screen app, offline copy, storage that is not cleared.
+if (!embedded && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-180.png'], ['icon', 'icon-192.png']]) {
+    const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  let bip = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; $('#instBtn').hidden = false; });
+  $('#instBtn').onclick = async () => {
+    if (!bip) return;
+    bip.prompt();
+    try { await bip.userChoice; } catch (e) {}
+    bip = null;
+    $('#instBtn').hidden = true;
+  };
+}
+
+$('#photoLbl').hidden = embedded && !DEMO; // the Claude page cannot reach Gemini, Google Maps or notifications
+$('#keyBox').hidden = embedded;
+$('#mapsBox').hidden = embedded;
+$('#bellBtn').hidden = !DEMO && (embedded || !('Notification' in window));
+if (DEMO) {
+  $('#photoLbl').addEventListener('click', e => { e.preventDefault(); demoNo('בגרסה המלאה: מצלמים את רשימת החלוקה והנקודות מזוהות לבד'); });
+  $('#form').hidden = true;
+}
+// The demo: sample places and a route already under way, all in memory only.
+async function startDemo() {
+  S.mode = 'demo';
+  S.seeding = true;
+  SEED.forEach(p => places.set(p.id, { ...p }));
+  S.seeding = false;
+  S.pLoaded = S.rLoaded = true;
+  setStatus('גרסת הדגמה · כל הנתונים לדוגמה', true);
+  const dep = new Date(); dep.setHours(7, 0, 0, 0);
+  route = normRoute({ start: 'd-wh', end: 'home', sel: SEED.filter(p => p.today).map(p => p.id), depAt: dep.getTime(), qty: Object.fromEntries(SEED.filter(p => p.pop).map(p => [p.id, p.pop])) });
+  renderAll();
+  await calc();
+  await computeEta();
+  const tl = timeline(), dw = dwellMin() * 60000;
+  route.stops.slice(0, 3).forEach((s, i) => { route.done[s.id] = true; route.doneAt[s.id] = tl.arr[i] + dw; });
+  renderAll();
+  show('route');
+}
+showKey();
+renderAll();
+init();
+}
+</script>
+</body>
+</html>
