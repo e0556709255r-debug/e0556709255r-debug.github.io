@@ -133,8 +133,9 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <div id="matchOut"></div>
     <div class="chips" id="areaR" style="margin-top:12px"></div>
     <input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
+    <p class="mute" id="ordHint" hidden></p>
     <div id="pickList"></div>
-    <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="clearSel">נקה סימון</button></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="clearSel">נקה סימון</button><button type="button" class="b3 sm" id="clearOrd" hidden>נקה סדר ידני</button></div>
     <div class="endrow" style="margin-top:14px"><span class="lbl">יציאה</span><div class="chips" id="startChips"></div></div>
     <div class="endrow"><span class="lbl">סיום</span><div class="chips" id="endChips"></div></div>
     <button type="button" class="b1 big" id="calcBtn">חשב מסלול</button>
@@ -213,6 +214,12 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+.ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
+.ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
+#ordHint{margin:8px 0 0;font-size:14px}
+.mvb{width:48px;min-width:48px;padding:0;font-size:20px}
+#ordBar{position:sticky;top:96px;z-index:5;background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0}
+#stops.ordl li{padding:4px 0 10px}.ordl .acts{margin-top:4px}
 #nvBody h3{font-size:22px;margin:10px 0 4px}#nvBody .duo{margin-top:14px}#nvBody .big{margin-top:0}
 #mapSheet{position:fixed;inset:0;z-index:40;background:#e9e5dc}
 #mapBox{position:absolute;inset:0;direction:ltr}
@@ -739,6 +746,8 @@ function normRoute(r) {
     alarm: !!r.alarm,
     alarmFired: +r.alarmFired || 0,
     etaSrc: r.etaSrc === 'google' ? 'google' : 'est',
+    fix: Array.isArray(r.fix) ? r.fix.filter(x => typeof x === 'string') : [], // stops the driver put first, in his order
+    manual: !!r.manual, // the order was set by hand: changes keep it instead of re-sorting
     qty: r.qty && typeof r.qty === 'object' ? Object.fromEntries(Object.entries(r.qty).filter(([, v]) => +v > 0 && +v < 100000).map(([k, v]) => [k, Math.round(+v)])) : {}
   };
 }
@@ -1042,9 +1051,20 @@ async function chooseHome() {
   return v;
 }
 function updSel() {
-  const n = selValid().length;
+  const ids = selValid(), n = ids.length;
+  route.fix = route.fix.filter(id => route.sel.includes(id));
+  const f = route.fix.filter(id => ids.includes(id)).length;
+  $('#ordHint').hidden = !n;
+  $('#ordHint').textContent = !f ? 'רוצה לקבוע סדר בעצמך? לחץ על # ליד נקודה: הראשונה שתלחץ תהיה 1, אחריה 2, וכן הלאה. את השאר האפליקציה תסדר אחריהן.'
+    : f === n ? `כל ${n} הנקודות בסדר שלך.` : `${f} ${f === 1 ? 'נקודה ראשונה' : 'נקודות ראשונות'} בסדר שלך, ו-${n - f} אחריהן לפי הדרך הקצרה.`;
+  $('#clearOrd').hidden = !route.fix.length;
   $('#calcBtn').textContent = n ? `חשב מסלול (${n})` : 'חשב מסלול';
   $('#calcBtn').disabled = !n;
+}
+// The number button beside a chosen point: 1, 2, 3… puts it first in that order; # leaves it to the app.
+function ordBtn(id, on) {
+  const k = route.fix.indexOf(id);
+  return `<button type="button" class="ordb${k >= 0 ? ' on' : ''}" data-ord="${esc(id)}" aria-label="${k >= 0 ? `מקום ${k + 1} בסדר — לחץ לביטול` : 'קבע מקום בסדר'}"${on ? '' : ' hidden'}>${k >= 0 ? k + 1 : '#'}</button>`;
 }
 function renderPicker() {
   if (S.areaR && !areasList().includes(S.areaR)) S.areaR = '';
@@ -1054,12 +1074,48 @@ function renderPicker() {
   $('#pickList').innerHTML = !places.size
     ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
     : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label><input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
+    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label>${ordBtn(p.id, sel.has(p.id))}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
   renderEnds();
   updSel();
 }
 
+// Changing the order by hand: up/down arrows, then save (drive times are worked out again).
+function renderOrd() {
+  const L = S.ordList, out = $('#routeOut');
+  let h = `<div id="ordBar"><div class="row" style="justify-content:space-between;align-items:center"><b>שינוי סדר</b><div class="row"><button type="button" class="b3 sm" data-act="ordCancel">ביטול</button><button type="button" class="b1 sm" data-act="ordSave">שמור סדר</button></div></div><div class="mute" style="margin-top:4px">מזיזים עצירות עם החיצים. בשמירה זמני הנסיעה מחושבים מחדש.</div></div>`;
+  h += '<ol id="stops" class="ordl">';
+  if (route.startPt) h += `<li><span class="num sq">יציאה</span><div><div class="nm">${esc(route.startPt.name)}</div></div></li>`;
+  L.forEach((s, i) => {
+    const d = !!route.done[s.id];
+    const up = i > 0 && !d && !route.done[L[i - 1].id], dn = i < L.length - 1 && !d && !route.done[L[i + 1].id];
+    h += `<li class="${d ? 'dn' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div><div class="nm">${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</div>
+      <div class="row acts"><button type="button" class="b3 sm mvb" data-mv="${i}:-1" aria-label="הזז למעלה"${up ? '' : ' disabled'}>▲</button><button type="button" class="b3 sm mvb" data-mv="${i}:1" aria-label="הזז למטה"${dn ? '' : ' disabled'}>▼</button></div></div></li>`;
+  });
+  if (route.retLeg && route.endPt) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(route.endPt.name)}</div></div></li>`;
+  out.innerHTML = h + '</ol>';
+}
+async function saveOrd() {
+  const L = S.ordList;
+  if (!L) return;
+  if (L.every((s, i) => s.id === route.stops[i].id)) { S.ordList = null; renderRoute(); return; }
+  const btn = document.querySelector('[data-act=ordSave]');
+  if (btn) { btn.disabled = true; btn.textContent = 'מחשב…'; }
+  const old = clone(route), back = !!(route.retLeg && route.endPt);
+  try {
+    const R = await legsFor(route.startPt, L, back ? route.endPt : null);
+    route.stops = withLegs(L, R.legs);
+    if (back) route.retLeg = { ...R.ret };
+    route.mode = R.mode;
+    route.manual = true;
+    S.ordList = null;
+    saveRoute();
+    renderAll();
+    etaSoon(0);
+    toast('הסדר נשמר', 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); etaSoon(0); });
+  } catch (e) { toast(e.message || 'החישוב נכשל'); if (btn) { btn.disabled = false; btn.textContent = 'שמור סדר'; } }
+}
 function renderRoute() {
+  if (S.ordList) { renderOrd(); renderEta(); return; }
   const out = $('#routeOut'), st = route.stops;
   $('#planSum').textContent = st.length ? 'שינוי נקודות' : 'נקודות להיום';
   if (!st.length) {
@@ -1105,7 +1161,7 @@ function renderRoute() {
   });
   if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span> · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
   h += '</ol>';
-  h += `<div class="row" style="margin:14px 0 4px"><button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
+  h += `<div class="row" style="margin:14px 0 4px">${st.length - doneN > 1 ? '<button type="button" class="b3 sm" data-act="ord">שנה סדר</button>' : ''}<button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
   out.innerHTML = h;
   renderEta();
 }
@@ -1179,6 +1235,31 @@ async function plan(start, stops, ret, end, t0) {
   const last = ix(order[order.length - 1]);
   return { order, legs, mode: mat ? 'road' : 'air', ret: ret ? { km: raw(last, E, 'km'), min: raw(last, E, 'min') } : null };
 }
+// Distances and drive times along a fixed order (start → stops → end).
+async function legsFor(start, seq, end) {
+  const pts = [...(start ? [start] : []), ...seq, ...(end ? [end] : [])];
+  let mat = null;
+  if (!embedded && pts.length > 1) { try { mat = await osrm(pts); } catch (e) { mat = null; } }
+  const o = start ? 1 : 0;
+  const pair = (a, b) => mat
+    ? { km: mat.dist[a][b] == null ? null : mat.dist[a][b] / 1000, min: mat.dur[a][b] == null ? null : mat.dur[a][b] / 60 }
+    : { km: hav(pts[a], pts[b]), min: null };
+  const legs = seq.map((s, k) => k ? pair(o + k - 1, o + k) : start ? pair(0, o) : { km: null, min: null });
+  const ret = end && seq.length ? pair(o + seq.length - 1, pts.length - 1) : null;
+  return { legs, ret, mode: mat ? 'road' : 'air' };
+}
+const withLegs = (seq, legs) => seq.map((s, k) => { const x = { ...s, km: legs[k].km, min: legs[k].min }; delete x.tmin; return x; });
+// Where a new stop costs the least detour, keeping the order that is there.
+function insertCheap(origin, seq, end, a) {
+  const d = (p, q) => p && q ? hav(p, q) : 0;
+  let best = seq.length, bc = Infinity;
+  for (let i = 0; i <= seq.length; i++) {
+    const prev = i ? seq[i - 1] : origin, next = i < seq.length ? seq[i] : end;
+    const c = d(prev, a) + d(a, next) - d(prev, next);
+    if (c < bc) { bc = c; best = i; }
+  }
+  return [...seq.slice(0, best), a, ...seq.slice(best)];
+}
 async function reopt() {
   const rem = route.stops.filter(s => !route.done[s.id]);
   if (!rem.length) return;
@@ -1193,6 +1274,7 @@ async function reopt() {
     route.stops = [...done, ...res.order.map((i, k) => ({ ...rem[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
     if (back) route.retLeg = res.ret;
     route.mode = res.mode;
+    route.manual = false;
     saveRoute();
     renderRoute();
     etaSoon(0);
@@ -1215,13 +1297,39 @@ async function calc() {
     }
     else start = ptOf(endId(route.start));
     endPt = ptOf(endId(route.end));
-    const stops = ids.map(id => stopOf(places.get(id)));
-    const res = await plan(start, stops, !!endPt, endPt, route.depAt || Date.now());
-    route.stops = res.order.map((i, k) => ({ ...stops[i - 1], km: res.legs[k].km, min: res.legs[k].min }));
+    const fixIds = route.fix.filter(id => ids.includes(id));
+    const t0 = route.depAt || Date.now();
+    let nst, nret, nmode;
+    if (fixIds.length) {
+      // the numbered points first, in his order; the rest after them, shortest way
+      const fixed = fixIds.map(id => stopOf(places.get(id)));
+      const rest = ids.filter(id => !fixIds.includes(id)).map(id => stopOf(places.get(id)));
+      const L = await legsFor(start, fixed, rest.length ? null : endPt);
+      nst = withLegs(fixed, L.legs);
+      nret = rest.length ? null : L.ret;
+      nmode = L.mode;
+      if (rest.length) {
+        const t1 = t0 + L.legs.reduce((a, l) => a + (l.min != null ? l.min : (l.km || 0) * 1.3) + dwellMin(), 0) * 60000;
+        const last = fixed[fixed.length - 1];
+        const res = await plan({ name: last.name, lat: last.lat, lng: last.lng }, rest, !!endPt, endPt, t1);
+        nst = [...nst, ...res.order.map((i, k) => ({ ...rest[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
+        nret = res.ret;
+        if (res.mode !== 'road') nmode = 'air';
+      }
+    } else {
+      const stops = ids.map(id => stopOf(places.get(id)));
+      const res = await plan(start, stops, !!endPt, endPt, t0);
+      nst = res.order.map((i, k) => ({ ...stops[i - 1], km: res.legs[k].km, min: res.legs[k].min }));
+      nret = res.ret;
+      nmode = res.mode;
+    }
+    route.stops = nst;
+    route.retLeg = nret;
+    route.mode = nmode;
+    route.manual = fixIds.length > 0;
+    S.ordList = null;
     route.startPt = start;
     route.endPt = endPt;
-    route.retLeg = res.ret;
-    route.mode = res.mode;
     route.done = {};
     route.doneAt = {};
     route.at = Date.now();
@@ -1450,6 +1558,15 @@ async function replan(rem) {
     route.stops = done;
     route.retLeg = back && last ? { km: hav(last, route.endPt), min: null } : back ? route.retLeg : null;
     if (!done.length) { route.retLeg = null; route.startPt = null; route.endPt = null; }
+  } else if (route.manual) {
+    // keep his order: new stops go where they add the least driving
+    const had = new Set(route.stops.map(s => s.id));
+    let seq = rem.filter(s => had.has(s.id));
+    for (const a of rem.filter(s => !had.has(s.id))) seq = insertCheap(origin, seq, back ? route.endPt : null, a);
+    const L = await legsFor(origin || null, seq, back ? route.endPt : null);
+    route.stops = [...done, ...withLegs(seq, L.legs)];
+    if (back) route.retLeg = L.ret;
+    route.mode = L.mode;
   } else {
     const res = await plan(origin || null, rem, back, back ? route.endPt : null, done.length ? Date.now() : route.depAt || Date.now());
     route.stops = [...done, ...res.order.map((i, k) => ({ ...rem[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
@@ -1499,6 +1616,7 @@ function renderAdd() {
 }
 function resetDay() {
   const old = clone(route), oldMatch = S.match;
+  S.ordList = null;
   const hm = lsGet(DEPK);
   route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0 });
   S.match = null;
@@ -1807,13 +1925,21 @@ function drawMap() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-v],[data-edit],[data-del],[data-done],[data-a],[data-go],[data-addidx],[data-rm],[data-act],[data-se],[data-pk],[data-wdel]');
+  const b = e.target.closest('[data-v],[data-edit],[data-del],[data-done],[data-a],[data-go],[data-addidx],[data-rm],[data-act],[data-se],[data-pk],[data-wdel],[data-mv]');
   if (!b) return;
   const d = b.dataset;
   if (d.v) { S.returnTo = null; updRet(); show(d.v); }
   else if (d.go) show(d.go);
   else if (d.edit) editPlace(d.edit);
   else if (d.rm) removeStop(d.rm);
+  else if (d.mv) {
+    const [i, dir] = d.mv.split(':').map(Number), L = S.ordList, j = i + dir;
+    if (!L || j < 0 || j >= L.length) return;
+    [L[i], L[j]] = [L[j], L[i]];
+    renderOrd();
+    const nb = document.querySelector(`[data-mv="${j}:${dir}"]`) || document.querySelector(`[data-mv="${j}:${-dir}"]`);
+    if (nb) nb.focus({ preventScroll: true });
+  }
   else if (d.pk) pkClose(d.pk);
   else if (d.wdel) { S.win[d.wdel] = ''; renderWin(); }
   else if (d.se) pickEnd(d.se, d.sv);
@@ -1863,6 +1989,9 @@ document.addEventListener('click', e => {
   else if (d.act === 'map') openMap();
   else if (d.act === 'mapClose') closeMap();
   else if (d.act === 'copy') copyText(routeText(), 'הרשימה הועתקה');
+  else if (d.act === 'ord') { S.ordList = route.stops.map(x => ({ ...x })); renderRoute(); window.scrollTo(0, 0); }
+  else if (d.act === 'ordCancel') { S.ordList = null; renderRoute(); }
+  else if (d.act === 'ordSave') saveOrd();
   else if (d.act === 'rev') {
     const o = route.stops, n = o.length;
     route.stops = o.slice().reverse().map((s, p) => ({ ...s, km: p === 0 ? null : o[n - p].km, min: p === 0 ? null : o[n - p].min }));
@@ -1896,6 +2025,9 @@ $('#pickList').addEventListener('change', e => {
   route.sel = [...s];
   const q = e.target.closest('.pick').querySelector('.qin');
   if (q) q.hidden = !e.target.checked;
+  const o = e.target.closest('.pick').querySelector('.ordb');
+  if (o) o.hidden = !e.target.checked;
+  if (!e.target.checked && route.fix.includes(id)) { route.fix = route.fix.filter(x => x !== id); renderPicker(); }
   updSel();
   saveRoute(800);
 });
@@ -1907,7 +2039,17 @@ $('#pickList').addEventListener('input', e => {
   saveRoute(800);
   if (route.stops.length) renderRoute();
 });
-$('#clearSel').onclick = () => { route.sel = []; saveRoute(); renderPicker(); };
+$('#clearSel').onclick = () => { route.sel = []; route.fix = []; saveRoute(); renderPicker(); };
+$('#clearOrd').onclick = () => { route.fix = []; saveRoute(); renderPicker(); };
+$('#pickList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ord]');
+  if (!b) return;
+  e.preventDefault();
+  const id = b.dataset.ord, k = route.fix.indexOf(id);
+  if (k >= 0) route.fix.splice(k, 1); else route.fix.push(id);
+  saveRoute(800);
+  renderPicker();
+});
 $('#qK').oninput = renderPk;
 $('#winAdd').onclick = () => { $('#winEd').hidden = !$('#winEd').hidden; if (!$('#winEd').hidden) $('#winTime').focus(); };
 $('#winOk').onclick = () => {
