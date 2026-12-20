@@ -171,6 +171,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     </div>
     <input id="fCoord" dir="auto" placeholder="מיקום — מספרים או קישור" aria-label="מיקום" autocomplete="off" inputmode="text">
     <p class="mute" id="fCoordMsg"></p>
+    <div id="fNear" hidden></div>
     <details id="howto">
       <summary>איך מעתיקים מיקום מגוגל מפות?</summary>
       <ol>
@@ -214,6 +215,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+#fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
+#dupBody .dup{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
 .ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
 #ordHint{margin:8px 0 0;font-size:14px}
@@ -246,6 +249,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
+</div>
+<div id="dupSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">יש כבר מקום קרוב</b><button type="button" class="b3 sm" data-act="dupClose">ביטול</button></div>
+  <div id="dupBody"></div>
 </div>
 <div id="navSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">✓ בוצע</b><button type="button" class="b3 sm" data-act="nvClose">סגור</button></div>
@@ -1353,7 +1360,32 @@ function routeText() {
 }
 
 /* ---------- places form ---------- */
+// Saved places within 200 m of a location (other than the one being edited), nearest first.
+const NEAR_M = 200;
+function nearby(ll, except) {
+  if (!ll) return [];
+  return [...places.values()].filter(p => p.id !== except).map(p => ({ p, m: Math.round(hav(ll, p) * 1000) })).filter(x => x.m <= NEAR_M).sort((a, b) => a.m - b.m);
+}
+// Only a new place, or an edit that moves the location, is checked.
+function nearForForm(ll) {
+  const old = S.editId && places.get(S.editId);
+  if (!ll || (old && Math.abs(old.lat - ll.lat) < 1e-6 && Math.abs(old.lng - ll.lng) < 1e-6)) return [];
+  return nearby(ll, S.editId);
+}
+const dupBtns = x => `${S.returnTo ? `<button type="button" class="b1 sm" data-dupuse="${esc(x.p.id)}">זה המקום</button>` : ''}${canEdit(x.p) && x.p.id !== S.editId ? `<button type="button" class="b3 sm" data-dupedit="${esc(x.p.id)}">ערוך אותו</button>` : ''}`;
+function renderNear(ll) {
+  const L = nearForForm(ll), box = $('#fNear');
+  box.hidden = !L.length;
+  if (!L.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<b>⚠ ${L.length === 1 ? 'כבר יש מקום שמור' : `כבר יש ${L.length} מקומות שמורים`} בטווח ${NEAR_M} מ׳ מכאן:</b>`
+    + L.slice(0, 3).map(x => `<div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><span>${esc(x.p.name)} <span class="mute">· ${x.m} מ׳</span></span><span class="row">${dupBtns(x)}</span></div>`).join('');
+}
 function coordMsg() {
+  const ll = coordCheck();
+  renderNear(ll);
+  return ll;
+}
+function coordCheck() {
   const v = $('#fCoord').value.trim(), m = $('#fCoordMsg');
   if (!v) { m.className = 'mute'; m.textContent = ''; return null; }
   if (/goo\.gl|maps\.app/i.test(v)) { m.className = 'mute bad'; m.textContent = 'זה קישור מקוצר שאי אפשר לקרוא כאן. פתח אותו בגוגל מפות והעתק משם את המספרים.'; return null; }
@@ -1636,7 +1668,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden) return;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
@@ -1925,13 +1957,15 @@ function drawMap() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-v],[data-edit],[data-del],[data-done],[data-a],[data-go],[data-addidx],[data-rm],[data-act],[data-se],[data-pk],[data-wdel],[data-mv]');
+  const b = e.target.closest('[data-v],[data-edit],[data-del],[data-done],[data-a],[data-go],[data-addidx],[data-rm],[data-act],[data-se],[data-pk],[data-wdel],[data-mv],[data-dupedit],[data-dupuse]');
   if (!b) return;
   const d = b.dataset;
   if (d.v) { S.returnTo = null; updRet(); show(d.v); }
   else if (d.go) show(d.go);
   else if (d.edit) editPlace(d.edit);
   else if (d.rm) removeStop(d.rm);
+  else if (d.dupedit) { $('#dupSheet').hidden = true; S.returnTo = null; updRet(); editPlace(d.dupedit); }
+  else if (d.dupuse) { $('#dupSheet').hidden = true; useExisting(d.dupuse); }
   else if (d.mv) {
     const [i, dir] = d.mv.split(':').map(Number), L = S.ordList, j = i + dir;
     if (!L || j < 0 || j >= L.length) return;
@@ -1957,6 +1991,8 @@ document.addEventListener('click', e => {
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
+  else if (d.act === 'dupClose') $('#dupSheet').hidden = true;
+  else if (d.act === 'dupSave') { $('#dupSheet').hidden = true; S.nearOk = S.dupKey; $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit')); }
   else if (d.act === 'nvUndo') {
     const id = S.nvDone;
     $('#navSheet').hidden = true;
@@ -2115,6 +2151,34 @@ $('#qR').oninput = renderPicker;
 $('#qP').oninput = renderPlaces;
 $('#fCoord').oninput = coordMsg;
 $('#fCancel').onclick = resetForm;
+function openDup(L, key) {
+  S.dupKey = key;
+  $('#dupBody').innerHTML = `<p style="margin:10px 0 4px">${L.length === 1 ? `כבר שמרת מקום במרחק ${L[0].m} מ׳ מהמיקום הזה.` : `כבר שמרת ${L.length} מקומות בטווח ${NEAR_M} מ׳ מהמיקום הזה.`} אולי זה אותו מקום?</p>`
+    + L.slice(0, 5).map(x => `<div class="dup"><div><b>${esc(x.p.name)}</b> <span class="mute">· ${x.m} מ׳${x.p.area ? ' · ' + esc(x.p.area) : ''}</span>${x.p.note ? `<div class="mute">${esc(x.p.note)}</div>` : ''}</div><div class="row" style="flex:none">${dupBtns(x)}</div></div>`).join('')
+    + `<div class="row" style="margin-top:14px"><button type="button" class="b2" data-act="dupSave">שמור בכל זאת כמקום ${S.editId ? 'הזה' : 'חדש'}</button></div>`;
+  $('#dupSheet').hidden = false;
+}
+// He picked a saved place instead of adding a new one (from the photo list or the add-stop sheet).
+function useExisting(id) {
+  const p = places.get(id), ret = S.returnTo;
+  if (!p) return;
+  S.returnTo = null;
+  updRet();
+  resetForm();
+  if (ret && ret.kind === 'plan') {
+    if (S.match && S.match[ret.idx]) S.match[ret.idx].place = p;
+    route.sel = [...new Set([...route.sel, p.id])];
+    saveRoute();
+    renderPicker();
+    renderMatch();
+    show('route');
+    $('#planBox').open = true;
+    toast('סומן ברשימה של היום: ' + p.name);
+  } else if (ret && ret.kind === 'route') {
+    show('route');
+    addStops([p]);
+  }
+}
 $('#form').onsubmit = e => {
   e.preventDefault();
   if (DEMO) { demoNo('בגרסה המלאה מוסיפים מקום בלחיצה — לפי ה-GPS או קישור מגוגל מפות'); return; }
@@ -2123,6 +2187,9 @@ $('#form').onsubmit = e => {
   if (!name) { toast('חסר שם למקום'); $('#fName').focus(); return; }
   const old = S.editId && places.get(S.editId);
   if (!canAdd() && !(old && canEdit(old))) { toast('רק בעל הרשימה יכול להוסיף מקומות'); return; }
+  const key = ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6), near = nearForForm(ll);
+  if (near.length && S.nearOk !== key) { openDup(near, key); return; }
+  S.nearOk = null;
   const same = old && old.lat === +ll.lat.toFixed(6) && old.lng === +ll.lng.toFixed(6);
   const p = { id: old ? old.id : newId(), name, area: same ? old.area || '' : '', areaAt: same ? old.areaAt || '' : '', note: $('#fNote').value.trim(), open: (S.win && S.win.open) || '', close: (S.win && S.win.close) || '', lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), acc: S.gpsAcc, created: old ? old.created || Date.now() : Date.now(), updated: Date.now() };
   putPlace(p).then(fixAreas);
