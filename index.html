@@ -1362,11 +1362,12 @@ async function plan(start, stops, ret, end, t0) {
   if (stops.some(s => s.open || s.close)) {
     // some stops have opening hours: pick the order that is on time everywhere and done earliest
     const T0 = t0 || Date.now();
+    const k = cal() * (S.planBoost || 1); // driving minutes as Google's traffic will show them
     const tmin = (i, j) => {
       if (i === j || (!start && i === 0) || (j === 0 && !ret)) return 0;
       const a = pi(i, false), b = pi(j, true);
-      if (mat) { const v = mat.dur[a][b]; return v == null ? 1e5 : v / 60; }
-      return hav(pts[a], pts[b]) * 1.3;
+      if (mat) { const v = mat.dur[a][b]; return v == null ? 1e5 : v / 60 * k; }
+      return hav(pts[a], pts[b]) * 1.3 * k;
     };
     const T = [];
     for (let i = 0; i <= n; i++) { T.push([]); for (let j = 0; j <= n; j++) T[i].push(tmin(i, j)); }
@@ -1404,13 +1405,25 @@ async function legsFor(start, seq, end) {
   return { legs, ret, mode: mat ? 'road' : 'air' };
 }
 const withLegs = (seq, legs) => seq.map((s, k) => { const x = { ...s, km: legs[k].km, min: legs[k].min }; delete x.tmin; return x; });
-// Where a new stop costs the least detour, keeping the order that is there.
-function insertCheap(origin, seq, end, a) {
+// Minutes late at time limits along an order (rough driving times), from leaving `origin` at t0.
+function lateAlong(origin, seq, t0) {
+  let t = t0, prev = origin, late = 0;
+  for (const s of seq) {
+    if (prev) t += hav(prev, s) * 1.3 * rush(t) * cal() * 60000;
+    if (s.close && t > atHM(s.close, t0)) late += t - atHM(s.close, t0);
+    t = Math.max(t, s.open ? atHM(s.open, t0) : 0) + dwellMin() * 60000;
+    prev = s;
+  }
+  return late / 60000;
+}
+// Where a new stop is on time and costs the least detour, keeping the order that is there.
+function insertCheap(origin, seq, end, a, t0) {
   const d = (p, q) => p && q ? hav(p, q) : 0;
   let best = seq.length, bc = Infinity;
   for (let i = 0; i <= seq.length; i++) {
     const prev = i ? seq[i - 1] : origin, next = i < seq.length ? seq[i] : end;
-    const c = d(prev, a) + d(a, next) - d(prev, next);
+    const s2 = [...seq.slice(0, i), a, ...seq.slice(i)];
+    const c = (t0 ? lateAlong(origin, s2, t0) * 1000 : 0) + d(prev, a) + d(a, next) - d(prev, next);
     if (c < bc) { bc = c; best = i; }
   }
   return [...seq.slice(0, best), a, ...seq.slice(best)];
@@ -1439,6 +1452,16 @@ async function reopt() {
 async function calc() {
   const ids = selValid();
   if (!ids.length) { toast('סמן לפחות נקודה אחת'); return; }
+  if (!route.depAt) {
+    // a time limit that has already passed today means he is planning for later: ask when he leaves
+    const now = Date.now(), gone = ids.map(id => places.get(id)).find(p => p.close && atHM(p.close, now) < now + 30 * 60000);
+    if (gone) {
+      toast(`ל${gone.name} צריך להגיע עד ${gone.close}. קבע קודם שעת יציאה, ואז חשב.`);
+      window.scrollTo(0, 0);
+      $('#depIn').focus();
+      return;
+    }
+  }
   const btn = $('#calcBtn');
   btn.disabled = true;
   btn.textContent = 'מחשב…';
@@ -1464,7 +1487,7 @@ async function calc() {
       nret = rest.length ? null : L.ret;
       nmode = L.mode;
       if (rest.length) {
-        const t1 = t0 + L.legs.reduce((a, l) => a + (l.min != null ? l.min : (l.km || 0) * 1.3) + dwellMin(), 0) * 60000;
+        const t1 = t0 + L.legs.reduce((a, l) => a + (l.min != null ? l.min : (l.km || 0) * 1.3) * rush(t0) * cal() + dwellMin(), 0) * 60000;
         const last = fixed[fixed.length - 1];
         const res = await plan({ name: last.name, lat: last.lat, lng: last.lng }, rest, !!endPt, endPt, t1);
         nst = [...nst, ...res.order.map((i, k) => ({ ...rest[i - 1], km: res.legs[k].km, min: res.legs[k].min }))];
@@ -1742,7 +1765,8 @@ async function replan(rem) {
     // keep his order: new stops go where they add the least driving
     const had = new Set(route.stops.map(s => s.id));
     let seq = rem.filter(s => had.has(s.id));
-    for (const a of rem.filter(s => !had.has(s.id))) seq = insertCheap(origin, seq, back ? route.endPt : null, a);
+    const t0 = done.length ? Date.now() : route.depAt || Date.now();
+    for (const a of rem.filter(s => !had.has(s.id))) seq = insertCheap(origin, seq, back ? route.endPt : null, a, t0);
     const L = await legsFor(origin || null, seq, back ? route.endPt : null);
     route.stops = [...done, ...withLegs(seq, L.legs)];
     if (back) route.retLeg = L.ret;
@@ -1855,6 +1879,10 @@ function nextAt(hm) {
   return d.getTime();
 }
 const dwellMin = () => { const v = +lsGet(DWELL); return v > 0 && v <= 120 ? v : 10; };
+// How much longer Google's traffic times are than the map's plain driving times, learned from past routes.
+const CALK = 'deliv-cal';
+const cal = () => { const v = +lsGet(CALK); return v >= 0.8 && v <= 2.5 ? v : 1; };
+const hasWin = list => list.some(s => s.open || s.close);
 const mkey = () => lsGet(MKEY);
 // typical Israeli traffic, used only when there is no Google key
 function rush(ms) {
@@ -1905,15 +1933,15 @@ async function computeEta() {
   if (!st.length) return;
   const run = ++etaRun, dw = dwellMin() * 60000;
   const legs = [];
-  let t = route.depAt || Date.now(), prev = route.startPt;
+  let t = route.depAt || route.at || Date.now(), prev = route.startPt;
   const base = t;
   for (const s of st) {
-    const est = prev ? baseMin(s) * rush(t) : 0;
+    const est = prev ? baseMin(s) * rush(t) * cal() : 0;
     legs.push({ from: prev, to: s, t, est });
     t = Math.max(t + est * 60000, s.open ? atHM(s.open, base) : 0) + dw;
     prev = s;
   }
-  if (route.retLeg && route.endPt) legs.push({ from: prev, to: route.endPt, t, est: baseMin(route.retLeg) * rush(t), end: true });
+  if (route.retLeg && route.endPt) legs.push({ from: prev, to: route.endPt, t, est: baseMin(route.retLeg) * rush(t) * cal(), end: true });
   let src = 'est', err = null;
   const key = mkey();
   if (key && !embedded) {
@@ -1929,9 +1957,28 @@ async function computeEta() {
   if (run !== etaRun) return;
   legs.forEach((l, i) => { const v = l.g != null ? l.g : l.est; if (l.end) route.retLeg.tmin = v; else st[i].tmin = v; });
   route.etaSrc = src;
+  // learn how Google's times compare with the plain driving times
+  let gs = 0, es = 0;
+  legs.forEach(l => { if (l.g != null && l.est > 0) { gs += l.g; es += l.est / cal(); } });
+  const ratio = es > 5 ? Math.min(2.5, Math.max(0.8, gs / es)) : 0;
+  if (ratio) lsSet(CALK, (lsGet(CALK) ? cal() * 0.6 + ratio * 0.4 : ratio).toFixed(3));
   saveRoute();
   renderRoute();
   if (err) toast(err.message);
+  // late for a time limit by Google's traffic: sort the stops again once, with those times
+  const tl = timeline(), rem = route.stops.filter(x => !route.done[x.id]);
+  const late = route.stops.some((x, i) => !route.done[x.id] && tl.late[i] > 3 * 60000);
+  if (ratio && late && !route.manual && hasWin(rem) && S.autoFix !== route.at && !S.busy && !S.ordList) {
+    S.autoFix = route.at;
+    const before = route.stops.map(x => x.id).join();
+    S.busy = true;
+    S.planBoost = ratio / cal();
+    try {
+      await replan(rem);
+      if (route.stops.map(x => x.id).join() !== before) toast('הסדר עודכן לפי הפקקים של גוגל, כדי להגיע בזמן');
+    } catch (e) {}
+    finally { S.planBoost = 1; S.busy = false; }
+  }
 }
 const HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const FLAG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>';
@@ -2267,7 +2314,7 @@ async function pickEnd(k, v) {
   saveRoute();
   renderPicker();
 }
-$('#depIn').onchange = e => {
+$('#depIn').onchange = async e => {
   const v = e.target.value;
   if (!v) { route.depAt = 0; route.alarm = false; }
   else { route.depAt = nextAt(v); lsSet(DEPK, v); }
@@ -2275,7 +2322,18 @@ $('#depIn').onchange = e => {
   saveRoute();
   armAlarm();
   renderEta();
-  if (route.stops.length) etaSoon();
+  if (!route.stops.length) return;
+  const nothingDone = !route.stops.some(s => route.done[s.id]);
+  if (route.depAt && nothingDone && !route.manual && hasWin(route.stops) && !S.busy) {
+    const before = route.stops.map(s => s.id).join();
+    S.autoFix = null;
+    S.busy = true;
+    try {
+      await replan(route.stops.slice());
+      if (route.stops.map(s => s.id).join() !== before) toast('הסדר חושב מחדש לפי שעת היציאה');
+    } catch (err) { etaSoon(); }
+    finally { S.busy = false; }
+  } else etaSoon();
 };
 $('#bellBtn').onclick = async () => {
   if (DEMO) { demoNo('בגרסה המלאה: התראה בשעת היציאה'); return; }
