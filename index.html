@@ -112,7 +112,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <main class="wrap">
 <section id="vRoute">
-  <div class="sec-h"><h2>מסלול היום</h2><span class="mute" id="rMeta"></span></div>
+  <div class="sec-h"><h2>מסלול היום</h2><button type="button" class="b3 sm whb" data-act="whOpen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>תכנון מסלול</button><span class="mute" id="rMeta"></span></div>
   <div class="depbar">
     <label for="depIn">שעת יציאה</label>
     <input type="time" id="depIn">
@@ -215,6 +215,11 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+.whb{display:inline-flex;align-items:center;gap:6px}
+#rMeta{flex-basis:100%}
+#whSheet .lbl2{font-weight:700;margin:14px 0 6px;display:block}
+#whSum{margin:10px 0 0;font-weight:700}
+#inBody li{padding:4px 0}
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
 #dupBody .dup{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
@@ -249,6 +254,28 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
+</div>
+<div id="whSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">תכנון מסלול לנהג</b><button type="button" class="b3 sm" data-act="whClose">סגור</button></div>
+  <p class="mute" style="margin:8px 0 0">מסמנים נקודות וכמויות, ושולחים לנהג בוואטסאפ. כשהנהג לוחץ על הקישור, הנקודות מסומנות אצלו באפליקציה.</p>
+  <label class="lbl2" for="whDate">ליום</label>
+  <input type="date" id="whDate">
+  <span class="lbl2">נקודות</span>
+  <div class="chips" id="areaW"></div>
+  <input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
+  <div id="whList"></div>
+  <label class="lbl2" for="whNote">הערה לנהג</label>
+  <input id="whNote" placeholder="לא חובה" autocomplete="off">
+  <label class="lbl2" for="whPhone">הטלפון של הנהג</label>
+  <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="לא חובה — בלי מספר, תבחר איש קשר בוואטסאפ" autocomplete="off">
+  <p id="whSum"></p>
+  <div class="duo" style="margin-top:10px"><button type="button" class="b1" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="whClear">נקה הכל</button></div>
+</div>
+<div id="inSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose">ביטול</button></div>
+  <div id="inBody"></div>
+  <button type="button" class="b1 big" data-act="inLoad">טען למסלול היום</button>
 </div>
 <div id="dupSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">יש כבר מקום קרוב</b><button type="button" class="b3 sm" data-act="dupClose">ביטול</button></div>
@@ -701,6 +728,7 @@ async function shSync() {
     } while (shAgain && !S.shErr);
   } finally { shBusy = false; }
   renderShare();
+  applyPending(true);
   if (!S.shErr && isOwner() && shQ().length) { clearTimeout(shT); shT = setTimeout(shSync, 800); }
 }
 function renderShare() {
@@ -952,6 +980,7 @@ function renderAll() {
     show(places.size ? 'route' : 'places');
     setTimeout(fixAreas, 1500);
     if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); }
+    if (pendingPlan) { applyPending(!shUrl()); setTimeout(() => applyPending(true), 12000); }
   }
 }
 
@@ -1010,6 +1039,132 @@ function renderPk() {
   const list = filt($('#qK').value, '');
   $('#pkList').innerHTML = list.length ? list.map(p => `<button type="button" class="pkitem" data-pk="${esc(p.id)}">${esc(p.name)}${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</button>`).join('') : '<p class="empty">לא נמצאו מקומות</p>';
 }
+/* ---------- planning a route for a driver and sending it on WhatsApp (for the warehouse) ---------- */
+const WHK = 'deliv-wh-v1', WAPH = 'deliv-wa-phone';
+const APP_URL = 'https://e0556709255r-debug.github.io/';
+let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || ''), date: String(w.date || '') }; } catch (e) { return { sel: {}, note: '', date: '' }; } })();
+const whSave = () => lsSet(WHK, JSON.stringify(W));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function whIds() { return Object.keys(W.sel).filter(id => places.has(id)); }
+function renderWh() {
+  if (S.areaW && !areasList().includes(S.areaW)) S.areaW = '';
+  $('#areaW').innerHTML = chipsHtml(S.areaW);
+  const list = filt($('#qW').value, S.areaW);
+  $('#whList').innerHTML = !places.size ? '<p class="empty">אין עדיין מקומות שמורים</p>' : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
+    : list.map(p => { const on = p.id in W.sel; return `<div class="pick"><label><input type="checkbox" data-wid="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label><input type="number" class="qin" data-wq="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${W.sel[p.id] || ''}"${on ? '' : ' hidden'}></div>`; }).join('');
+  whSum();
+}
+function whSum() {
+  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
+  $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}` : 'עוד לא נבחרו נקודות';
+  $('#whSend').disabled = $('#whCopy').disabled = !ids.length;
+}
+function whText() {
+  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
+  const d = W.date ? new Date(W.date + 'T12:00') : new Date();
+  let t = `🚚 מסלול חלוקה · ${d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' })}\n\n`;
+  ids.forEach((id, i) => { const p = places.get(id); t += `${i + 1}. ${p.name}${W.sel[id] ? ` — פופקורן ${W.sel[id]}` : ''}\n`; });
+  t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}\n`;
+  if (W.note.trim()) t += `📝 ${W.note.trim()}\n`;
+  const base = embedded || DEMO ? APP_URL : location.origin + location.pathname;
+  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#plan=${ids.map(id => id + (W.sel[id] ? '.' + W.sel[id] : '')).join('~')}`;
+  return t;
+}
+function waPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '972' + d.slice(1);
+  return d.length >= 11 && d.length <= 15 ? d : '';
+}
+function openWh() {
+  if (!W.date || W.date < today()) W.date = today();
+  $('#whDate').value = W.date;
+  $('#whNote').value = W.note;
+  $('#whPhone').value = lsGet(WAPH) || '';
+  $('#qW').value = '';
+  renderWh();
+  $('#whSheet').hidden = false;
+}
+$('#whList').addEventListener('change', e => {
+  const id = e.target.dataset.wid;
+  if (!id) return;
+  if (e.target.checked) W.sel[id] = W.sel[id] || 0; else delete W.sel[id];
+  const q = e.target.closest('.pick').querySelector('.qin');
+  if (q) { q.hidden = !e.target.checked; if (!e.target.checked) q.value = ''; }
+  whSave();
+  whSum();
+});
+$('#whList').addEventListener('input', e => {
+  const id = e.target.dataset.wq;
+  if (!id || !(id in W.sel)) return;
+  const v = Math.round(+e.target.value);
+  W.sel[id] = v > 0 && v < 100000 ? v : 0;
+  whSave();
+  whSum();
+});
+$('#qW').oninput = renderWh;
+$('#areaW').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.stopPropagation(); S.areaW = b.dataset.a; renderWh(); });
+$('#whDate').onchange = () => { W.date = $('#whDate').value; whSave(); };
+$('#whNote').oninput = () => { W.note = $('#whNote').value; whSave(); };
+$('#whPhone').onchange = () => lsSet(WAPH, $('#whPhone').value.trim());
+$('#whSend').onclick = () => {
+  const ph = waPhone($('#whPhone').value);
+  if ($('#whPhone').value.trim() && !ph) { toast('מספר הטלפון לא תקין'); $('#whPhone').focus(); return; }
+  lsSet(WAPH, $('#whPhone').value.trim());
+  window.open(`https://wa.me/${ph}?text=${encodeURIComponent(whText())}`, '_blank', 'noopener');
+};
+$('#whCopy').onclick = () => copyText(whText(), 'ההודעה הועתקה — אפשר להדביק בוואטסאפ');
+$('#whClear').onclick = () => {
+  const old = JSON.stringify(W);
+  W = { sel: {}, note: '', date: today() };
+  whSave();
+  openWh();
+  toast('נוקה', 'בטל', () => { W = JSON.parse(old); whSave(); openWh(); });
+};
+
+// A link from the warehouse (#plan=id.qty~id…) marks those points in today's list.
+function readPlanHash() {
+  const m = location.hash.match(/[#&]plan=([^&]*)/);
+  if (!m) return null;
+  let raw = '';
+  try { raw = decodeURIComponent(m[1]); } catch (e) { return null; }
+  const items = raw.split('~').map(t => { const [id, q] = t.split('.'); const n = Math.round(+q); return { id, qty: n > 0 && n < 100000 ? n : 0 }; })
+    .filter(x => /^[A-Za-z0-9_-]{2,40}$/.test(x.id));
+  return items.length ? items : null;
+}
+let pendingPlan = readPlanHash();
+function applyPending(final) {
+  if (!pendingPlan || !S.pLoaded || !S.rLoaded) return;
+  if (!final && shUrl() && !S.shAt && pendingPlan.some(x => !places.has(x.id))) return; // the shared list is still on its way
+  S.inPlan = pendingPlan;
+  pendingPlan = null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const found = S.inPlan.filter(x => places.has(x.id)), miss = S.inPlan.length - found.length;
+  const pop = found.reduce((a, x) => a + x.qty, 0);
+  $('#inBody').innerHTML = `<p style="margin:10px 0 6px">${found.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}:</p><ol style="margin:0;padding-inline-start:22px">${found.map(x => `<li>${esc(places.get(x.id).name)}${x.qty ? ` <span class="qty">פופקורן ${x.qty}</span>` : ''}</li>`).join('')}</ol>`
+    + (miss ? `<p class="bad" style="margin-top:8px">${miss === 1 ? 'נקודה אחת לא נמצאה' : `${miss} נקודות לא נמצאו`} ברשימת המקומות שלך.</p>` : '')
+    + (route.stops.length || route.sel.length ? '<p class="mute" style="margin-top:8px">הנקודות יחליפו את מה שמסומן היום.</p>' : '');
+  $('#inSheet').querySelector('[data-act=inLoad]').disabled = !found.length;
+  show('route');
+  $('#inSheet').hidden = false;
+}
+function loadIncoming() {
+  const items = (S.inPlan || []).filter(x => places.has(x.id));
+  $('#inSheet').hidden = true;
+  if (!items.length) return;
+  const old = clone(route), hm = lsGet(DEPK);
+  S.ordList = null;
+  route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0, sel: items.map(x => x.id), qty: Object.fromEntries(items.filter(x => x.qty).map(x => [x.id, x.qty])) });
+  S.inPlan = null;
+  saveRoute();
+  renderAll();
+  show('route');
+  $('#planBox').open = true;
+  $('#calcBtn').scrollIntoView({ block: 'center' });
+  toast(`${items.length} נקודות סומנו — לחץ "חשב מסלול"`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
+}
+window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) { pendingPlan = p; applyPending(); } });
+
 // After "done": go straight on to the next stop (or back at the end).
 function openNavNext(doneId) {
   const st = route.stops, i = st.findIndex(s => !route.done[s.id]);
@@ -1668,7 +1823,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden) return;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
@@ -1991,6 +2146,10 @@ document.addEventListener('click', e => {
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
+  else if (d.act === 'whOpen') openWh();
+  else if (d.act === 'whClose') $('#whSheet').hidden = true;
+  else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
+  else if (d.act === 'inLoad') loadIncoming();
   else if (d.act === 'dupClose') $('#dupSheet').hidden = true;
   else if (d.act === 'dupSave') { $('#dupSheet').hidden = true; S.nearOk = S.dupKey; $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit')); }
   else if (d.act === 'nvUndo') {
