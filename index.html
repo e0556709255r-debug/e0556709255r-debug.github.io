@@ -258,8 +258,6 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <div id="whSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">תכנון מסלול לנהג</b><button type="button" class="b3 sm" data-act="whClose">סגור</button></div>
   <p class="mute" style="margin:8px 0 0">מסמנים נקודות וכמויות, ושולחים לנהג בוואטסאפ. כשהנהג לוחץ על הקישור, הנקודות מסומנות אצלו באפליקציה.</p>
-  <label class="lbl2" for="whDate">ליום</label>
-  <input type="date" id="whDate">
   <span class="lbl2">נקודות</span>
   <div class="chips" id="areaW"></div>
   <input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
@@ -1042,9 +1040,8 @@ function renderPk() {
 /* ---------- planning a route for a driver and sending it on WhatsApp (for the warehouse) ---------- */
 const WHK = 'deliv-wh-v1', WAPH = 'deliv-wa-phone';
 const APP_URL = 'https://e0556709255r-debug.github.io/';
-let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || ''), date: String(w.date || '') }; } catch (e) { return { sel: {}, note: '', date: '' }; } })();
+let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || '') }; } catch (e) { return { sel: {}, note: '' }; } })();
 const whSave = () => lsSet(WHK, JSON.stringify(W));
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function whIds() { return Object.keys(W.sel).filter(id => places.has(id)); }
 function renderWh() {
   if (S.areaW && !areasList().includes(S.areaW)) S.areaW = '';
@@ -1061,8 +1058,7 @@ function whSum() {
 }
 function whText() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
-  const d = W.date ? new Date(W.date + 'T12:00') : new Date();
-  let t = `🚚 מסלול חלוקה · ${d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' })}\n\n`;
+  let t = '🚚 מסלול חלוקה\n\n';
   ids.forEach((id, i) => { const p = places.get(id); t += `${i + 1}. ${p.name}${W.sel[id] ? ` — פופקורן ${W.sel[id]}` : ''}\n`; });
   t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}\n`;
   if (W.note.trim()) t += `📝 ${W.note.trim()}\n`;
@@ -1077,8 +1073,6 @@ function waPhone(v) {
   return d.length >= 11 && d.length <= 15 ? d : '';
 }
 function openWh() {
-  if (!W.date || W.date < today()) W.date = today();
-  $('#whDate').value = W.date;
   $('#whNote').value = W.note;
   $('#whPhone').value = lsGet(WAPH) || '';
   $('#qW').value = '';
@@ -1104,7 +1098,6 @@ $('#whList').addEventListener('input', e => {
 });
 $('#qW').oninput = renderWh;
 $('#areaW').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.stopPropagation(); S.areaW = b.dataset.a; renderWh(); });
-$('#whDate').onchange = () => { W.date = $('#whDate').value; whSave(); };
 $('#whNote').oninput = () => { W.note = $('#whNote').value; whSave(); };
 $('#whPhone').onchange = () => lsSet(WAPH, $('#whPhone').value.trim());
 $('#whSend').onclick = () => {
@@ -1116,7 +1109,7 @@ $('#whSend').onclick = () => {
 $('#whCopy').onclick = () => copyText(whText(), 'ההודעה הועתקה — אפשר להדביק בוואטסאפ');
 $('#whClear').onclick = () => {
   const old = JSON.stringify(W);
-  W = { sel: {}, note: '', date: today() };
+  W = { sel: {}, note: '' };
   whSave();
   openWh();
   toast('נוקה', 'בטל', () => { W = JSON.parse(old); whSave(); openWh(); });
