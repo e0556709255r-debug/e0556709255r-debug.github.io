@@ -1,6 +1,7 @@
 {
   "name": "מסלול חלוקה",
   "short_name": "מסלול",
+  "description": "מסלול חלוקה של פיצוחי אמונה: מסדר את נקודות החלוקה בדרך הקצרה, לפי מגבלות שעה ופקקים, עם ניווט בוויז ובגוגל מפות.",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
@@ -9,7 +10,17 @@
   "background_color": "#262a31",
   "theme_color": "#262a31",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

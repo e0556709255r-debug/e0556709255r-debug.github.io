@@ -215,6 +215,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+#instBox .steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:st}
+#instBox .steps li{counter-increment:st;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+#instBox .steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:var(--yel);color:#16191e;font-weight:800;display:grid;place-items:center}
+#instBox .ic{display:inline-flex;vertical-align:middle;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:0 2px}
 .whb{display:inline-flex;align-items:center;gap:6px}
 #rMeta{flex-basis:100%}
 #whSheet .lbl2{font-weight:700;margin:14px 0 6px;display:block}
@@ -291,6 +295,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </div>
 <div id="setSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">הגדרות</b><button type="button" class="b3 sm" data-act="setClose">סגור</button></div>
+  <div id="instBox" hidden>
+    <h4>התקנה על המכשיר</h4>
+    <div id="instBody"></div>
+  </div>
   <div id="keyBox">
     <h4>Gemini — קריאת רשימה מתמונה</h4>
     <ol class="mute">
@@ -1037,6 +1045,64 @@ function renderPk() {
   const list = filt($('#qK').value, '');
   $('#pkList').innerHTML = list.length ? list.map(p => `<button type="button" class="pkitem" data-pk="${esc(p.id)}">${esc(p.name)}${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</button>`).join('') : '<p class="empty">לא נמצאו מקומות</p>';
 }
+/* ---------- installing the app on the phone ---------- */
+let installEvt = null;
+const UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(UA);
+const inAppBrowser = /FBAN|FBAV|Instagram|Line\/|; wv\)|GSA\//.test(UA);
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true || document.referrer.startsWith('android-app://'); } catch (e) { return false; } };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; S.justInstalled = true; renderInstall(); toast('האפליקציה הותקנה ✓ — היא מחכה במסך הבית'); });
+const IC_SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="כפתור שיתוף"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+const IC_DOTS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-label="שלוש נקודות"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const IC_ADD = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="פלוס בריבוע"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+const IC_MENU = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-label="תפריט"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function renderInstall() {
+  const box = $('#instBox');
+  if (!box) return;
+  box.hidden = embedded || DEMO;
+  // the button under the logo: one tap on Android, the short guide on iPhone
+  const top = $('#instBtn');
+  if (top) top.hidden = box.hidden || isStandalone() || !!S.justInstalled || !(installEvt || (isIOS && !inAppBrowser));
+  if (box.hidden) return;
+  const b = $('#instBody');
+  if (isStandalone() || S.justInstalled) { b.innerHTML = '<p class="good" style="margin:0">✓ האפליקציה מותקנת במכשיר הזה.</p><button type="button" class="b3 sm" data-act="shareApp" style="margin-top:8px">שלח את האפליקציה למישהו</button>'; return; }
+  const oneTap = '<p class="mute" style="margin:0 0 4px">התקנה בלחיצה אחת: האפליקציה תופיע במסך הבית ותיפתח במסך מלא.</p><button type="button" class="b1 big" data-act="install">התקן את האפליקציה</button>';
+  if (installEvt) { b.innerHTML = oneTap; return; }
+  if (!isIOS && 'install' in navigator) { b.innerHTML = oneTap; return; }
+  if (isIOS && inAppBrowser) {
+    b.innerHTML = '<p style="margin:0">באייפון מתקינים מתוך Safari. העתק את הקישור, פתח את Safari והדבק אותו בשורת הכתובת.</p><button type="button" class="b1 big" data-act="copyApp">העתק קישור</button>';
+    return;
+  }
+  if (isIOS) {
+    const chrome = /CriOS|EdgiOS|FxiOS/.test(UA);
+    b.innerHTML = '<p class="mute" style="margin:0">באייפון אפל לא מאפשרת להתקין בלחיצה אחת, אבל זה לוקח חצי דקה:</p><ol class="steps">'
+      + (chrome ? `<li><span>לוחצים על כפתור השיתוף <span class="ic">${IC_SHARE}</span> בשורת הכתובת למעלה.</span></li>`
+        : `<li><span>לוחצים על כפתור השיתוף <span class="ic">${IC_SHARE}</span> בתחתית המסך. אם אין כזה, לוחצים קודם על <span class="ic">${IC_DOTS}</span> ליד שורת הכתובת ואז על "שיתוף".</span></li>`)
+      + `<li><span>גוללים למטה ובוחרים <b>"הוסף למסך הבית"</b> <span class="ic">${IC_ADD}</span>.</span></li>`
+      + '<li><span>אם יש מתג "פתח כאפליקציה" — משאירים אותו דלוק, ולוחצים <b>"הוסף"</b> למעלה.</span></li></ol>'
+      + '<p class="mute" style="margin:8px 0 0">האייקון של החמנייה יופיע במסך הבית.</p>';
+    return;
+  }
+  b.innerHTML = `<p style="margin:0">פותחים את התפריט <span class="ic">${IC_MENU}</span> של הדפדפן ובוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.</p><p class="mute" style="margin:6px 0 0">אם האפליקציה כבר מותקנת, היא מחכה במסך הבית.</p>`;
+}
+async function doInstall() {
+  try {
+    if (!installEvt) {
+      if ('install' in navigator) await navigator.install();
+      renderInstall();
+      return;
+    }
+    const ev = installEvt;
+    installEvt = null;
+    await ev.prompt();
+    const r = await ev.userChoice.catch(() => null);
+    if (!r || r.outcome !== 'accepted') { installEvt = null; toast('ההתקנה בוטלה'); }
+  } catch (e) { toast('לא הצלחתי לפתוח את ההתקנה — נסה מתפריט הדפדפן'); }
+  renderInstall();
+}
+
 /* ---------- planning a route for a driver and sending it on WhatsApp (for the warehouse) ---------- */
 const WHK = 'deliv-wh-v1', WAPH = 'deliv-wa-phone';
 const APP_URL = 'https://e0556709255r-debug.github.io/';
@@ -2035,6 +2101,7 @@ function renderSettings() {
   $('#mkeyMsg').textContent = k ? `✓ שמור מפתח שמסתיים ב-${k.slice(-4)}` : 'בלי מפתח — הזמנים הם הערכה.';
   $('#mkeyGem').hidden = !gkey();
   renderShare();
+  renderInstall();
 }
 async function saveMKey(k) {
   k = (k || '').trim();
@@ -2187,6 +2254,12 @@ document.addEventListener('click', e => {
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
   else if (d.act === 'whOpen') openWh();
+  else if (d.act === 'install') doInstall();
+  else if (d.act === 'copyApp') copyText(APP_URL, 'הקישור הועתק');
+  else if (d.act === 'shareApp') {
+    if (navigator.share) navigator.share({ title: 'מסלול חלוקה', url: APP_URL }).catch(() => {});
+    else copyText(APP_URL, 'הקישור הועתק');
+  }
   else if (d.act === 'whClose') $('#whSheet').hidden = true;
   else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
   else if (d.act === 'inLoad') loadIncoming();
@@ -2464,15 +2537,12 @@ if (!embedded && (location.protocol === 'https:' || location.hostname === 'local
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  let bip = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; $('#instBtn').hidden = false; });
-  $('#instBtn').onclick = async () => {
-    if (!bip) return;
-    bip.prompt();
-    try { await bip.userChoice; } catch (e) {}
-    bip = null;
-    $('#instBtn').hidden = true;
+  $('#instBtn').onclick = () => {
+    if (installEvt) { doInstall(); return; }
+    openSettings();
+    $('#instBox').scrollIntoView({ block: 'start' });
   };
+  renderInstall();
 }
 
 $('#photoLbl').hidden = embedded && !DEMO; // the Claude page cannot reach Gemini, Google Maps or notifications
