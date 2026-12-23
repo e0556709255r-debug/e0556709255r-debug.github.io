@@ -131,11 +131,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     </div>
     <p class="mute" id="photoMsg" hidden></p>
     <div id="matchOut"></div>
-    <div class="chips" id="areaR" style="margin-top:12px"></div>
-    <input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
-    <p class="mute" id="ordHint" hidden></p>
+    <div class="srow"><input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום"><select id="areaSel" aria-label="אזור"></select></div>
     <div id="pickList"></div>
-    <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="clearSel">נקה סימון</button><button type="button" class="b3 sm" id="clearOrd" hidden>נקה סדר ידני</button></div>
+    <div class="selrow" id="selRow" hidden><span id="selInfo"></span><span class="row"><button type="button" class="b3 sm" id="clearOrd" hidden>נקה מספרים</button><button type="button" class="b3 sm" id="clearSel">נקה</button></span></div>
+    <p class="mute" id="ordHint" hidden></p>
     <div class="endrow" style="margin-top:14px"><span class="lbl">יציאה</span><div class="chips" id="startChips"></div></div>
     <div class="endrow"><span class="lbl">סיום</span><div class="chips" id="endChips"></div></div>
     <button type="button" class="b1 big" id="calcBtn">חשב מסלול</button>
@@ -215,6 +214,16 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+/* the day's points: title, photo and "new" on one line; search with an area menu beside it */
+.plan{position:relative}
+.plan>.tools{position:absolute;top:10px;inset-inline-end:14px;margin:0;gap:8px;flex-wrap:nowrap}
+.plan>.tools .sqb{width:46px;height:46px;border-radius:12px}.plan>.tools .sqb svg{width:24px;height:24px}
+.plan>.tools .b3{min-height:46px;padding:0 16px}
+#planSum{min-height:46px;display:flex;align-items:center}
+.srow{display:flex;gap:8px;margin-top:14px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0}
+#areaSel{width:auto;max-width:42%;flex:none;margin:0}
+.selrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+#ordHint{font-size:13px;margin:6px 0 0}
 #instBox .steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:st}
 #instBox .steps li{counter-increment:st;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 #instBox .steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:var(--yel);color:#16191e;font-weight:800;display:grid;place-items:center}
@@ -1276,9 +1285,12 @@ function updSel() {
   route.fix = route.fix.filter(id => route.sel.includes(id));
   const f = route.fix.filter(id => ids.includes(id)).length;
   $('#ordHint').hidden = !n;
-  $('#ordHint').textContent = !f ? 'רוצה לקבוע סדר בעצמך? לחץ על # ליד נקודה: הראשונה שתלחץ תהיה 1, אחריה 2, וכן הלאה. את השאר האפליקציה תסדר אחריהן.'
+  $('#ordHint').textContent = !f ? 'לסדר משלך: לחץ על # ליד נקודה (1, 2, 3…). את השאר האפליקציה תסדר אחריהן.'
     : f === n ? `כל ${n} הנקודות בסדר שלך.` : `${f} ${f === 1 ? 'נקודה ראשונה' : 'נקודות ראשונות'} בסדר שלך, ו-${n - f} אחריהן לפי הדרך הקצרה.`;
   $('#clearOrd').hidden = !route.fix.length;
+  const pop = ids.reduce((a, id) => a + (route.qty[id] || 0), 0);
+  $('#selRow').hidden = !n;
+  $('#selInfo').textContent = n ? `נבחרו ${n} נקודות${pop ? ` · פופקורן ${pop}` : ''}` : '';
   $('#calcBtn').textContent = n ? `חשב מסלול (${n})` : 'חשב מסלול';
   $('#calcBtn').disabled = !n;
 }
@@ -1289,13 +1301,15 @@ function ordBtn(id, on) {
 }
 function renderPicker() {
   if (S.areaR && !areasList().includes(S.areaR)) S.areaR = '';
-  $('#areaR').innerHTML = chipsHtml(S.areaR);
+  const al = areasList(), aSel = $('#areaSel');
+  aSel.innerHTML = '<option value="">כל האזורים</option>' + al.map(a => `<option value="${esc(a)}"${a === S.areaR ? ' selected' : ''}>${esc(a)}</option>`).join('');
+  aSel.hidden = !al.length;
   const sel = new Set(route.sel);
   const list = filt($('#qR').value, S.areaR);
   $('#pickList').innerHTML = !places.size
     ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
     : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label>${ordBtn(p.id, sel.has(p.id))}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
+    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label>${ordBtn(p.id, sel.has(p.id))}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
   renderEnds();
   updSel();
 }
@@ -2345,8 +2359,10 @@ $('#pickList').addEventListener('input', e => {
   const v = Math.round(+e.target.value);
   if (v > 0 && v < 100000) route.qty[id] = v; else delete route.qty[id];
   saveRoute(800);
+  updSel();
   if (route.stops.length) renderRoute();
 });
+$('#areaSel').onchange = e => { S.areaR = e.target.value; renderPicker(); };
 $('#clearSel').onclick = () => { route.sel = []; route.fix = []; saveRoute(); renderPicker(); };
 $('#clearOrd').onclick = () => { route.fix = []; saveRoute(); renderPicker(); };
 $('#pickList').addEventListener('click', e => {
