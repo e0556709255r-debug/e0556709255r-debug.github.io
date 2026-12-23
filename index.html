@@ -214,6 +214,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+#resumeSheet .big{margin-top:0}#resBody p{margin:10px 0 0}
 /* the day's points: title, photo and "new" on one line; search with an area menu beside it */
 .plan{position:relative}
 .plan>.tools{position:absolute;top:10px;inset-inline-end:14px;margin:0;gap:8px;flex-wrap:nowrap}
@@ -267,6 +268,11 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
+</div>
+<div id="resumeSheet" class="sheet" hidden>
+  <b style="font-size:20px">יש מסלול פתוח</b>
+  <div id="resBody"></div>
+  <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="resGo">המשך במסלול</button><button type="button" class="b3 big" data-act="resNew">מסלול חדש</button></div>
 </div>
 <div id="whSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">תכנון מסלול לנהג</b><button type="button" class="b3 sm" data-act="whClose">סגור</button></div>
@@ -996,6 +1002,9 @@ function renderAll() {
     setTimeout(fixAreas, 1500);
     if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); }
     if (pendingPlan) { applyPending(!shUrl()); setTimeout(() => applyPending(true), 12000); }
+    checkResume();
+    markSeen();
+    setInterval(markSeen, 60000);
   }
 }
 
@@ -1898,6 +1907,20 @@ function renderAdd() {
   $('#addGo').disabled = !S.addSel.size;
   $('#addGo').textContent = S.addSel.size > 1 ? `הוסף ${S.addSel.size} למסלול` : 'הוסף למסלול';
 }
+// Back after a long break (over two hours away): carry on with the open route, or start a new one.
+const SEENK = 'deliv-seen', AWAY = 2 * 3600e3;
+const markSeen = () => { if (!document.hidden) lsSet(SEENK, String(Date.now())); };
+function checkResume() {
+  const seen = +lsGet(SEENK) || 0;
+  if (DEMO || !seen || Date.now() - seen < AWAY || !route.stops.length) return;
+  if (!$('#resumeSheet').hidden || !$('#inSheet').hidden || pendingPlan || S.ordList) return;
+  const st = route.stops, done = st.filter(s => route.done[s.id]).length, next = st.find(s => !route.done[s.id]);
+  const at = route.at ? new Date(route.at) : null;
+  const when = !at ? '' : at.toDateString() === new Date().toDateString() ? `היום ב-${hhmm(route.at)}` : at.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  $('#resBody').innerHTML = `<p>${st.length} עצירות${done ? ` · בוצעו ${done}` : ''}${when ? ` · חושב ${when}` : ''}</p>`
+    + (next ? `<p class="mute">הבאה בתור: <b>${esc(next.name)}</b></p>` : '<p class="mute">כל העצירות כבר בוצעו.</p>');
+  $('#resumeSheet').hidden = false;
+}
 function resetDay() {
   const old = clone(route), oldMatch = S.match;
   S.ordList = null;
@@ -1920,7 +1943,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden) return;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
@@ -2103,7 +2126,13 @@ function checkLate() {
   if (route.alarm && route.depAt && route.alarmFired !== route.depAt && Date.now() >= route.depAt && Date.now() - route.depAt < 30 * 60000) fireAlarm();
 }
 window.addEventListener('online', () => { fixAreas(); shSync(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLate(); armAlarm(); renderEta(); if (Date.now() - (S.shAt || 0) > 60000) shSync(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { lsSet(SEENK, String(Date.now())); return; }
+  if (S.viewSet) checkResume();
+  markSeen();
+  checkLate(); armAlarm(); renderEta(); if (Date.now() - (S.shAt || 0) > 60000) shSync();
+});
+window.addEventListener('pagehide', () => lsSet(SEENK, String(Date.now())));
 
 /* ---------- settings: home, minutes per stop, Google Maps key ---------- */
 function renderSettings() {
@@ -2268,6 +2297,8 @@ document.addEventListener('click', e => {
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
   else if (d.act === 'whOpen') openWh();
+  else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); }
+  else if (d.act === 'resNew') { $('#resumeSheet').hidden = true; show('route'); resetDay(); }
   else if (d.act === 'install') doInstall();
   else if (d.act === 'copyApp') copyText(APP_URL, 'הקישור הועתק');
   else if (d.act === 'shareApp') {
