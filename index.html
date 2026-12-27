@@ -344,6 +344,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
       <div class="row" style="margin-top:8px"><input id="shKeyIn" dir="ltr" inputmode="numeric" placeholder="קוד עריכה" autocomplete="off" spellcheck="false" aria-label="קוד עריכה" style="width:150px"><button type="button" class="b2 sm" id="shKeySave">שמור</button><button type="button" class="b3 sm" id="shKeyDel">צא</button></div>
       <p class="mute" id="shKeyMsg"></p>
     </details>
+    <p class="mute" id="kShMsg" hidden></p>
   </div>
   <h4>הבית שלי</h4>
   <div class="row"><b id="homeName"></b><button type="button" class="b3 sm" data-act="setHome">בחר</button></div>
@@ -762,6 +763,65 @@ async function shSync() {
   renderShare();
   applyPending(true);
   if (!S.shErr && isOwner() && shQ().length) { clearTimeout(shT); shT = setTimeout(shSync, 800); }
+  if (!S.shErr && isOwner()) keySync();
+}
+/* ---------- API keys shared between the phones that have the edit code ----------
+   The keys are kept in the script's own storage (not in the sheet) and are sent only with the edit code.
+   Whoever has the code and saves or deletes a key changes it for all of them. */
+const KAT = 'deliv-keys-at', KDIRTY = 'deliv-keys-dirty', KNAMES = { gemini: 'deliv-gemini-key', maps: 'deliv-maps-key' };
+const kObj = k => { try { const o = JSON.parse(lsGet(k) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+const kLocal = n => lsGet(KNAMES[n]) || '';
+function kSetLocal(n, v) { if (v) lsSet(KNAMES[n], v); else try { localStorage.removeItem(KNAMES[n]); } catch (e) {} }
+// a key was saved or deleted on this phone
+function kChanged(n) {
+  if (!isOwner()) return;
+  const d = kObj(KDIRTY);
+  d[n] = 1;
+  lsSet(KDIRTY, JSON.stringify(d));
+  keySync(true);
+}
+let kRun = null;
+function keySync(force) {
+  if (kRun) return kRun; // one at a time; a caller who waits gets the running one
+  if (!shUrl() || !isOwner()) return Promise.resolve();
+  if (!force && Date.now() - (S.kAt || 0) < 60000 && !Object.keys(kObj(KDIRTY)).length) return Promise.resolve();
+  kRun = keySync1().finally(() => { kRun = null; });
+  return kRun;
+}
+async function keySync1() {
+  let changed = false, again = false, ok = false;
+  try {
+    const dirty = kObj(KDIRTY), set = {};
+    for (const n of Object.keys(dirty)) if (n in KNAMES) set[n] = kLocal(n);
+    let j = null;
+    try { j = await (await fetch(shUrl(), { method: 'POST', body: JSON.stringify({ k: lsGet(SHK), ops: [], getKeys: true, ...(Object.keys(set).length ? { setKeys: set } : {}) }) })).json(); } catch (e) {}
+    if (!j) return;
+    if (j.err === 'key') { lsSet(SHK, ''); S.kErr = ''; renderShare(); return; }
+    S.kAt = Date.now();
+    if (!j.keys) { S.kErr = 'old'; return; } // the sheet still has the old code
+    S.kErr = '';
+    ok = true;
+    const at = kObj(KAT), d = kObj(KDIRTY);
+    for (const n of Object.keys(set)) if (kLocal(n) === set[n]) delete d[n];
+    for (const n of Object.keys(KNAMES)) {
+      const srv = j.keys[n] || { v: '', at: 0 }, loc = kLocal(n);
+      if (srv.v === loc) at[n] = srv.at;
+      else if (d[n]) continue; // changed again meanwhile: sent next time
+      else if (!srv.at || srv.at === at[n]) { if (loc) { d[n] = 1; again = true; } else at[n] = srv.at; } // the sheet has none yet, or only this phone changed it
+      else { kSetLocal(n, srv.v); at[n] = srv.at; changed = true; } // changed on another phone
+    }
+    lsSet(KAT, JSON.stringify(at));
+    lsSet(KDIRTY, Object.keys(d).length ? JSON.stringify(d) : '');
+  } finally {
+    renderShare();
+    if (changed) {
+      showKey();
+      renderSettings();
+      toast('מפתחות ה-API התעדכנו');
+      if (route.stops.length) etaSoon(0);
+    }
+    if (again || (ok && Object.keys(kObj(KDIRTY)).length)) setTimeout(() => keySync(true), 0); // a key changed while this one was on its way
+  }
 }
 function renderShare() {
   const box = $('#shBox');
@@ -775,6 +835,14 @@ function renderShare() {
     + (isOwner() ? `אתה בעל הרשימה: מה שתוסיף או תשנה יופיע אצל כולם. הבית שלך נשאר רק בטלפון שלך.${q ? ` ממתינים לשליחה: ${q}.` : ''}` : 'רק בעל הרשימה יכול לשנות את המקומות המשותפים.');
   $('#shKeyDel').hidden = !isOwner();
   $('#shKeyIn').hidden = $('#shKeySave').hidden = isOwner();
+  const km = $('#kShMsg');
+  km.hidden = !isOwner() || !S.kAt;
+  if (!km.hidden) {
+    const has = ['Gemini', 'Google Maps'].filter((x, i) => kLocal(i ? 'maps' : 'gemini'));
+    km.className = 'mute' + (S.kErr ? ' bad' : ' good');
+    km.textContent = S.kErr === 'old' ? 'כדי שמפתחות ה-API יעברו לכל מי שיש לו את הקוד, צריך לעדכן את הקוד בגיליון של גוגל.'
+      : `🔑 מפתחות ה-API משותפים לכל מי שיש לו את קוד העריכה${has.length ? ` (${has.join(' ו-')})` : ''}. שינוי כאן משנה אצל כולם.`;
+  }
 }
 async function saveShKey() {
   const k = $('#shKeyIn').value.trim();
@@ -791,7 +859,9 @@ async function saveShKey() {
   shApply(j.places);
   renderAll();
   await shSync();
-  if (!S.shErr) $('#shKeyMsg').textContent = up ? `✓ ${up} מקומות עלו לרשימה המשותפת` : '✓ מחובר';
+  await keySync(true);
+  const got = [kLocal('gemini') ? 'Gemini' : '', kLocal('maps') ? 'Google Maps' : ''].filter(Boolean);
+  if (!S.shErr) $('#shKeyMsg').textContent = (up ? `✓ ${up} מקומות עלו לרשימה המשותפת` : '✓ מחובר') + (got.length && !S.kErr ? ` · מפתחות ${got.join(' ו-')} מוכנים` : '');
 }
 
 function normRoute(r) {
@@ -1912,6 +1982,7 @@ async function saveKey() {
     if (!r.ok) { $('#keyMsg').className = 'mute bad'; $('#keyMsg').textContent = r.status === 400 || r.status === 403 ? 'המפתח לא תקין. העתק אותו שוב מ-AI Studio.' : 'לא הצלחתי לבדוק (' + r.status + '). נסה שוב.'; return; }
   } catch (e) { $('#keyMsg').className = 'mute bad'; $('#keyMsg').textContent = 'אין חיבור לאינטרנט — נסה שוב'; return; }
   try { localStorage.setItem(GKEY, k); } catch (e) { $('#keyMsg').textContent = 'לא הצלחתי לשמור בטלפון'; return; }
+  kChanged('gemini');
   $('#keyIn').value = '';
   showKey();
   $('#setSheet').hidden = true;
@@ -2242,6 +2313,7 @@ async function saveMKey(k) {
     }
   } catch (e) { $('#mkeyMsg').className = 'mute bad'; $('#mkeyMsg').textContent = 'אין חיבור לאינטרנט — נסה שוב'; return; }
   lsSet(MKEY, k);
+  kChanged('maps');
   $('#mkeyIn').value = '';
   renderSettings();
   toast('מפתח Google Maps נשמר ועובד');
@@ -2454,7 +2526,7 @@ $('#photoIn').onchange = e => readPhotos(e.target.files);
 $('#setBtn').onclick = () => DEMO ? demoNo('בגרסה המלאה: מפתחות לקריאת תמונות ולפקקים, הבית, וגיבוי') : openSettings();
 $('#photoLbl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#photoIn').click(); } };
 $('#keySave').onclick = saveKey;
-$('#keyDel').onclick = () => { try { localStorage.removeItem(GKEY); } catch (e) {} showKey(); };
+$('#keyDel').onclick = () => { try { localStorage.removeItem(GKEY); } catch (e) {} kChanged('gemini'); showKey(); };
 $('#pickList').addEventListener('change', e => {
   const id = e.target.dataset.id;
   if (!id) return;
@@ -2592,10 +2664,10 @@ $('#bellBtn').onclick = async () => {
 $('#dwellIn').onchange = e => { const v = Math.round(+e.target.value); if (v > 0 && v <= 120) { lsSet(DWELL, String(v)); renderRoute(); } else renderSettings(); };
 $('#mkeySave').onclick = () => saveMKey($('#mkeyIn').value);
 $('#mkeyGem').onclick = () => saveMKey(gkey());
-$('#mkeyDel').onclick = () => { lsSet(MKEY, ''); renderSettings(); };
+$('#mkeyDel').onclick = () => { lsSet(MKEY, ''); kChanged('maps'); renderSettings(); };
 $('#shKeySave').onclick = saveShKey;
 $('#shRef').onclick = () => { S.shErr = ''; $('#shMsg').textContent = 'מרענן…'; shSync(); };
-$('#shKeyDel').onclick = () => { lsSet(SHK, ''); $('#shKeyMsg').textContent = 'יצאת. המקומות המשותפים נשארים, רק בלי עריכה בטלפון הזה.'; renderAll(); renderShare(); };
+$('#shKeyDel').onclick = () => { lsSet(SHK, ''); S.kAt = 0; lsSet(KAT, ''); lsSet(KDIRTY, ''); $('#shKeyMsg').textContent = 'יצאת. המקומות המשותפים נשארים, רק בלי עריכה בטלפון הזה.'; renderAll(); renderShare(); };
 $('#calcBtn').onclick = calc;
 $('#qR').oninput = renderPicker;
 $('#qP').oninput = renderPlaces;
