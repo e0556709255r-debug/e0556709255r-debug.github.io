@@ -244,6 +244,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #whSum{margin:10px 0 0;font-weight:700}
 #inBody li{padding:4px 0}
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
+#fNear.ok{border-inline-start-color:#22a052}
+#fNear .nearNew{width:100%;margin-top:10px}
 #dupBody .dup{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
 .ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
@@ -675,7 +677,7 @@ async function fixAreas() {
   if (changed > 1) toast(`האזור עודכן ל-${changed} מקומות`);
 }
 const places = new Map();
-const S = { win: { open: '', close: '' }, mode: 'init', pCol: null, rDoc: null, pLoaded: false, rLoaded: false, fresh: false, viewSet: false, areaP: '', areaR: '', editId: null, gpsAcc: null, match: null, view: 'route', scroll: {}, returnTo: null, addSel: new Set(), busy: false };
+const S = { win: { open: '', close: '' }, nearOkIds: new Set(), dupIds: [], mode: 'init', pCol: null, rDoc: null, pLoaded: false, rLoaded: false, fresh: false, viewSet: false, areaP: '', areaR: '', editId: null, gpsAcc: null, match: null, view: 'route', scroll: {}, returnTo: null, addSel: new Set(), busy: false };
 let route = normRoute(null);
 
 /* ---------- the shared list: a Google Sheet everyone with the link reads; only the owner (edit code) writes ---------- */
@@ -1701,12 +1703,20 @@ function nearForForm(ll) {
   return nearby(ll, S.editId);
 }
 const dupBtns = x => `${S.returnTo ? `<button type="button" class="b1 sm" data-dupuse="${esc(x.p.id)}">זה המקום</button>` : ''}${canEdit(x.p) && x.p.id !== S.editId ? `<button type="button" class="b3 sm" data-dupedit="${esc(x.p.id)}">ערוך אותו</button>` : ''}`;
+// He said it's a different place, even though saved ones are close (two shops side by side): those places no longer stop the save.
+const nearAccepted = L => L.length && L.every(x => S.nearOkIds.has(x.p.id));
 function renderNear(ll) {
   const L = nearForForm(ll), box = $('#fNear');
   box.hidden = !L.length;
+  box.classList.toggle('ok', nearAccepted(L));
   if (!L.length) { box.innerHTML = ''; return; }
+  if (nearAccepted(L)) {
+    box.innerHTML = `<b>✓ יישמר ${S.editId ? 'במיקום הזה' : 'כמקום נפרד'}</b><div class="mute" style="margin-top:4px">${L.slice(0, 3).map(x => `${esc(x.p.name)} · ${x.m} מ׳`).join(' , ')} נשאר כמו שהוא.</div>`;
+    return;
+  }
   box.innerHTML = `<b>⚠ ${L.length === 1 ? 'כבר יש מקום שמור' : `כבר יש ${L.length} מקומות שמורים`} בטווח ${NEAR_M} מ׳ מכאן:</b>`
-    + L.slice(0, 3).map(x => `<div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><span>${esc(x.p.name)} <span class="mute">· ${x.m} מ׳</span></span><span class="row">${dupBtns(x)}</span></div>`).join('');
+    + L.slice(0, 3).map(x => `<div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><span>${esc(x.p.name)} <span class="mute">· ${x.m} מ׳</span></span><span class="row">${dupBtns(x)}</span></div>`).join('')
+    + (canAdd() || S.editId ? `<button type="button" class="b2 sm nearNew" data-act="nearNew">${S.editId ? 'זה בסדר — השאר את המיקום הזה' : 'זה מקום אחר — הוסף אותו כחדש'}</button>` : '');
 }
 function coordMsg() {
   const ll = coordCheck();
@@ -1730,6 +1740,7 @@ function renderWin() {
 }
 function resetForm() {
   S.editId = null;
+  S.nearOkIds = new Set();
   S.win = { open: '', close: '' };
   $('#winEd').hidden = true;
   renderWin();
@@ -1749,6 +1760,7 @@ function editPlace(id) {
   const p = places.get(id);
   if (!p) return;
   S.editId = id;
+  S.nearOkIds = new Set();
   $('#fCoord').value = (+p.lat).toFixed(6) + ', ' + (+p.lng).toFixed(6);
   $('#fName').value = p.name;
   $('#fNote').value = p.note || '';
@@ -2377,7 +2389,12 @@ document.addEventListener('click', e => {
   else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
   else if (d.act === 'inLoad') loadIncoming();
   else if (d.act === 'dupClose') $('#dupSheet').hidden = true;
-  else if (d.act === 'dupSave') { $('#dupSheet').hidden = true; S.nearOk = S.dupKey; $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit')); }
+  else if (d.act === 'dupSave') { $('#dupSheet').hidden = true; S.dupIds.forEach(id => S.nearOkIds.add(id)); $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit')); }
+  else if (d.act === 'nearNew') {
+    nearForForm(coordCheck()).forEach(x => S.nearOkIds.add(x.p.id));
+    coordMsg();
+    if (!$('#fName').value.trim()) { $('#fName').focus(); toast('עכשיו תן לו שם ולחץ שמור'); }
+  }
   else if (d.act === 'nvUndo') {
     const id = S.nvDone;
     $('#navSheet').hidden = true;
@@ -2584,8 +2601,8 @@ $('#qR').oninput = renderPicker;
 $('#qP').oninput = renderPlaces;
 $('#fCoord').oninput = coordMsg;
 $('#fCancel').onclick = resetForm;
-function openDup(L, key) {
-  S.dupKey = key;
+function openDup(L) {
+  S.dupIds = L.map(x => x.p.id);
   $('#dupBody').innerHTML = `<p style="margin:10px 0 4px">${L.length === 1 ? `כבר שמרת מקום במרחק ${L[0].m} מ׳ מהמיקום הזה.` : `כבר שמרת ${L.length} מקומות בטווח ${NEAR_M} מ׳ מהמיקום הזה.`} אולי זה אותו מקום?</p>`
     + L.slice(0, 5).map(x => `<div class="dup"><div><b>${esc(x.p.name)}</b> <span class="mute">· ${x.m} מ׳${x.p.area ? ' · ' + esc(x.p.area) : ''}</span>${x.p.note ? `<div class="mute">${esc(x.p.note)}</div>` : ''}</div><div class="row" style="flex:none">${dupBtns(x)}</div></div>`).join('')
     + `<div class="row" style="margin-top:14px"><button type="button" class="b2" data-act="dupSave">שמור בכל זאת כמקום ${S.editId ? 'הזה' : 'חדש'}</button></div>`;
@@ -2620,9 +2637,8 @@ $('#form').onsubmit = e => {
   if (!name) { toast('חסר שם למקום'); $('#fName').focus(); return; }
   const old = S.editId && places.get(S.editId);
   if (!canAdd() && !(old && canEdit(old))) { toast('רק בעל הרשימה יכול להוסיף מקומות'); return; }
-  const key = ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6), near = nearForForm(ll);
-  if (near.length && S.nearOk !== key) { openDup(near, key); return; }
-  S.nearOk = null;
+  const near = nearForForm(ll);
+  if (near.length && !nearAccepted(near)) { openDup(near); return; }
   const same = old && old.lat === +ll.lat.toFixed(6) && old.lng === +ll.lng.toFixed(6);
   const p = { id: old ? old.id : newId(), name, area: same ? old.area || '' : '', areaAt: same ? old.areaAt || '' : '', note: $('#fNote').value.trim(), open: (S.win && S.win.open) || '', close: (S.win && S.win.close) || '', lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), acc: S.gpsAcc, created: old ? old.created || Date.now() : Date.now(), updated: Date.now() };
   putPlace(p).then(fixAreas);
