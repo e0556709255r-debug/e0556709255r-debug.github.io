@@ -214,6 +214,15 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
+.qty.pay{background:#dff3e4;color:#14532d}
+.dnote{font-size:14px;margin-top:2px}
+.qin{width:88px}
+.detb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:800;font-size:17px}
+.detb.on{background:#dff3e4;border:2px solid #22a052;color:#14532d}
+.detp{display:grid;gap:8px;padding:8px 4px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.detp .chips{padding:0}.detp .amt{width:110px;flex:none}.detp .dn{flex:1;min-width:0}
+.dsum{display:block;font-size:13px;color:var(--mute);font-weight:400}
+#next .collect{font-weight:800;color:var(--yel);font-size:19px;margin:2px 0 4px}
 #resumeSheet .big{margin-top:0}#resBody p{margin:10px 0 0}
 /* the day's points: title, photo and "new" on one line; search with an area menu beside it */
 .plan{position:relative}
@@ -804,6 +813,7 @@ function normRoute(r) {
     etaSrc: r.etaSrc === 'google' ? 'google' : 'est',
     fix: Array.isArray(r.fix) ? r.fix.filter(x => typeof x === 'string') : [], // stops the driver put first, in his order
     manual: !!r.manual, // the order was set by hand: changes keep it instead of re-sorting
+    det: r.det && typeof r.det === 'object' ? Object.fromEntries(Object.entries(r.det).map(([k, v]) => [k, cleanDet(v)]).filter(([, v]) => v)) : {}, // payment to collect and a note, per stop for the day
     qty: r.qty && typeof r.qty === 'object' ? Object.fromEntries(Object.entries(r.qty).filter(([, v]) => +v > 0 && +v < 100000).map(([k, v]) => [k, Math.round(+v)])) : {}
   };
 }
@@ -1124,7 +1134,7 @@ async function doInstall() {
 /* ---------- planning a route for a driver and sending it on WhatsApp (for the warehouse) ---------- */
 const WHK = 'deliv-wh-v1', WAPH = 'deliv-wa-phone';
 const APP_URL = 'https://e0556709255r-debug.github.io/';
-let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || '') }; } catch (e) { return { sel: {}, note: '' }; } })();
+let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || ''), det: w.det && typeof w.det === 'object' ? w.det : {} }; } catch (e) { return { sel: {}, note: '', det: {} }; } })();
 const whSave = () => lsSet(WHK, JSON.stringify(W));
 function whIds() { return Object.keys(W.sel).filter(id => places.has(id)); }
 function renderWh() {
@@ -1132,22 +1142,22 @@ function renderWh() {
   $('#areaW').innerHTML = chipsHtml(S.areaW);
   const list = filt($('#qW').value, S.areaW);
   $('#whList').innerHTML = !places.size ? '<p class="empty">אין עדיין מקומות שמורים</p>' : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => { const on = p.id in W.sel; return `<div class="pick"><label><input type="checkbox" data-wid="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label><input type="number" class="qin" data-wq="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${W.sel[p.id] || ''}"${on ? '' : ' hidden'}></div>`; }).join('');
+    : list.map(p => { const on = p.id in W.sel, d = W.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-wid="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaW ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label><input type="number" class="qin" data-wq="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${W.sel[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('w', p.id, d, on)}</div>${on && S.detW === p.id ? detPanel('w', p.id, d) : ''}`; }).join('');
   whSum();
 }
 function whSum() {
-  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
-  $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}` : 'עוד לא נבחרו נקודות';
+  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
+  $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}` : 'עוד לא נבחרו נקודות';
   $('#whSend').disabled = $('#whCopy').disabled = !ids.length;
 }
 function whText() {
-  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
+  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
   let t = '🚚 מסלול חלוקה\n\n';
-  ids.forEach((id, i) => { const p = places.get(id); t += `${i + 1}. ${p.name}${W.sel[id] ? ` — פופקורן ${W.sel[id]}` : ''}\n`; });
-  t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}\n`;
+  ids.forEach((id, i) => { const p = places.get(id), x = detLine(W.sel[id], W.det[id]); t += `${i + 1}. ${p.name}${x ? ` — ${x}` : ''}\n`; });
+  t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? `\nלגבות: ${pays}` : ''}\n`;
   if (W.note.trim()) t += `📝 ${W.note.trim()}\n`;
   const base = embedded || DEMO ? APP_URL : location.origin + location.pathname;
-  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#plan=${ids.map(id => id + (W.sel[id] ? '.' + W.sel[id] : '')).join('~')}`;
+  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#p=${b64u(JSON.stringify(ids.map(id => { const d = cleanDet(W.det[id]); return d ? [id, W.sel[id] || 0, d.pay, d.amt, d.note] : W.sel[id] ? [id, W.sel[id]] : [id]; })))}`;
   return t;
 }
 function waPhone(v) {
@@ -1163,16 +1173,37 @@ function openWh() {
   renderWh();
   $('#whSheet').hidden = false;
 }
+// short link text for Hebrew: base64 of the UTF-8 bytes, URL-safe
+function b64u(str) { return btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))); }
+$('#whList').addEventListener('click', e => {
+  const db = e.target.closest('[data-wdetb]');
+  if (db) { e.preventDefault(); S.detW = S.detW === db.dataset.wdetb ? null : db.dataset.wdetb; renderWh(); return; }
+  const pb = e.target.closest('[data-wpay]');
+  if (pb) { const id = pb.closest('.detp').dataset.wdet; setDet(W.det, id, { ...(W.det[id] || {}), pay: pb.dataset.wpay }); whSave(); renderWh(); }
+});
 $('#whList').addEventListener('change', e => {
   const id = e.target.dataset.wid;
   if (!id) return;
-  if (e.target.checked) W.sel[id] = W.sel[id] || 0; else delete W.sel[id];
-  const q = e.target.closest('.pick').querySelector('.qin');
-  if (q) { q.hidden = !e.target.checked; if (!e.target.checked) q.value = ''; }
+  if (e.target.checked) W.sel[id] = W.sel[id] || 0; else { delete W.sel[id]; delete W.det[id]; }
   whSave();
-  whSum();
+  renderWh();
 });
 $('#whList').addEventListener('input', e => {
+  const did = e.target.dataset.wamt || e.target.dataset.wnote;
+  if (did) {
+    const d = { ...(W.det[did] || {}) };
+    if (e.target.dataset.wamt) d.amt = e.target.value; else d.note = e.target.value;
+    setDet(W.det, did, d);
+    const row = e.target.closest('.detp').previousElementSibling;
+    const span = row.querySelector('label>span'), old = span.querySelector('.dsum');
+    if (old) old.remove();
+    span.insertAdjacentHTML('beforeend', dsum(W.det[did]));
+    row.querySelector('.detb').classList.toggle('on', !!W.det[did]);
+    whSave();
+    whSum();
+    return;
+  }
   const id = e.target.dataset.wq;
   if (!id || !(id in W.sel)) return;
   const v = Math.round(+e.target.value);
@@ -1193,7 +1224,7 @@ $('#whSend').onclick = () => {
 $('#whCopy').onclick = () => copyText(whText(), 'ההודעה הועתקה — אפשר להדביק בוואטסאפ');
 $('#whClear').onclick = () => {
   const old = JSON.stringify(W);
-  W = { sel: {}, note: '' };
+  W = { sel: {}, note: '', det: {} };
   whSave();
   openWh();
   toast('נוקה', 'בטל', () => { W = JSON.parse(old); whSave(); openWh(); });
@@ -1201,6 +1232,15 @@ $('#whClear').onclick = () => {
 
 // A link from the warehouse (#plan=id.qty~id…) marks those points in today's list.
 function readPlanHash() {
+  const m2 = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
+  if (m2) {
+    let arr = null;
+    try { arr = JSON.parse(unb64u(m2[1])); } catch (e) { return null; }
+    if (!Array.isArray(arr)) return null;
+    const items = arr.filter(a => Array.isArray(a) && /^[A-Za-z0-9_-]{2,40}$/.test(String(a[0])))
+      .map(a => { const n = Math.round(+a[1]); return { id: String(a[0]), qty: n > 0 && n < 100000 ? n : 0, det: cleanDet({ pay: a[2], amt: a[3], note: a[4] }) }; });
+    return items.length ? items : null;
+  }
   const m = location.hash.match(/[#&]plan=([^&]*)/);
   if (!m) return null;
   let raw = '';
@@ -1218,7 +1258,8 @@ function applyPending(final) {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   const found = S.inPlan.filter(x => places.has(x.id)), miss = S.inPlan.length - found.length;
   const pop = found.reduce((a, x) => a + x.qty, 0);
-  $('#inBody').innerHTML = `<p style="margin:10px 0 6px">${found.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}:</p><ol style="margin:0;padding-inline-start:22px">${found.map(x => `<li>${esc(places.get(x.id).name)}${x.qty ? ` <span class="qty">פופקורן ${x.qty}</span>` : ''}</li>`).join('')}</ol>`
+  const pays = payTotals(found.map(x => x.det));
+  $('#inBody').innerHTML = `<p style="margin:10px 0 6px">${found.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}:</p><ol style="margin:0;padding-inline-start:22px">${found.map(x => `<li>${esc(places.get(x.id).name)}${stopBadges(x.qty, x.det)}${dnoteHtml(x.det)}</li>`).join('')}</ol>`
     + (miss ? `<p class="bad" style="margin-top:8px">${miss === 1 ? 'נקודה אחת לא נמצאה' : `${miss} נקודות לא נמצאו`} ברשימת המקומות שלך.</p>` : '')
     + (route.stops.length || route.sel.length ? '<p class="mute" style="margin-top:8px">הנקודות יחליפו את מה שמסומן היום.</p>' : '');
   $('#inSheet').querySelector('[data-act=inLoad]').disabled = !found.length;
@@ -1231,7 +1272,7 @@ function loadIncoming() {
   if (!items.length) return;
   const old = clone(route), hm = lsGet(DEPK);
   S.ordList = null;
-  route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0, sel: items.map(x => x.id), qty: Object.fromEntries(items.filter(x => x.qty).map(x => [x.id, x.qty])) });
+  route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0, sel: items.map(x => x.id), qty: Object.fromEntries(items.filter(x => x.qty).map(x => [x.id, x.qty])), det: Object.fromEntries(items.filter(x => x.det).map(x => [x.id, x.det])) });
   S.inPlan = null;
   saveRoute();
   renderAll();
@@ -1251,7 +1292,7 @@ function openNavNext(doneId) {
   if (i >= 0) {
     to = st[i];
     const dm = to.tmin != null ? to.tmin : baseMin(to);
-    h = `<div class="mute">העצירה הבאה · ${i + 1} מתוך ${st.length}</div><h3>${esc(to.name)}${route.qty[to.id] ? `<span class="qty">פופקורן ${route.qty[to.id]}</span>` : ''}</h3>${to.note ? `<div>${esc(to.note)}</div>` : ''}<div class="mute">${dm != null ? `נסיעה ${fmtMin(dm)} · ` : ''}הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span></div>`;
+    h = `<div class="mute">העצירה הבאה · ${i + 1} מתוך ${st.length}</div><h3>${esc(to.name)}${stopBadges(route.qty[to.id], route.det[to.id])}</h3>${dnoteHtml(route.det[to.id])}${to.note ? `<div>${esc(to.note)}</div>` : ''}<div class="mute">${dm != null ? `נסיעה ${fmtMin(dm)} · ` : ''}הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span></div>`;
   } else if (endP) {
     to = endP;
     h = `<div class="mute">כל העצירות בוצעו</div><h3>חזרה: ${esc(endP.name)}</h3><div class="mute">הגעה <span class="ltr">~${fmtT(tl.end)}</span></div>`;
@@ -1297,12 +1338,38 @@ function updSel() {
   $('#ordHint').textContent = !f ? 'לסדר משלך: לחץ על # ליד נקודה (1, 2, 3…). את השאר האפליקציה תסדר אחריהן.'
     : f === n ? `כל ${n} הנקודות בסדר שלך.` : `${f} ${f === 1 ? 'נקודה ראשונה' : 'נקודות ראשונות'} בסדר שלך, ו-${n - f} אחריהן לפי הדרך הקצרה.`;
   $('#clearOrd').hidden = !route.fix.length;
-  const pop = ids.reduce((a, id) => a + (route.qty[id] || 0), 0);
+  const pop = ids.reduce((a, id) => a + (route.qty[id] || 0), 0), pays = payTotals(ids.map(id => route.det[id]));
   $('#selRow').hidden = !n;
-  $('#selInfo').textContent = n ? `נבחרו ${n} נקודות${pop ? ` · פופקורן ${pop}` : ''}` : '';
+  $('#selInfo').textContent = n ? `נבחרו ${n} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}` : '';
   $('#calcBtn').textContent = n ? `חשב מסלול (${n})` : 'חשב מסלול';
   $('#calcBtn').disabled = !n;
 }
+/* ---------- payment to collect (cash or cheque, amount) and a note, per stop for the day ---------- */
+function cleanDet(d) {
+  if (!d || typeof d !== 'object') return null;
+  const pay = d.pay === 'cash' || d.pay === 'check' ? d.pay : '', a = +d.amt;
+  const amt = a > 0 && a < 1e7 ? Math.round(a * 100) / 100 : 0, note = String(d.note || '').trim().slice(0, 300);
+  return pay || amt || note ? { pay, amt, note } : null;
+}
+function setDet(map, id, d) { const c = cleanDet(d); if (c) map[id] = c; else delete map[id]; }
+function money(n) { return '₪' + n.toLocaleString('he-IL', { maximumFractionDigits: 2 }); }
+function payTxt(d) { return !d ? '' : [d.pay === 'cash' ? 'מזומן' : d.pay === 'check' ? "צ'ק" : d.amt ? 'תשלום' : '', d.amt ? money(d.amt) : ''].filter(Boolean).join(' '); }
+function stopBadges(qty, d) { return `${qty ? `<span class="qty">פופקורן ${qty}</span>` : ''}${payTxt(d) ? `<span class="qty pay">${esc(payTxt(d))}</span>` : ''}`; }
+function dnoteHtml(d) { return d && d.note ? `<div class="dnote">📝 ${esc(d.note)}</div>` : ''; }
+function detLine(qty, d) { return [qty ? `פופקורן ${qty}` : '', payTxt(d), d && d.note ? `📝 ${d.note}` : ''].filter(Boolean).join(' · '); }
+function payTotals(ds) {
+  let c = 0, k = 0, o = 0;
+  for (const d of ds) { if (!d || !d.amt) continue; if (d.pay === 'check') k += d.amt; else if (d.pay === 'cash') c += d.amt; else o += d.amt; }
+  return [c ? `מזומן ${money(c)}` : '', k ? `צ'קים ${money(k)}` : '', o ? `תשלום ${money(o)}` : ''].filter(Boolean).join(' · ');
+}
+// The ₪ button beside a chosen point, and the small panel it opens under it.
+function detBtn(pf, id, d, on) { return `<button type="button" class="detb${cleanDet(d) ? ' on' : ''}" data-${pf}detb="${esc(id)}" aria-label="תשלום והערה" title="תשלום והערה"${on ? '' : ' hidden'}>₪</button>`; }
+function detPanel(pf, id, d) {
+  d = d || {};
+  return `<div class="detp" data-${pf}det="${esc(id)}"><div class="chips">${[['', 'בלי תשלום'], ['cash', 'מזומן'], ['check', "צ'ק"]].map(([v, t]) => `<button type="button" class="chip" data-${pf}pay="${v}" aria-pressed="${(d.pay || '') === v}">${t}</button>`).join('')}</div>`
+    + `<div class="row" style="flex-wrap:nowrap"><input type="number" class="amt" data-${pf}amt="${esc(id)}" min="0" step="any" inputmode="decimal" placeholder="סכום ₪" aria-label="סכום לגבייה" value="${d.amt || ''}"><input class="dn" data-${pf}note="${esc(id)}" placeholder="הערה לנקודה הזו" aria-label="הערה" maxlength="300" value="${esc(d.note || '')}"></div></div>`;
+}
+function dsum(d) { const t = detLine(0, d); return t ? `<span class="dsum">${esc(t)}</span>` : ''; }
 // The number button beside a chosen point: 1, 2, 3… puts it first in that order; # leaves it to the app.
 function ordBtn(id, on) {
   const k = route.fix.indexOf(id);
@@ -1318,7 +1385,7 @@ function renderPicker() {
   $('#pickList').innerHTML = !places.size
     ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
     : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${sel.has(p.id) ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}</span></label>${ordBtn(p.id, sel.has(p.id))}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${sel.has(p.id) ? '' : ' hidden'}></div>`).join('');
+    : list.map(p => { const on = sel.has(p.id), d = route.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label>${ordBtn(p.id, on)}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('r', p.id, d, on)}</div>${on && S.detR === p.id ? detPanel('r', p.id, d) : ''}`; }).join('');
   renderEnds();
   updSel();
 }
@@ -1332,7 +1399,7 @@ function renderOrd() {
   L.forEach((s, i) => {
     const d = !!route.done[s.id];
     const up = i > 0 && !d && !route.done[L[i - 1].id], dn = i < L.length - 1 && !d && !route.done[L[i + 1].id];
-    h += `<li class="${d ? 'dn' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div><div class="nm">${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</div>
+    h += `<li class="${d ? 'dn' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div><div class="nm">${esc(s.name)}${stopBadges(route.qty[s.id], route.det[s.id])}</div>
       <div class="row acts"><button type="button" class="b3 sm mvb" data-mv="${i}:-1" aria-label="הזז למעלה"${up ? '' : ' disabled'}>▲</button><button type="button" class="b3 sm mvb" data-mv="${i}:1" aria-label="הזז למטה"${dn ? '' : ' disabled'}>▼</button></div></div></li>`;
   });
   if (route.retLeg && route.endPt) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(route.endPt.name)}</div></div></li>`;
@@ -1374,8 +1441,8 @@ function renderRoute() {
   const km = st.reduce((a, s) => a + (s.km || 0), 0) + (route.retLeg && route.retLeg.km || 0);
   const mins = route.mode === 'road' ? st.reduce((a, s) => a + (s.min || 0), 0) + (route.retLeg && route.retLeg.min || 0) : 0;
   const when = route.at ? new Date(route.at) : null;
-  const pop = st.reduce((a, s) => a + (route.qty[s.id] || 0), 0);
-  $('#rMeta').textContent = `${st.length} עצירות · ${route.mode === 'road' ? '' : '≈ '}${fmtKm(km)} ק״מ${mins ? ' · כ-' + fmtMin(mins) : ''}${pop ? ' · פופקורן ' + pop : ''}${when ? ' · ' + when.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : ''}`;
+  const pop = st.reduce((a, s) => a + (route.qty[s.id] || 0), 0), pays = payTotals(st.map(s => route.det[s.id]));
+  $('#rMeta').textContent = `${st.length} עצירות · ${route.mode === 'road' ? '' : '≈ '}${fmtKm(km)} ק״מ${mins ? ' · כ-' + fmtMin(mins) : ''}${pop ? ' · פופקורן ' + pop : ''}${pays ? ' · ' + pays : ''}${when ? ' · ' + when.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : ''}`;
 
   let h = '';
   if (nextI < 0) {
@@ -1383,7 +1450,8 @@ function renderRoute() {
       <div class="row" style="margin-top:12px">${endP ? `<a class="btn b1" href="${esc(waze(endP))}" target="_blank" rel="noopener">וויז: ${esc(endP.name)}</a>` : ''}<button type="button" class="b3" data-act="new">חדש</button></div></div>`;
   } else {
     const s = st[nextI];
-    h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
+    const dd = route.det[s.id];
+    h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${payTxt(dd) ? `<div class="collect">לגבות: ${esc(payTxt(dd))}</div>` : ''}${dd && dd.note ? `<p class="nt">📝 ${esc(dd.note)}</p>` : ''}${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
       <div class="bar"><i style="width:${Math.round(doneN / st.length * 100)}%"></i></div><div class="k">${doneN} בוצעו</div>
       <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button></div></div>`;
     const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
@@ -1400,7 +1468,7 @@ function renderRoute() {
     const dm = i === 0 && !route.startPt ? null : s.tmin != null ? s.tmin : baseMin(s);
     const leg = `<span class="tm ltr">~${fmtT(tl.arr[i])}</span>${dm != null ? ` · נסיעה ${fmtMin(dm)}` : ''}${s.km != null ? ` · ${fmtKm(s.km)} ק״מ` : ''}`;
     h += `<li class="${d ? 'dn' : ''}${i === nextI ? ' nx' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div>
-      <div class="nm">${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</div>${s.note ? `<div class="mute">${esc(s.note)}</div>` : ''}${leg ? `<div class="mute">${leg}</div>` : ''}${d ? '' : tl.late[i] ? `<div class="bad">⚠ איחור של ${fmtMin(tl.late[i] / 60000)} · ${winTxt(s)}</div>` : tl.wait[i] > 60000 ? `<div class="mute">המתנה ${fmtMin(tl.wait[i] / 60000)} · ${winTxt(s)}</div>` : winTxt(s) ? `<div class="mute">${winTxt(s)}</div>` : ''}
+      <div class="nm">${esc(s.name)}${stopBadges(route.qty[s.id], route.det[s.id])}</div>${dnoteHtml(route.det[s.id])}${s.note ? `<div class="mute">${esc(s.note)}</div>` : ''}${leg ? `<div class="mute">${leg}</div>` : ''}${d ? '' : tl.late[i] ? `<div class="bad">⚠ איחור של ${fmtMin(tl.late[i] / 60000)} · ${winTxt(s)}</div>` : tl.wait[i] > 60000 ? `<div class="mute">המתנה ${fmtMin(tl.wait[i] / 60000)} · ${winTxt(s)}</div>` : winTxt(s) ? `<div class="mute">${winTxt(s)}</div>` : ''}
       <div class="row acts">${navBtns(s)}<button type="button" class="b3 sm" data-done="${esc(s.id)}">${d ? 'בטל סימון' : 'בוצע'}</button>${d ? '' : `<button type="button" class="b3 sm" data-rm="${esc(s.id)}">הסר</button>`}</div></div></li>`;
   });
   if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span> · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
@@ -1614,7 +1682,7 @@ function routeText() {
   let t = `מסלול חלוקה — ${d.toLocaleDateString('he-IL')}\n`;
   if (route.startPt) t += `יציאה: ${route.startPt.name}\n`;
   const tl = timeline();
-  route.stops.forEach((s, i) => { t += `${i + 1}. ${fmtT(tl.arr[i])} ${s.name}${route.qty[s.id] ? ' — פופקורן ' + route.qty[s.id] : ''}${s.note ? ' (' + s.note + ')' : ''}\n   ${waze(s)}\n`; });
+  route.stops.forEach((s, i) => { const x = detLine(route.qty[s.id], route.det[s.id]); t += `${i + 1}. ${fmtT(tl.arr[i])} ${s.name}${x ? ' — ' + x : ''}${s.note ? ' (' + s.note + ')' : ''}\n   ${waze(s)}\n`; });
   if (route.retLeg && route.endPt) t += `סיום: ${route.endPt.name} ~${fmtT(tl.end)}\n`;
   return t;
 }
@@ -2245,7 +2313,7 @@ function drawMap() {
   st.forEach((s, i) => {
     const d = !!route.done[s.id];
     put(s, d ? 'dn' : i === nextI ? 'nx' : '', d ? '✓' : String(i + 1),
-      `<b>${i + 1}. ${esc(s.name)}</b>${route.qty[s.id] ? `<br>פופקורן ${route.qty[s.id]}` : ''}${s.note ? `<br>${esc(s.note)}` : ''}${winTxt(s) ? `<br>${winTxt(s)}` : ''}<br>${d ? 'בוצע' : `הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span>`}${d ? '' : `<br><a class="btn b2 sm" href="${esc(waze(s))}" target="_blank" rel="noopener">וויז</a>`}`,
+      `<b>${i + 1}. ${esc(s.name)}</b>${route.qty[s.id] ? `<br>פופקורן ${route.qty[s.id]}` : ''}${payTxt(route.det[s.id]) ? `<br>לגבות: ${esc(payTxt(route.det[s.id]))}` : ''}${route.det[s.id] && route.det[s.id].note ? `<br>📝 ${esc(route.det[s.id].note)}` : ''}${s.note ? `<br>${esc(s.note)}` : ''}${winTxt(s) ? `<br>${winTxt(s)}` : ''}<br>${d ? 'בוצע' : `הגעה <span class="ltr">~${fmtT(tl.arr[i])}</span>`}${d ? '' : `<br><a class="btn b2 sm" href="${esc(waze(s))}" target="_blank" rel="noopener">וויז</a>`}`,
       i === nextI ? 1000 : d ? -100 : 0);
   });
   map.fitBounds(L.latLngBounds(ll).pad(0.15), { maxZoom: 14 });
@@ -2380,11 +2448,30 @@ $('#pickList').addEventListener('change', e => {
   if (q) q.hidden = !e.target.checked;
   const o = e.target.closest('.pick').querySelector('.ordb');
   if (o) o.hidden = !e.target.checked;
-  if (!e.target.checked && route.fix.includes(id)) { route.fix = route.fix.filter(x => x !== id); renderPicker(); }
+  const db = e.target.closest('.pick').querySelector('.detb');
+  if (db) db.hidden = !e.target.checked;
+  if (!e.target.checked && S.detR === id) S.detR = null;
+  if ((!e.target.checked && route.fix.includes(id)) || route.det[id]) { route.fix = route.fix.filter(x => x !== id || e.target.checked); renderPicker(); }
   updSel();
   saveRoute(800);
 });
 $('#pickList').addEventListener('input', e => {
+  const did = e.target.dataset.ramt || e.target.dataset.rnote;
+  if (did) {
+    // typing: keep the field, only refresh the line under the name and the ₪ button
+    const d = { ...(route.det[did] || {}) };
+    if (e.target.dataset.ramt) d.amt = e.target.value; else d.note = e.target.value;
+    setDet(route.det, did, d);
+    const row = e.target.closest('.detp').previousElementSibling;
+    const span = row.querySelector('label>span'), old = span.querySelector('.dsum');
+    if (old) old.remove();
+    span.insertAdjacentHTML('beforeend', dsum(route.det[did]));
+    row.querySelector('.detb').classList.toggle('on', !!route.det[did]);
+    saveRoute(800);
+    updSel();
+    if (route.stops.length) renderRoute();
+    return;
+  }
   const id = e.target.dataset.qid;
   if (!id) return;
   const v = Math.round(+e.target.value);
@@ -2397,6 +2484,22 @@ $('#areaSel').onchange = e => { S.areaR = e.target.value; renderPicker(); };
 $('#clearSel').onclick = () => { route.sel = []; route.fix = []; saveRoute(); renderPicker(); };
 $('#clearOrd').onclick = () => { route.fix = []; saveRoute(); renderPicker(); };
 $('#pickList').addEventListener('click', e => {
+  const db = e.target.closest('[data-rdetb]');
+  if (db) {
+    e.preventDefault();
+    S.detR = S.detR === db.dataset.rdetb ? null : db.dataset.rdetb;
+    renderPicker();
+    return;
+  }
+  const pb = e.target.closest('[data-rpay]');
+  if (pb) {
+    const id = pb.closest('.detp').dataset.rdet;
+    setDet(route.det, id, { ...(route.det[id] || {}), pay: pb.dataset.rpay });
+    saveRoute(800);
+    renderPicker();
+    if (route.stops.length) renderRoute();
+    return;
+  }
   const b = e.target.closest('[data-ord]');
   if (!b) return;
   e.preventDefault();
@@ -2609,7 +2712,7 @@ async function startDemo() {
   S.pLoaded = S.rLoaded = true;
   setStatus('גרסת הדגמה · כל הנתונים לדוגמה', true);
   const dep = new Date(); dep.setHours(7, 0, 0, 0);
-  route = normRoute({ start: 'd-wh', end: 'home', sel: SEED.filter(p => p.today).map(p => p.id), depAt: dep.getTime(), qty: Object.fromEntries(SEED.filter(p => p.pop).map(p => [p.id, p.pop])) });
+  route = normRoute({ start: 'd-wh', end: 'home', sel: SEED.filter(p => p.today).map(p => p.id), depAt: dep.getTime(), qty: Object.fromEntries(SEED.filter(p => p.pop).map(p => [p.id, p.pop])), det: Object.fromEntries(SEED.filter(p => p.det).map(p => [p.id, p.det])) });
   renderAll();
   await calc();
   await computeEta();
