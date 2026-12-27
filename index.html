@@ -268,6 +268,22 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .leaflet-popup-content{direction:rtl;text-align:right;font:15px/1.4 Rubik,Arial,sans-serif;margin:10px 12px}
 .leaflet-popup-content a.btn{color:#fff;margin-top:6px;min-height:38px}
 .mlbl{direction:rtl;font:700 12px Rubik,Arial,sans-serif;padding:2px 6px}
+/* sharing the route, and the live view for whoever got the link */
+#shareSheet h4{margin:18px 0 4px}#shareSheet .mute{margin:0 0 10px}
+.liveind{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin:8px 0 0;background:#fde8e8;color:#9b1c1c;border:0;font-weight:700;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:#e02424;flex:none}
+.dot.on{animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.25}}
+#liveView{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#liveView .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#liveView .top b{font-size:22px;display:flex;align-items:center;gap:8px}
+#lvMap{height:250px;border-radius:14px;margin:12px 0;direction:ltr;overflow:hidden;background:#eef0e8}
+.lvBar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}.lvBar i{display:block;height:100%;background:#0f7a4a}
+.lvNext{background:#262a31;color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px}.lvNext b{color:var(--yel)}
+.lvList{list-style:none;margin:6px 0;padding:0}.lvList li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.lvList .n{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid #262a31;display:grid;place-items:center;font-weight:800;font-size:14px;background:#fff}
+.lvList li.dn .n{background:#0f7a4a;border-color:#0f7a4a;color:#fff}.lvList li.dn b{color:var(--mute)}
+.lvList li.nx .n{background:var(--yel)}
+.mk.me{width:20px;height:20px;border:3px solid #fff;background:#1a73e8;box-shadow:0 0 0 2px #1a73e8}
 </style>
 <div id="mapSheet" hidden>
   <div id="mapBox"></div>
@@ -279,6 +295,21 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
+</div>
+<div id="shareSheet" class="sheet" hidden>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">שיתוף המסלול</b><button type="button" class="b3 sm" data-act="shareClose">סגור</button></div>
+  <h4>שליחת המסלול</h4>
+  <p class="mute">העצירות לפי הסדר, עם קישור שפותח את אותו מסלול באפליקציה של מי שמקבל — כולל פופקורן, תשלום והערות.</p>
+  <button type="button" class="b1 big" data-act="shRoute">שלח את המסלול</button>
+  <h4>מעקב חי</h4>
+  <p class="mute">מי שמקבל את הקישור רואה מה כבר בוצע, מתי תגיע לכל נקודה, ואיפה היית בפעם האחרונה שהאפליקציה הייתה פתוחה. זה קישור קבוע: הוא תמיד מראה את המסלול של היום.</p>
+  <div id="liveCtl"></div>
+</div>
+<div id="liveView" hidden>
+  <div class="top"><b><span class="dot on"></span>מעקב חי</b><button type="button" class="b3 sm" data-act="lvClose">סגור</button></div>
+  <div id="lvHead"></div>
+  <div id="lvMap" hidden></div>
+  <div id="lvList"></div>
 </div>
 <div id="resumeSheet" class="sheet" hidden>
   <b style="font-size:20px">יש מסלול פתוח</b>
@@ -938,6 +969,7 @@ async function delPlace(id) {
 }
 let rBusy = false, rAgain = false, rPend = false, rTimer = 0;
 function saveRoute(delay) {
+  liveSoon();
   if (S.mode === 'local') { lsSave(); return; }
   if (S.mode !== 'db' || !S.rLoaded) return;
   rPend = true;
@@ -1303,14 +1335,16 @@ $('#whClear').onclick = () => {
 };
 
 // A link from the warehouse (#plan=id.qty~id…) marks those points in today's list.
+// A route someone shared (#r=…) comes in the same way, but keeps its order.
 function readPlanHash() {
-  const m2 = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
+  const m2 = location.hash.match(/[#&](p|r)=([A-Za-z0-9_-]+)/);
   if (m2) {
     let arr = null;
-    try { arr = JSON.parse(unb64u(m2[1])); } catch (e) { return null; }
+    try { arr = JSON.parse(unb64u(m2[2])); } catch (e) { return null; }
     if (!Array.isArray(arr)) return null;
     const items = arr.filter(a => Array.isArray(a) && /^[A-Za-z0-9_-]{2,40}$/.test(String(a[0])))
       .map(a => { const n = Math.round(+a[1]); return { id: String(a[0]), qty: n > 0 && n < 100000 ? n : 0, det: cleanDet({ pay: a[2], amt: a[3], note: a[4] }) }; });
+    if (m2[1] === 'r') items.ord = true;
     return items.length ? items : null;
   }
   const m = location.hash.match(/[#&]plan=([^&]*)/);
@@ -1334,26 +1368,214 @@ function applyPending(final) {
   $('#inBody').innerHTML = `<p style="margin:10px 0 6px">${found.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}:</p><ol style="margin:0;padding-inline-start:22px">${found.map(x => `<li>${esc(places.get(x.id).name)}${stopBadges(x.qty, x.det)}${dnoteHtml(x.det)}</li>`).join('')}</ol>`
     + (miss ? `<p class="bad" style="margin-top:8px">${miss === 1 ? 'נקודה אחת לא נמצאה' : `${miss} נקודות לא נמצאו`} ברשימת המקומות שלך.</p>` : '')
     + (route.stops.length || route.sel.length ? '<p class="mute" style="margin-top:8px">הנקודות יחליפו את מה שמסומן היום.</p>' : '');
+  $('#inSheet').querySelector('b').textContent = S.inPlan.ord ? 'מסלול ששיתפו איתך' : 'מסלול שקיבלת';
   $('#inSheet').querySelector('[data-act=inLoad]').disabled = !found.length;
   show('route');
   $('#inSheet').hidden = false;
 }
 function loadIncoming() {
-  const items = (S.inPlan || []).filter(x => places.has(x.id));
+  const ord = !!(S.inPlan && S.inPlan.ord), items = (S.inPlan || []).filter(x => places.has(x.id));
   $('#inSheet').hidden = true;
   if (!items.length) return;
   const old = clone(route), hm = lsGet(DEPK);
   S.ordList = null;
   route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0, sel: items.map(x => x.id), qty: Object.fromEntries(items.filter(x => x.qty).map(x => [x.id, x.qty])), det: Object.fromEntries(items.filter(x => x.det).map(x => [x.id, x.det])) });
   S.inPlan = null;
+  if (ord) route.fix = items.map(x => x.id); // the order it was shared in
   saveRoute();
   renderAll();
   show('route');
+  if (ord) { calc(); return; }
   $('#planBox').open = true;
   $('#calcBtn').scrollIntoView({ block: 'center' });
   toast(`${items.length} נקודות סומנו — לחץ "חשב מסלול"`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
 }
-window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) { pendingPlan = p; applyPending(); } });
+window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) { pendingPlan = p; applyPending(); } else checkLiveHash(); });
+
+/* ---------- sharing the route ---------- */
+const appBase = () => embedded || DEMO ? APP_URL : location.origin + location.pathname;
+// the phone's share menu (WhatsApp and the rest); WhatsApp when there is none, else copy
+async function shareOut(text) {
+  if (navigator.share && !embedded) {
+    try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  if (w) { try { w.opener = null; } catch (e) {} } else copyText(text, 'הועתק — הדבק בוואטסאפ');
+}
+function routeShareText() {
+  const st = route.stops, tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
+  const day = new Date(route.depAt || route.at || Date.now());
+  let t = `🚚 המסלול שלי — ${day.getDate()}.${day.getMonth() + 1}\n`;
+  if (route.startPt) t += `יציאה: ${route.startPt.name}${route.depAt ? ' ' + hhmm(route.depAt) : ''}\n`;
+  t += '\n';
+  st.forEach((x, i) => { const d = detLine(route.qty[x.id], route.det[x.id]); t += `${i + 1}. ${route.done[x.id] ? '✓ ' : ''}${x.name}${route.done[x.id] ? '' : ' ~' + fmtT(tl.arr[i])}${d ? ' — ' + d : ''}\n`; });
+  const pop = st.reduce((a, x) => a + (route.qty[x.id] || 0), 0), pays = payTotals(st.map(x => route.det[x.id]));
+  t += `\nסה״כ ${st.length} עצירות${pop ? ` · פופקורן ${pop}` : ''}${pays ? `\nלגבות: ${pays}` : ''}\n`;
+  if (endP) t += `סיום: ${endP.name} ~${fmtT(tl.end)}\n`;
+  t += `\nלפתיחת המסלול באפליקציה מסלול חלוקה:\n${appBase()}#r=${b64u(JSON.stringify(st.map(x => { const d = cleanDet(route.det[x.id]); return d ? [x.id, route.qty[x.id] || 0, d.pay, d.amt, d.note] : route.qty[x.id] ? [x.id, route.qty[x.id]] : [x.id]; })))}`;
+  return t;
+}
+function openShare() {
+  if (!route.stops.length) return;
+  renderLiveCtl();
+  $('#shareSheet').hidden = false;
+}
+
+/* ---------- live tracking: the driver's phone sends the day's progress; a fixed link shows it ----------
+   Kept in the Google sheet's script (not in the sheet itself), under a random id; only this phone has the secret that changes it. */
+// (declared so that a save early in loading can already call them)
+function liveSt() { try { const o = JSON.parse(localStorage.getItem('deliv-live') || 'null'); return o && o.id && o.sec ? o : null; } catch (e) { return null; } }
+function liveOn() { const o = liveSt(); return !!(o && o.on && !embedded && !DEMO && SHARED_URL); }
+var LIVEK = 'deliv-live';
+function rid(n) { const c = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = crypto.getRandomValues(new Uint8Array(n)); return Array.from(a, x => c[x % c.length]).join(''); }
+const liveLink = o => appBase() + '#live=' + o.id;
+const liveMsg = o => `📍 מעקב חי אחרי המסלול שלי — מה בוצע ומתי אגיע לכל נקודה:\n${liveLink(o)}`;
+var liveT = 0, liveBusy = false;
+function liveSoon(ms) { if (!liveOn()) return; clearTimeout(liveT); liveT = setTimeout(livePush, ms == null ? 3000 : ms); }
+// where the driver is, only if the phone already allows it (never asks from here)
+async function livePos() {
+  if (!canGPS) return null;
+  try { if (navigator.permissions && (await navigator.permissions.query({ name: 'geolocation' })).state !== 'granted') return S.livePos || null; } catch (e) {}
+  return new Promise(res => navigator.geolocation.getCurrentPosition(p => {
+    S.livePos = { la: +p.coords.latitude.toFixed(5), lo: +p.coords.longitude.toFixed(5), a: Math.round(p.coords.accuracy), t: Date.now() };
+    res(S.livePos);
+  }, () => res(S.livePos || null), { maximumAge: 60000, timeout: 8000, enableHighAccuracy: true }));
+}
+function liveData(pos) {
+  const st = route.stops, tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
+  return {
+    v: 1, at: Date.now(), dep: route.depAt || route.at || 0, s: route.startPt ? String(route.startPt.name).slice(0, 60) : '', e: endP ? String(endP.name).slice(0, 60) : '', end: endP ? Math.round(tl.end) : 0,
+    st: st.slice(0, 40).map((x, i) => ({ n: String(x.name).slice(0, 60), la: +(+x.lat).toFixed(5), lo: +(+x.lng).toFixed(5), e: Math.round(tl.arr[i]), d: route.done[x.id] ? route.doneAt[x.id] || 1 : 0, q: route.qty[x.id] || 0 })),
+    ...(pos && Date.now() - pos.t < 20 * 60000 ? { pos } : {})
+  };
+}
+async function livePush() {
+  const o = liveSt();
+  if (!o || !o.on || !shUrl()) return;
+  if (liveBusy) { liveSoon(2000); return; }
+  liveBusy = true;
+  try {
+    const pos = await livePos();
+    let j = null;
+    try { j = await (await fetch(shUrl(), { method: 'POST', body: JSON.stringify({ live: { id: o.id, sec: o.sec, d: liveData(pos) } }) })).json(); } catch (e) {}
+    S.liveErr = !j ? 'net' : j.ok ? '' : j.err === 'key' ? 'old' : 'bad';
+    if (j && j.ok) S.liveAt = Date.now();
+  } finally { liveBusy = false; renderLiveCtl(); }
+}
+function liveStart() {
+  let o = liveSt();
+  if (!o) o = { id: rid(12), sec: rid(24) };
+  o.on = true;
+  lsSet(LIVEK, JSON.stringify(o));
+  shareOut(liveMsg(o)); // first, while the tap still counts for the share menu
+  S.liveErr = '';
+  livePush();
+  renderLiveCtl();
+  renderRoute();
+}
+function liveStop() {
+  const o = liveSt();
+  if (!o) return;
+  o.on = false;
+  lsSet(LIVEK, JSON.stringify(o));
+  clearTimeout(liveT);
+  fetch(shUrl(), { method: 'POST', body: JSON.stringify({ live: { id: o.id, sec: o.sec, stop: true } }) }).catch(() => {});
+  S.liveAt = 0;
+  renderLiveCtl();
+  renderRoute();
+  toast('המעקב החי הופסק — מי שיש לו את הקישור לא רואה יותר את המסלול');
+}
+function liveIndHtml() {
+  if (!liveOn()) return '';
+  return `<button type="button" class="b3 liveind" data-act="share"><span class="dot on"></span>מעקב חי פעיל${S.liveErr ? ' · לא מתעדכן' : S.liveAt ? ' · עודכן ' + hhmm(S.liveAt) : ''}</button>`;
+}
+function renderLiveCtl() {
+  const box = $('#liveCtl');
+  if (box) {
+    if (!shUrl()) box.innerHTML = '<p class="mute bad">מעקב חי עובד רק באפליקציה עצמה, לא כאן.</p>';
+    else if (!liveOn()) box.innerHTML = '<button type="button" class="b2 big" data-act="liveOn">הפעל מעקב חי ושלח קישור</button>';
+    else box.innerHTML = `<p class="${S.liveErr ? 'bad' : 'good'}" style="margin:0 0 10px">${S.liveErr === 'old' ? 'המעקב לא עובד עדיין: צריך לעדכן את הקוד בגיליון של גוגל.' : S.liveErr ? 'אין חיבור — ינסה שוב בעוד רגע.' : S.liveAt ? `● פעיל · עודכן ${hhmm(S.liveAt)}` : '● פעיל · שולח…'}</p>`
+      + '<div class="duo"><button type="button" class="b1" data-act="liveSend">שלח את הקישור</button><button type="button" class="b3" data-act="liveOff">הפסק מעקב</button></div>';
+  }
+  const ind = document.querySelector('.liveind');
+  if (ind) ind.outerHTML = liveIndHtml() || '<span></span>';
+}
+setInterval(() => { if (!document.hidden) liveSoon(0); }, 3 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) liveSoon(1500); });
+
+/* ---------- the live view, for whoever opens a #live= link ---------- */
+let lvId = '', lvTimer = 0, lvMap = null, lvLayers = null, lvFit = false;
+function checkLiveHash() {
+  const m = location.hash.match(/[#&]live=([A-Za-z0-9]{8,24})/);
+  if (m) openLive(m[1]);
+}
+function openLive(id) {
+  lvId = id;
+  lvFit = false;
+  $('#liveView').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#lvHead').innerHTML = '<p class="mute">טוען…</p>';
+  $('#lvList').innerHTML = '';
+  clearInterval(lvTimer);
+  lvTimer = setInterval(() => { if (!document.hidden) fetchLive(); }, 60000);
+  fetchLive();
+}
+function closeLive() {
+  $('#liveView').hidden = true;
+  document.body.style.overflow = '';
+  clearInterval(lvTimer);
+  lvId = '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && lvId) fetchLive(); });
+async function fetchLive() {
+  const id = lvId;
+  if (!id) return;
+  if (!SHARED_URL || embedded) { $('#lvHead').innerHTML = '<p class="bad">מעקב חי נפתח רק באפליקציה עצמה.</p>'; return; }
+  let j = null;
+  try { j = await (await fetch(SHARED_URL + '?live=' + id + '&t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) {}
+  if (id !== lvId) return;
+  if (!j) { if (!S.lvData) $('#lvHead').innerHTML = '<p class="bad">אין חיבור לאינטרנט — מנסה שוב כל דקה.</p>'; return; }
+  if (!('live' in j)) { $('#lvHead').innerHTML = '<p class="bad">הקישור עוד לא פעיל: צריך לעדכן את הקוד בגיליון של גוגל.</p>'; return; }
+  if (!j.live) { S.lvData = null; $('#lvMap').hidden = true; $('#lvList').innerHTML = ''; $('#lvHead').innerHTML = `<p style="font-size:18px;margin-top:16px">${j.stopped ? 'הנהג הפסיק את המעקב החי.' : 'הקישור לא נמצא.'}</p><p class="mute">כשהמעקב יופעל שוב, אותו קישור יראה את המסלול.</p>`; return; }
+  S.lvData = j.live;
+  renderLive(j.live);
+}
+function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק׳` : m < 24 * 60 ? `לפני ${Math.floor(m / 60)} שע׳` : `ב-${new Date(t).getDate()}.${new Date(t).getMonth() + 1}`; }
+function renderLive(d) {
+  const st = Array.isArray(d.st) ? d.st : [], done = st.filter(x => x.d).length, nx = st.findIndex(x => !x.d);
+  const today = new Date(d.at).toDateString() === new Date().toDateString();
+  let h = `<p class="mute" style="margin:6px 0 0">עודכן ${ago(d.at)}${today ? ` (${hhmm(d.at)})` : ''}</p>`;
+  if (!st.length) { $('#lvHead').innerHTML = h + '<p style="font-size:18px">אין עדיין מסלול להיום.</p>'; $('#lvMap').hidden = true; $('#lvList').innerHTML = ''; return; }
+  h += `<div style="margin-top:10px;font-size:18px"><b>בוצעו ${done} מתוך ${st.length}</b>${d.end && nx >= 0 ? ` · סיום משוער ~${fmtT(d.end)}` : ''}</div><div class="lvBar"><i style="width:${Math.round(done / st.length * 100)}%"></i></div>`;
+  h += nx >= 0 ? `<div class="lvNext">הבא בתור: <b>${esc(st[nx].n)}</b><br>הגעה משוערת ~${fmtT(st[nx].e)}</div>` : '<div class="lvNext">✓ כל העצירות בוצעו</div>';
+  if (d.pos) h += `<a class="btn b3" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${d.pos.la},${d.pos.lo}">📍 המיקום האחרון (${ago(d.pos.t)}) בגוגל מפות</a>`;
+  $('#lvHead').innerHTML = h;
+  $('#lvList').innerHTML = `<ol class="lvList">${d.s ? `<li><span class="n" style="border-radius:9px">יצ</span><div><b>${esc(d.s)}</b><div class="mute">יציאה${d.dep ? ' ' + hhmm(d.dep) : ''}</div></div></li>` : ''}`
+    + st.map((x, i) => `<li class="${x.d ? 'dn' : i === nx ? 'nx' : ''}"><span class="n">${x.d ? '✓' : i + 1}</span><div><b>${esc(x.n)}</b>${x.q ? ` <span class="qty">פופקורן ${x.q}</span>` : ''}<div class="mute">${x.d ? (x.d > 1 ? `בוצע ב-${hhmm(x.d)}` : 'בוצע') : `הגעה משוערת ~${fmtT(x.e)}`}</div></div></li>`).join('')
+    + `${d.e ? `<li><span class="n" style="border-radius:9px">🏁</span><div><b>${esc(d.e)}</b><div class="mute">סיום${d.end ? ' ~' + fmtT(d.end) : ''}</div></div></li>` : ''}</ol>`;
+  drawLiveMap(d, nx);
+}
+async function drawLiveMap(d, nx) {
+  const st = d.st.filter(x => isFinite(x.la) && isFinite(x.lo));
+  if (!st.length) return;
+  $('#lvMap').hidden = false;
+  try { await loadLeaflet(); } catch (e) { $('#lvMap').hidden = true; return; }
+  if (!lvMap) {
+    lvMap = L.map('lvMap', { zoomControl: false, zoomSnap: 0.25, attributionControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(lvMap);
+  }
+  lvMap.invalidateSize();
+  if (lvLayers) lvLayers.remove();
+  lvLayers = L.layerGroup().addTo(lvMap);
+  const ll = st.map(x => [x.la, x.lo]);
+  L.polyline(ll, { color: '#262a31', weight: 5, opacity: 0.7, dashArray: '6 8' }).addTo(lvLayers);
+  const icon = (cls, html, sz) => L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [sz || 34, sz || 34], iconAnchor: [(sz || 34) / 2, (sz || 34) / 2] });
+  d.st.forEach((x, i) => { if (isFinite(x.la) && isFinite(x.lo)) L.marker([x.la, x.lo], { icon: icon(x.d ? 'dn' : i === nx ? 'nx' : '', x.d ? '✓' : String(i + 1)), zIndexOffset: i === nx ? 1000 : x.d ? -100 : 0 }).addTo(lvLayers).bindPopup(`<b>${i + 1}. ${esc(x.n)}</b><br>${x.d ? 'בוצע' : 'הגעה ~' + fmtT(x.e)}`); });
+  if (d.pos) { L.marker([d.pos.la, d.pos.lo], { icon: icon('me', '', 20), zIndexOffset: 2000 }).addTo(lvLayers).bindPopup(`הנהג היה כאן ${ago(d.pos.t)}`); ll.push([d.pos.la, d.pos.lo]); }
+  if (!lvFit) { lvMap.fitBounds(L.latLngBounds(ll).pad(0.15), { maxZoom: 14 }); lvFit = true; }
+}
+checkLiveHash();
 
 // After "done": go straight on to the next stop (or back at the end).
 function openNavNext(doneId) {
@@ -1545,7 +1767,8 @@ function renderRoute() {
   });
   if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span> · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
   h += '</ol>';
-  h += `<div class="row" style="margin:14px 0 4px">${st.length - doneN > 1 ? '<button type="button" class="b3 sm" data-act="ord">שנה סדר</button>' : ''}<button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
+  h += `<div class="row" style="margin:14px 0 4px">${st.length - doneN > 1 ? '<button type="button" class="b3 sm" data-act="ord">שנה סדר</button>' : ''}<button type="button" class="b3 sm" data-act="share">שתף</button><button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
+  h += liveIndHtml();
   out.innerHTML = h;
   renderEta();
 }
@@ -2094,7 +2317,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden) return;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#shareSheet').hidden || !$('#liveView').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
@@ -2461,6 +2684,13 @@ document.addEventListener('click', e => {
   else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
   else if (d.act === 'inLoad') loadIncoming();
   else if (d.act === 'dupClose') $('#dupSheet').hidden = true;
+  else if (d.act === 'share') openShare();
+  else if (d.act === 'shareClose') $('#shareSheet').hidden = true;
+  else if (d.act === 'shRoute') { $('#shareSheet').hidden = true; shareOut(routeShareText()); }
+  else if (d.act === 'liveOn') liveStart();
+  else if (d.act === 'liveSend') { const o = liveSt(); if (o) shareOut(liveMsg(o)); }
+  else if (d.act === 'liveOff') liveStop();
+  else if (d.act === 'lvClose') closeLive();
   else if (d.act === 'dupSave') { $('#dupSheet').hidden = true; S.dupIds.forEach(id => S.nearOkIds.add(id)); $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit')); }
   else if (d.act === 'nearNew') {
     nearForForm(coordCheck()).forEach(x => S.nearOkIds.add(x.p.id));
