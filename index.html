@@ -2075,8 +2075,13 @@ function renderMatch() {
   if (!res) { $('#matchOut').innerHTML = ''; return; }
   const found = res.filter(r => r.place).length;
   $('#matchOut').innerHTML = `<p class="mute">נמצאו ${found} מתוך ${res.length}</p><ul>` + res.map((r, i) => r.place
-    ? `<li><span class="good">✓ ${esc(r.line)}</span><span>← <b>${esc(r.place.name)}</b>${r.pop > 0 ? `<span class="qty">פופקורן ${r.pop}</span>` : ''}</span></li>`
+    ? `<li><span class="good">✓ ${esc(r.line)}</span><span>← <b>${esc(r.place.name)}</b>${stopBadges(r.pop, r.det)}${dnoteHtml(r.det)}</span></li>`
     : `<li><span class="bad">✗ ${esc(r.line)} — לא שמור</span><span class="row"><a class="btn b3 sm" href="${esc(gsearch(r.q || r.line))}" target="_blank" rel="noopener">חפש במפה</a>${canAdd() ? `<button type="button" class="b3 sm" data-addidx="${i}">הוסף מקום</button>` : ''}</span></li>`).join('') + '</ul>';
+}
+// popcorn, payment and note read from the photo go to the point it was matched to (now, or when he picks or adds it later)
+function lineToRoute(r, p) {
+  if (r.pop > 0 && r.pop < 100000) route.qty[p.id] = r.pop;
+  if (r.det) route.det[p.id] = { ...r.det };
 }
 function applyMatch(res) {
   const old = route.sel.slice();
@@ -2099,9 +2104,12 @@ Return every delivery point (customer / store / business) in the order it appear
 - city: the city or town, if printed
 - address: street and number, if printed
 - popcorn: the amount of popcorn (פופקורן) for this point, only if the list shows it explicitly for this point; otherwise 0
-Skip headers, dates, driver or truck details, product lines, quantities, prices, totals, signatures, and repeats of the same customer.
+- payment_amount: the money the driver collects at this point, from a payment column (תשלום / לגבייה / סכום) on this point's row, printed or handwritten; otherwise 0. Never use product prices, unit prices, or the totals row.
+- payment_method: "check" if this point's payment says צ'ק, צק, שיק, צ׳קים or המחאה; "cash" if it says מזומן; otherwise ""
+- notes: the notes column (הערות) of this point's row, plus any other remark written on this row that is not the amount or the method, for example "2 תשלומים"; otherwise ""
+Read handwriting too. Skip headers, dates, driver or truck details, product lines, the totals row, calculations written outside the table, signatures, and repeats of the same customer.
 Below is the driver's list of saved places, one per line as "id | name | area | note". If a delivery point is clearly the same place as a saved one (same business, even if spelled a little differently or with the branch or city added), set match_id to that id. Otherwise set match_id to "". Never invent an id.`;
-const SCHEMA = { type: 'OBJECT', properties: { stops: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, city: { type: 'STRING' }, address: { type: 'STRING' }, match_id: { type: 'STRING' }, popcorn: { type: 'INTEGER' } }, required: ['name'] } } }, required: ['stops'] };
+const SCHEMA = { type: 'OBJECT', properties: { stops: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, city: { type: 'STRING' }, address: { type: 'STRING' }, match_id: { type: 'STRING' }, popcorn: { type: 'INTEGER' }, payment_amount: { type: 'NUMBER' }, payment_method: { type: 'STRING' }, notes: { type: 'STRING' } }, required: ['name'] } } }, required: ['stops'] };
 function parseJSON(t) {
   try { return JSON.parse(t); } catch (e) {}
   const m = String(t).match(/\{[\s\S]*\}/);
@@ -2169,9 +2177,11 @@ async function readPhotos(files) {
     const res = stops.map(s => {
       const name = String(s.name).trim(), city = String(s.city || '').trim(), addr = String(s.address || '').trim();
       const place = places.get(String(s.match_id || '')) || matchOne(name + (city ? ' ' + city : '')) || matchOne(name);
-      return { line: name + (city ? ' — ' + city : ''), name, place, pop: Math.round(+s.popcorn) || 0, addr: [addr, city].filter(Boolean).join(', '), q: [name, addr, city].filter(Boolean).join(' ') };
+      const pm = String(s.payment_method || '').toLowerCase(), pay = /check|צ|שיק|המחא/.test(pm) ? 'check' : /cash|מזומן/.test(pm) ? 'cash' : '';
+      const det = cleanDet({ pay, amt: +s.payment_amount || 0, note: String(s.notes || '').trim() });
+      return { line: name + (city ? ' — ' + city : ''), name, place, pop: Math.round(+s.popcorn) || 0, det, addr: [addr, city].filter(Boolean).join(', '), q: [name, addr, city].filter(Boolean).join(' ') };
     });
-    res.forEach(r => { if (r.place && r.pop > 0 && r.pop < 100000) route.qty[r.place.id] = r.pop; });
+    res.forEach(r => { if (r.place) lineToRoute(r, r.place); });
     applyMatch(res);
     pmsg(`✓ נקראו ${res.length} נקודות`, 'good');
   } catch (e) {
@@ -2917,7 +2927,7 @@ function useExisting(id) {
   updRet();
   resetForm();
   if (ret && ret.kind === 'plan') {
-    if (S.match && S.match[ret.idx]) S.match[ret.idx].place = p;
+    if (S.match && S.match[ret.idx]) { S.match[ret.idx].place = p; lineToRoute(S.match[ret.idx], p); }
     route.sel = [...new Set([...route.sel, p.id])];
     saveRoute();
     renderPicker();
@@ -2948,7 +2958,7 @@ $('#form').onsubmit = e => {
   updRet();
   resetForm();
   if (ret && ret.kind === 'plan') {
-    if (S.match && S.match[ret.idx]) S.match[ret.idx].place = p;
+    if (S.match && S.match[ret.idx]) { S.match[ret.idx].place = p; lineToRoute(S.match[ret.idx], p); }
     route.sel = [...new Set([...route.sel, p.id])];
     saveRoute();
     renderPicker();
