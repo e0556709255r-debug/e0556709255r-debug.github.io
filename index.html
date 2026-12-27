@@ -299,10 +299,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <div id="shareSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">שיתוף המסלול</b><button type="button" class="b3 sm" data-act="shareClose">סגור</button></div>
   <h4>שליחת המסלול</h4>
-  <p class="mute">העצירות לפי הסדר, עם קישור שפותח את אותו מסלול באפליקציה של מי שמקבל — כולל פופקורן, תשלום והערות.</p>
+  <p class="mute">העצירות לפי הסדר עם הפופקורן, התשלום וההערות — בלי הבית ובלי שעות. בסוף יש קישור שפותח את אותו מסלול באפליקציה של מי שמקבל.</p>
   <button type="button" class="b1 big" data-act="shRoute">שלח את המסלול</button>
   <h4>מעקב חי</h4>
-  <p class="mute">מי שמקבל את הקישור רואה מה כבר בוצע, מתי תגיע לכל נקודה, ואיפה היית בפעם האחרונה שהאפליקציה הייתה פתוחה. זה קישור קבוע: הוא תמיד מראה את המסלול של היום.</p>
+  <p class="mute">מי שמקבל את הקישור רואה מה כבר בוצע, מתי תגיע לכל נקודה, ואיפה היית בפעם האחרונה שהאפליקציה הייתה פתוחה (בלי הבית ושעת היציאה). זה קישור קבוע: הוא תמיד מראה את המסלול של היום.</p>
   <div id="liveCtl"></div>
 </div>
 <div id="liveView" hidden>
@@ -1402,16 +1402,14 @@ async function shareOut(text) {
   const w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   if (w) { try { w.opener = null; } catch (e) {} } else copyText(text, 'הועתק — הדבק בוואטסאפ');
 }
+// Only the stops and their details: no home, no departure or arrival times.
 function routeShareText() {
-  const st = route.stops, tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
+  const st = route.stops;
   const day = new Date(route.depAt || route.at || Date.now());
-  let t = `🚚 המסלול שלי — ${day.getDate()}.${day.getMonth() + 1}\n`;
-  if (route.startPt) t += `יציאה: ${route.startPt.name}${route.depAt ? ' ' + hhmm(route.depAt) : ''}\n`;
-  t += '\n';
-  st.forEach((x, i) => { const d = detLine(route.qty[x.id], route.det[x.id]); t += `${i + 1}. ${route.done[x.id] ? '✓ ' : ''}${x.name}${route.done[x.id] ? '' : ' ~' + fmtT(tl.arr[i])}${d ? ' — ' + d : ''}\n`; });
+  let t = `🚚 מסלול חלוקה — ${day.getDate()}.${day.getMonth() + 1}\n\n`;
+  st.forEach((x, i) => { const d = detLine(route.qty[x.id], route.det[x.id]); t += `${i + 1}. ${route.done[x.id] ? '✓ ' : ''}${x.name}${d ? ' — ' + d : ''}\n`; });
   const pop = st.reduce((a, x) => a + (route.qty[x.id] || 0), 0), pays = payTotals(st.map(x => route.det[x.id]));
   t += `\nסה״כ ${st.length} עצירות${pop ? ` · פופקורן ${pop}` : ''}${pays ? `\nלגבות: ${pays}` : ''}\n`;
-  if (endP) t += `סיום: ${endP.name} ~${fmtT(tl.end)}\n`;
   t += `\nלפתיחת המסלול באפליקציה מסלול חלוקה:\n${appBase()}#r=${b64u(JSON.stringify(st.map(x => { const d = cleanDet(route.det[x.id]); return d ? [x.id, route.qty[x.id] || 0, d.pay, d.amt, d.note] : route.qty[x.id] ? [x.id, route.qty[x.id]] : [x.id]; })))}`;
   return t;
 }
@@ -1442,9 +1440,10 @@ async function livePos() {
   }, () => res(S.livePos || null), { maximumAge: 60000, timeout: 8000, enableHighAccuracy: true }));
 }
 function liveData(pos) {
-  const st = route.stops, tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
+  const st = route.stops, tl = timeline();
   return {
-    v: 1, at: Date.now(), dep: route.depAt || route.at || 0, s: route.startPt ? String(route.startPt.name).slice(0, 60) : '', e: endP ? String(endP.name).slice(0, 60) : '', end: endP ? Math.round(tl.end) : 0,
+    v: 1, at: Date.now(), // no home and no departure time: only the stops
+
     st: st.slice(0, 40).map((x, i) => ({ n: String(x.name).slice(0, 60), la: +(+x.lat).toFixed(5), lo: +(+x.lng).toFixed(5), e: Math.round(tl.arr[i]), d: route.done[x.id] ? route.doneAt[x.id] || 1 : 0, q: route.qty[x.id] || 0 })),
     ...(pos && Date.now() - pos.t < 20 * 60000 ? { pos } : {})
   };
