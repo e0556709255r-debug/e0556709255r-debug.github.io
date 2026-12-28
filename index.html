@@ -85,9 +85,12 @@ main{padding-top:20px;touch-action:pan-y pinch-zoom}
 .tools{justify-content:space-between;margin-top:6px}
 .r3{margin:0 0 6px}.r3>.b2,.r3>.b3:not(.sqb2){flex:1}
 .endrow{display:flex;align-items:center;gap:10px}.endrow .lbl{flex:none;width:3.2em;font-weight:700}.endrow .chips{flex:1}
-.depbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-.depbar label{font-weight:700}
-.depbar input{width:auto;padding:8px 10px}
+.toprow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:14px 0 4px}
+.toprow .sqb{width:52px;height:52px;flex:none}
+.toprow>[data-act=new]{flex:none;min-height:52px;padding:0 16px}
+.toprow #depIn{flex:1 1 110px;width:auto;min-width:96px;max-width:170px;height:52px;padding:6px 10px;margin:0}
+.toprow #depDay{flex:none;font-size:14px}.toprow #depDay:empty{display:none}
+.toprow #bellBtn{flex:none;width:52px;height:52px;min-height:52px}
 .sqb2{width:46px;height:46px;min-height:46px;padding:0}
 #bellBtn[aria-pressed=true]{background:var(--yel);color:#16191e;border-color:var(--yel)}
 .eta{margin-inline-start:auto;font-weight:800;font-size:18px;display:inline-flex;align-items:center;gap:6px}
@@ -125,21 +128,17 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 
   <details id="planBox" class="card plan">
     <summary id="planSum0"><span id="planSum">נקודות להיום</span><button type="button" class="xbtn" data-close="planBox" aria-label="סגור" title="סגור">×</button></summary>
-    <div class="row tools">
+    <div class="toprow">
       <label class="sqb b1" for="photoIn" id="photoLbl" role="button" tabindex="0" aria-label="צילום רשימה" title="צילום רשימה"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></label>
       <input type="file" id="photoIn" accept="image/*" multiple hidden>
       <button type="button" class="b3" data-act="new">חדש</button>
-    </div>
-    <div class="depbar" style="margin-top:6px">
-      <label for="depIn">שעת יציאה</label>
-      <input type="time" id="depIn">
+      <input type="time" id="depIn" aria-label="שעת יציאה" title="שעת יציאה">
       <span id="depDay" class="mute"></span>
       <button type="button" class="sqb2 b3" id="bellBtn" aria-pressed="false" aria-label="התראה בשעת היציאה" title="התראה בשעת היציאה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
     </div>
     <p class="mute" id="photoMsg" hidden></p>
     <div id="matchOut"></div>
-    <div class="srow"><input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום"><select id="areaSel" aria-label="אזור"></select></div>
-    <div class="row" style="margin-top:8px;justify-content:flex-end"><button type="button" class="b3 sm" id="clearAllR">נקה הכל</button></div>
+    <div class="srow"><input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום"><select id="areaSel" aria-label="אזור"></select><button type="button" class="b3 sm" id="clearAllR" style="flex:none">נקה הכל</button></div>
     <div id="pickList"></div>
     <div class="selrow" id="selRow" hidden><span id="selInfo"></span><span class="row"><button type="button" class="b3 sm" id="clearOrd" hidden>נקה מספרים</button><button type="button" class="b3 sm" id="clearSel">נקה</button></span></div>
     <p class="mute" id="ordHint" hidden></p>
@@ -500,6 +499,11 @@ body.ovl{overflow:hidden}
   <b style="font-size:20px">יש מסלול פתוח</b>
   <div id="resBody"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="resGo">המשך במסלול</button><button type="button" class="b3 big" data-act="resNew">מסלול חדש</button></div>
+</div>
+<div id="whResSheet" class="sheet" hidden>
+  <b style="font-size:20px">יש תכנון שלא נשלח</b>
+  <p class="mute" id="whResBody" style="margin:6px 0 0"></p>
+  <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="whResGo">המשך בתכנון</button><button type="button" class="b3 big" data-act="whResNew">התחל חדש</button></div>
 </div>
 <div id="inSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px" id="inTitle">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose" id="inCloseBtn">ביטול</button></div>
@@ -1553,15 +1557,42 @@ async function doInstall() {
 /* ---------- planning a route for a driver and sending it on WhatsApp (for the warehouse) ---------- */
 const WHK = 'deliv-wh-v1', WAPH = 'deliv-wa-phone';
 const APP_URL = 'https://e0556709255r-debug.github.io/';
-let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || ''), det: w.det && typeof w.det === 'object' ? w.det : {} }; } catch (e) { return { sel: {}, note: '', det: {} }; } })();
-const whSave = () => lsSet(WHK, JSON.stringify(W));
+let W = (() => { try { const w = JSON.parse(lsGet(WHK) || '{}'); return { sel: w.sel && typeof w.sel === 'object' ? w.sel : {}, note: String(w.note || ''), det: w.det && typeof w.det === 'object' ? w.det : {}, at: +w.at || Date.now(), out: +w.out || 0, outK: String(w.outK || '') }; } catch (e) { return { sel: {}, note: '', det: {}, at: Date.now(), out: 0, outK: '' }; } })();
+const whSave = () => { W.at = Date.now(); lsSet(WHK, JSON.stringify(W)); };
+/* ---------- a planning that was sent or printed starts over when you leave it;
+   one that was not: back within 5 hours — ask whether to go on; later — it starts over by itself ---------- */
+const WH_KEEP = 5 * 3600e3;
+const whHas = () => Object.keys(W.sel).length > 0 || !!W.note.trim();
+function whReset(msg) {
+  const old = JSON.stringify(W);
+  W = { sel: {}, note: '', det: {}, at: Date.now(), out: 0, outK: '' };
+  S.detW = null;
+  lsSet(WHK, JSON.stringify(W));
+  if ($('#whBox').open) openWh();
+  if (msg) toast(msg, 'בטל', () => { W = JSON.parse(old); W.out = 0; W.outK = ''; whSave(); if ($('#whBox').open) openWh(); });
+}
+function whMarkOut(k) { W.out = Date.now(); W.outK = k; whSave(); }
+function whEnter() {
+  if (!whHas()) return;
+  if (W.out) { whReset(W.outK === 'print' ? 'התכנון הקודם הודפס — מתחילים חדש' : 'התכנון הקודם נשלח לנהג — מתחילים חדש'); return; }
+  if (Date.now() - W.at > WH_KEEP) { whReset('עברו יותר מ-5 שעות — התכנון הקודם נוקה'); return; }
+  const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0);
+  $('#whResBody').textContent = `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''} · ${ago(W.at)}`;
+  $('#whResSheet').hidden = false;
+}
+function whLeave() {
+  $('#whResSheet').hidden = true;
+  if (!whHas()) return;
+  if (W.out) whReset(W.outK === 'print' ? '✓ הודפס — התכנון התאפס' : '✓ נשלח לנהג — התכנון התאפס');
+  else whSave(); // remember when you left
+}
 function whIds() { return Object.keys(W.sel).filter(id => places.has(id)); }
 function renderWh() {
   if (S.areaW && !areasList().includes(S.areaW)) S.areaW = '';
   $('#areaW').innerHTML = chipsHtml(S.areaW);
   const list = filt($('#qW').value, S.areaW);
   $('#whList').innerHTML = !places.size ? '<p class="empty">אין עדיין מקומות שמורים</p>' : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => { const on = p.id in W.sel, d = W.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-wid="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaW ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label><input type="number" class="qin" data-wq="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${W.sel[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('w', p.id, d, on)}</div>${on && S.detW === p.id ? detPanel('w', p.id, d) : ''}`; }).join('');
+    : list.map(p => { const on = p.id in W.sel, d = W.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-wid="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaW ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label><input type="number" class="qin" data-wq="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${W.sel[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('w', p.id, d, on, S.detW === p.id)}</div>${on && S.detW === p.id ? detPanel('w', p.id, d) : ''}`; }).join('');
   whSum();
 }
 function whSum() {
@@ -1594,7 +1625,7 @@ function openWh() {
   $('#qW').value = '';
   renderWh();
 }
-$('#whBox').addEventListener('toggle', () => { if ($('#whBox').open) openWh(); });
+$('#whBox').addEventListener('toggle', () => { if ($('#whBox').open) { whEnter(); openWh(); } else whLeave(); });
 /* ---------- the two tiles open their window; the red × closes it ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-open]');
@@ -1616,7 +1647,7 @@ document.addEventListener('keydown', e => {
 /* ---------- the phone's Back button closes the open window instead of leaving the app ----------
    Each window that opens adds a step to the browser history; Back takes the step and closes the top window.
    A window closed with its own button takes its step out again. */
-const LAYER_CLOSE = { photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
+const LAYER_CLOSE = { whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
 function openLayers() {
   const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
   ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
@@ -1649,7 +1680,7 @@ window.addEventListener('popstate', () => {
 });
 // a computer (wide screen and a mouse) gets its own layout
 const deskMq = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
-function setDesk() { document.documentElement.classList.toggle('desk', deskMq.matches); setTimeout(() => { setBars(); deskMapSoon(); if ($('#whBox').open) drawWhMap(); }, 50); }
+function setDesk() { document.documentElement.classList.toggle('desk', deskMq.matches); setTimeout(() => { try { renderPicker(); } catch (e) {} setBars(); deskMapSoon(); if ($('#whBox').open) drawWhMap(); }, 50); }
 setDesk();
 try { deskMq.addEventListener('change', setDesk); } catch (e) {}
 $('#whMapBtn').onclick = () => { S.whMapOn = !S.whMapOn; $('#whBox').scrollTop = 0; drawWhMap(); if (S.whMapOn) setTimeout(() => { drawWhMap(); whMapObj && whMapObj.invalidateSize(); }, 80); };
@@ -1751,18 +1782,19 @@ $('#whPrint').onclick = async () => {
   let order = whOrd.key === key && whOrd.ids;
   if (!order) { b.disabled = true; b.textContent = 'מחשב את הסדר…'; order = await whOrder(); b.disabled = false; b.textContent = '🖨 הדפס דף יציאה'; }
   $('#printArea').innerHTML = whPrintHtml(order.filter(id => W.sel[id] != null && places.has(id)));
-  try { window.print(); } catch (e) { toast('ההדפסה לא נפתחה כאן — נסה מהאפליקציה עצמה'); }
+  try { window.print(); whMarkOut('print'); } catch (e) { toast('ההדפסה לא נפתחה כאן — נסה מהאפליקציה עצמה'); }
 };
 $('#whSend').onclick = () => {
   const ph = waPhone($('#whPhone').value);
   if ($('#whPhone').value.trim() && !ph) { toast('מספר הטלפון לא תקין'); $('#whPhone').focus(); return; }
   lsSet(WAPH, $('#whPhone').value.trim());
   window.open(`https://wa.me/${ph}?text=${encodeURIComponent(whText())}`, '_blank', 'noopener');
+  whMarkOut('wa');
 };
 $('#whCopy').onclick = () => copyText(whText(), 'ההודעה הועתקה — אפשר להדביק בוואטסאפ');
 $('#whClear').onclick = () => {
   const old = JSON.stringify(W);
-  W = { sel: {}, note: '', det: {} };
+  W = { sel: {}, note: '', det: {}, at: Date.now(), out: 0, outK: '' };
   whSave();
   openWh();
   toast('נוקה', 'בטל', () => { W = JSON.parse(old); whSave(); openWh(); });
@@ -1837,7 +1869,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 43;
+const APP_VER = 44;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -1982,6 +2014,7 @@ $('#whApp').onclick = async () => {
     const nm = S.whToName || to;
     lsSet(WHTOK, JSON.stringify([{ id: to, n: S.whToName || '' }, ...whTos().filter(x => x.id !== to)].slice(0, 8)));
     toast(`✓ נשלח ל${S.whToName ? '' : 'מזהה '}${nm} — יקפוץ אצלו כשיפתח את האפליקציה`);
+    whMarkOut('app');
   } else toast(!j ? 'אין חיבור — לא נשלח' : j.err === 'key' ? 'צריך לעדכן את הקוד בגיליון של גוגל' : j.err === 'none' ? 'המזהה לא נמצא' : 'לא נשלח — נסה שוב');
   renderWhTo();
 };
@@ -2254,8 +2287,8 @@ function payTotals(ds) {
   return [c ? `מזומן ${money(c)}` : '', k ? `צ'קים ${money(k)}` : '', o ? `תשלום ${money(o)}` : ''].filter(Boolean).join(' · ');
 }
 // The ₪ button beside a chosen point, and the small panel it opens under it.
-// in route planning the button shows "+" (add payment and note); in today's points it shows ₪
-function detBtn(pf, id, d, on) { return `<button type="button" class="detb${cleanDet(d) ? ' on' : ''}${pf === 'w' ? ' plus' : ''}" data-${pf}detb="${esc(id)}" aria-label="תשלום והערה" title="תשלום והערה"${on ? '' : ' hidden'}>${pf === 'w' ? '+' : '₪'}</button>`; }
+// the payment-and-note button shows "+", and "−" while they are open (pressing it closes them)
+function detBtn(pf, id, d, on, open) { return `<button type="button" class="detb plus${cleanDet(d) ? ' on' : ''}" data-${pf}detb="${esc(id)}" aria-label="${open ? 'סגור תשלום והערה' : 'תשלום והערה'}" title="${open ? 'סגור' : 'תשלום והערה'}" aria-expanded="${!!open}"${on ? '' : ' hidden'}>${open ? '−' : '+'}</button>`; }
 function detPanel(pf, id, d) {
   d = d || {};
   return `<div class="detp" data-${pf}det="${esc(id)}"><div class="chips">${[['', 'בלי תשלום'], ['cash', 'מזומן'], ['check', "צ'ק"]].map(([v, t]) => `<button type="button" class="chip" data-${pf}pay="${v}" aria-pressed="${(d.pay || '') === v}">${t}</button>`).join('')}</div>`
@@ -2270,14 +2303,14 @@ function ordBtn(id, on) {
 function renderPicker() {
   if (S.areaR && !areasList().includes(S.areaR)) S.areaR = '';
   const al = areasList(), aSel = $('#areaSel');
-  aSel.innerHTML = '<option value="">כל האזורים</option>' + al.map(a => `<option value="${esc(a)}"${a === S.areaR ? ' selected' : ''}>${esc(a)}</option>`).join('');
+  aSel.innerHTML = `<option value="">${document.documentElement.classList.contains('desk') ? 'כל האזורים' : 'הכל'}</option>` + al.map(a => `<option value="${esc(a)}"${a === S.areaR ? ' selected' : ''}>${esc(a)}</option>`).join('');
   aSel.hidden = !al.length;
   const sel = new Set(route.sel);
   const list = filt($('#qR').value, S.areaR);
   $('#pickList').innerHTML = !places.size
     ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
     : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
-    : list.map(p => { const on = sel.has(p.id), d = route.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label>${ordBtn(p.id, on)}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('r', p.id, d, on)}</div>${on && S.detR === p.id ? detPanel('r', p.id, d) : ''}`; }).join('');
+    : list.map(p => { const on = sel.has(p.id), d = route.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label>${ordBtn(p.id, on)}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('r', p.id, d, on, S.detR === p.id)}</div>${on && S.detR === p.id ? detPanel('r', p.id, d) : ''}`; }).join('');
   renderEnds();
   updSel();
 }
@@ -3588,6 +3621,8 @@ document.addEventListener('click', e => {
   else if (d.act === 'whOpen') { show('route'); $('#whBox').open = true; }
   else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); }
   else if (d.act === 'resNew') { $('#resumeSheet').hidden = true; show('route'); resetDay(); }
+  else if (d.act === 'whResGo') $('#whResSheet').hidden = true;
+  else if (d.act === 'whResNew') { $('#whResSheet').hidden = true; whReset('התחלת תכנון חדש'); }
   else if (d.act === 'install') doInstall();
   else if (d.act === 'copyApp') copyText(APP_URL, 'הקישור הועתק');
   else if (d.act === 'shareApp') {
