@@ -112,7 +112,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <main class="wrap">
 <section id="vRoute">
-  <div class="sec-h"><h2>מסלול היום</h2><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
+  <div class="sec-h"><h2>ראשי</h2><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
   <div class="side">
   <button type="button" id="inboxBar" class="inbar" data-act="inboxOpen" hidden></button>
   <div class="tiles">
@@ -139,6 +139,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <p class="mute" id="photoMsg" hidden></p>
     <div id="matchOut"></div>
     <div class="srow"><input id="qR" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום"><select id="areaSel" aria-label="אזור"></select></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button type="button" class="b3 sm" id="clearAllR">נקה הכל</button></div>
     <div id="pickList"></div>
     <div class="selrow" id="selRow" hidden><span id="selInfo"></span><span class="row"><button type="button" class="b3 sm" id="clearOrd" hidden>נקה מספרים</button><button type="button" class="b3 sm" id="clearSel">נקה</button></span></div>
     <p class="mute" id="ordHint" hidden></p>
@@ -156,7 +157,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="whMapBtn" style="flex:none" aria-pressed="false">🗺 מפה</button><button type="button" class="b3 sm" id="whClear" style="flex:none">נקה הכל</button></div>
   </div>
   <div id="whList"></div>
-  <div id="whMapWrap" hidden><div id="whMap"></div><div id="whMapNote" class="mapnote"></div></div>
+  <div id="whMapWrap" hidden><div id="whMapNote" class="mapnote"></div><div id="whMap"></div></div>
   <div class="whBot">
     <p id="whSum"></p>
     <input id="whNote" placeholder="הערה לנהג (לא חובה)" autocomplete="off" aria-label="הערה לנהג">
@@ -194,7 +195,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #impTxt{height:90px;font-size:14px;margin-top:8px}
 </style>
 <section id="vPlaces" hidden>
-  <div class="sec-h"><h2>המקומות שלי</h2><span class="mute" id="pMeta"></span></div>
+  <div class="sec-h"><h2>רשימת נקודות חלוקה</h2><span class="mute" id="pMeta"></span></div>
 
   <div class="frmcol">
   <form id="form" class="card" novalidate>
@@ -253,7 +254,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #sheet textarea{height:42vh;font-size:14px;margin:8px 0}
 #addList,#pkList{max-height:48vh;overflow-y:auto;margin-top:8px;border-top:1px solid var(--line)}
 .pkitem{display:flex;width:100%;justify-content:flex-start;gap:8px;background:none;border-bottom:1px solid var(--line);border-radius:0;min-height:52px;text-align:start;font-weight:700}#nav{position:fixed;z-index:20;inset-inline:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 64px;background:var(--road);padding-bottom:env(safe-area-inset-bottom)}
-#nav button{background:none;color:#c9ced6;border-radius:0;min-height:62px;font-size:16px;border-top:4px solid transparent}
+#nav button{background:none;color:#c9ced6;border-radius:0;min-height:62px;font-size:16px;border-top:4px solid transparent;line-height:1.2;padding:0 8px}
+#nav #pc{white-space:nowrap}
 #nav button[aria-current=page]{color:#fff;font-weight:700;border-top-color:var(--yel)}
 #setBtn{border-inline-start:1px solid #3a404b!important}
 </style>
@@ -350,7 +352,7 @@ body.ovl{overflow:hidden}
 .desk #whBox[open]{padding:0 24px;overflow:hidden}
 .desk #whBox[open] .whIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:24px;height:calc(100vh - var(--hdr,90px) - 42px - 66px)}
 .desk #whBox[open] #whMapWrap{grid-column:2;grid-row:1/3;margin:14px 0 0;min-height:0}
-.desk #whBox[open] #whMap{height:100%;min-height:0}
+.desk #whBox[open] #whMap{flex:1;height:auto;min-height:0}
 .desk #whBox[open] .whTop{grid-column:1;grid-row:1;position:static;margin:0;padding:6px 0 10px;background:var(--bg)}
 .desk #planBox[open]{inset-inline:max(24px,calc((100vw - 860px) / 2))}
 .desk #whBox[open] #whList{grid-column:1;grid-row:2/4;overflow-y:auto;min-height:0;padding-inline-end:6px}
@@ -383,9 +385,9 @@ body.ovl{overflow:hidden}
 .desk #vRoute.hasmap:not([hidden]){grid-template-columns:420px minmax(0,1fr);grid-template-areas:"head head" "side map" "list map"}
 .desk #vRoute.hasmap>.side{position:static}
 .desk #vRoute.hasmap>#dkMap:not([hidden]){display:block;grid-area:map;align-self:start;position:sticky;top:calc(var(--hdr,90px) + 16px);height:calc(100vh - var(--hdr,90px) - 32px);border-radius:18px;overflow:hidden;z-index:1;direction:ltr;background:#e9e5dc}
-#whMapWrap{position:relative;margin:8px 0}
+#whMapWrap{position:relative;margin:8px 0;display:flex;flex-direction:column}
 #whMap{height:calc(100dvh - 480px);min-height:260px;border-radius:14px;overflow:hidden;direction:ltr;background:#e9e5dc}
-.mapnote{position:absolute;z-index:500;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);background:var(--bg);color:var(--ink);border-radius:10px;padding:4px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 8px #0003;pointer-events:none;white-space:nowrap}
+.mapnote{margin:0 0 6px;text-align:center;color:var(--ink);font-size:15px;font-weight:700;line-height:1.3}
 .mapnote:empty{display:none}
 .desk #whMapBtn{display:none}
 .phrow img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line)}
@@ -439,6 +441,19 @@ body.ovl{overflow:hidden}
 .lvList li.dn .n{background:#0f7a4a;border-color:#0f7a4a;color:#fff}.lvList li.dn b{color:var(--mute)}
 .lvList li.nx .n{background:var(--yel)}
 .mk.me{width:20px;height:20px;border:3px solid #fff;background:#1a73e8;box-shadow:0 0 0 2px #1a73e8}
+.wzmap .mk:not(.me){--pc:#1a6fb0;position:relative;top:-25px;box-sizing:border-box;border-width:3px;border-color:var(--pc);background:#fff;color:#123553;box-shadow:0 2px 5px #0006}
+.wzmap .mk:not(.me)::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;border:7px solid transparent;border-top:11px solid var(--pc);border-bottom:0}
+.wzmap .mk.nx{--pc:#0b5c9e;background:#3ec1f3;color:#05263d;transform:scale(1.2);transform-origin:50% 42px}
+.wzmap .mk.dn{--pc:#8d97a3;background:#c3cad2;color:#fff}
+.wzmap .mk.sq{--pc:#178a4b;background:#2fc072;color:#fff;border-radius:50%}
+.wzmap .mk.fin{--pc:#262a31;background:#3a414d;color:#fff;border-radius:50%}
+.wzmap .mk.me{background:#3ec1f3;box-shadow:0 0 0 2px #1a6fb0,0 1px 5px #0006}
+.wzme{width:30px;height:30px;border-radius:50%;background:#3ec1f3;border:3px solid #fff;box-shadow:0 0 0 2px #1a6fb0,0 2px 6px #0006;display:grid;place-items:center;box-sizing:border-box}
+.wzme svg{width:16px;height:16px;transition:transform .3s}
+.wzmap .leaflet-container{background:#f3f1ec}
+@media (prefers-color-scheme:dark){.wzmap .leaflet-container{background:#1f2733}}
+.seg{gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:0 10px 10px 0}.seg button:last-child{border-radius:10px 0 0 10px}
+.seg button[aria-pressed=true]{background:var(--btn);color:#fff}
 </style>
 <div id="mapSheet" hidden>
   <div id="mapBox"></div>
@@ -530,6 +545,8 @@ body.ovl{overflow:hidden}
   <div class="row"><b id="homeName"></b><button type="button" class="b3 sm" data-act="setHome">בחר</button></div>
   <h4>זמן בכל עצירה</h4>
   <div class="row"><input type="number" id="dwellIn" min="1" max="120" inputmode="numeric" style="width:96px" aria-label="דקות בכל עצירה"><span>דקות</span></div>
+  <h4>מראה המפה</h4>
+  <div class="row seg" id="mapStyleSeg"><button type="button" class="b3 sm" data-ms="waze">כמו וויז</button><button type="button" class="b3 sm" data-ms="osm">רגיל</button></div>
   <div id="mapsBox">
     <h4>Google Maps — זמני נסיעה עם פקקים</h4>
     <ol class="mute">
@@ -552,8 +569,8 @@ body.ovl{overflow:hidden}
   <button type="button" class="b3" id="sheetClose">סגור</button>
 </div>
 <nav id="nav">
-  <button type="button" data-v="route" aria-current="page">מסלול היום</button>
-  <button type="button" data-v="places" aria-current="false">המקומות שלי <span id="pc"></span></button>
+  <button type="button" data-v="route" aria-current="page">ראשי</button>
+  <button type="button" data-v="places" aria-current="false">רשימת נקודות חלוקה <span id="pc"></span></button>
   <button type="button" id="setBtn" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </nav>
 
@@ -1267,7 +1284,7 @@ function show(v, keep) {
   deskMapSoon();
   document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
   if (!keep) window.scrollTo(0, from === v ? 0 : S.scroll[v] || 0);
-  // "המקומות שלי" sits to the left of "מסלול היום", so it slides in from the left
+  // "רשימת נקודות חלוקה" sits to the left of "ראשי", so it slides in from the left
   if (from !== v && !calm && sec(v).animate) sec(v).animate([{ transform: `translateX(${v === 'places' ? -30 : 30}%)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
 }
 function updRet() {
@@ -1589,7 +1606,7 @@ function openLayers() {
   const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
   ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
   L.push(...document.querySelectorAll('details.plan[open]'));
-  if (!$('#vPlaces').hidden) L.push($('#vPlaces')); // "המקומות שלי": Back goes to the main page
+  if (!$('#vPlaces').hidden) L.push($('#vPlaces')); // "רשימת נקודות חלוקה": Back goes to the main page
   return L;
 }
 function closeLayer(e) {
@@ -1805,7 +1822,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 40;
+const APP_VER = 41;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2122,20 +2139,20 @@ function renderLive(d) {
   drawLiveMap(d, nx);
 }
 async function drawLiveMap(d, nx) {
+  lvLast = [d, nx];
   const st = d.st.filter(x => isFinite(x.la) && isFinite(x.lo));
   if (!st.length) return;
   $('#lvMap').hidden = false;
   try { await loadLeaflet(); } catch (e) { $('#lvMap').hidden = true; return; }
   if (!lvMap) {
-    lvMap = L.map('lvMap', { zoomControl: false, zoomSnap: 0.25, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(lvMap);
+    lvMap = newMap('lvMap', true);
   }
   lvMap.invalidateSize();
   if (lvLayers) lvLayers.remove();
   lvLayers = L.layerGroup().addTo(lvMap);
   const ll = st.map(x => [x.la, x.lo]);
-  L.polyline(ll, { color: '#262a31', weight: 5, opacity: 0.7, dashArray: '6 8' }).addTo(lvLayers);
-  const icon = (cls, html, sz) => L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [sz || 34, sz || 34], iconAnchor: [(sz || 34) / 2, (sz || 34) / 2] });
+  L.polyline(ll, wzOn() ? { color: '#1a6fb0', weight: 5, opacity: 0.85, dashArray: '6 8' } : { color: '#262a31', weight: 5, opacity: 0.7, dashArray: '6 8' }).addTo(lvLayers);
+  const icon = mkIcon;
   d.st.forEach((x, i) => { if (isFinite(x.la) && isFinite(x.lo)) L.marker([x.la, x.lo], { icon: icon(x.d ? 'dn' : i === nx ? 'nx' : '', x.d ? '✓' : String(i + 1)), zIndexOffset: i === nx ? 1000 : x.d ? -100 : 0 }).addTo(lvLayers).bindPopup(`<b>${i + 1}. ${esc(x.n)}</b><br>${x.d ? 'בוצע' : 'הגעה ~' + fmtT(x.e)}`); });
   if (d.pos) { L.marker([d.pos.la, d.pos.lo], { icon: icon('me', '', 20), zIndexOffset: 2000 }).addTo(lvLayers).bindPopup(`הנהג היה כאן ${ago(d.pos.t)}`); ll.push([d.pos.la, d.pos.lo]); }
   if (!lvFit) { lvMap.fitBounds(L.latLngBounds(ll).pad(0.15), { maxZoom: 14 }); lvFit = true; }
@@ -3255,10 +3272,7 @@ async function openMap() {
   document.body.style.overflow = 'hidden';
   try { await loadLeaflet(); } catch (e) { toast(e.message); closeMap(); return; }
   if (!map) {
-    map = L.map('mapBox', { zoomControl: false, zoomSnap: 0.25 });
-    L.control.zoom({ position: 'bottomleft' }).addTo(map);
-    if (embedded) $('#mapBox').classList.add('plain'); // the Claude page cannot load map pictures
-    else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    map = newMap('mapBox');
   }
   map.invalidateSize();
   drawMap();
@@ -3278,7 +3292,7 @@ function drawMap() {
   if (ch.length) $('#mapG').href = ch[0].u;
   if (canGPS) navigator.geolocation.getCurrentPosition(p => {
     if (!mapLayers) return;
-    L.circleMarker([p.coords.latitude, p.coords.longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(mapLayers).bindPopup('אתה כאן');
+    meMarker(p.coords).addTo(mapLayers).bindPopup('אתה כאן');
   }, () => {}, { maximumAge: 60000, timeout: 8000 });
 }
 // today's route on a map: start, the stops in order (done, next, the rest), the end, along the roads
@@ -3290,10 +3304,9 @@ function routeLayers(m, old, fit) {
   const loop = endP && route.startPt && hav(endP, route.startPt) < 0.3;
   const pts = [...(route.startPt ? [route.startPt] : []), ...st, ...(endP ? [endP] : [])];
   const ll = pts.map(p => [+p.lat, +p.lng]);
-  const base = L.polyline(ll, { color: '#262a31', weight: 9, opacity: 0.85 }).addTo(mapLayers);
-  const lane = L.polyline(ll, { color: '#ffc21a', weight: 2.5, dashArray: '8 10' }).addTo(mapLayers);
-  roadGeom(pts).then(g => { if (g) { base.setLatLngs(g); lane.setLatLngs(g); } });
-  const icon = (cls, html) => L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16] });
+  const setLine = routeLine(ll, mapLayers);
+  roadGeom(pts).then(g => { if (g) setLine(g); });
+  const icon = mkIcon;
   const put = (p, cls, html, pop, z) => {
     const m = L.marker([+p.lat, +p.lng], { icon: icon(cls, html), zIndexOffset: z || 0 }).addTo(mapLayers).bindPopup(pop);
     if (embedded) m.bindTooltip(esc(p.name), { permanent: true, direction: 'top', offset: [0, -18], className: 'mlbl' });
@@ -3311,14 +3324,154 @@ function routeLayers(m, old, fit) {
   if (fit) m.fitBounds(L.latLngBounds(ll).pad(0.15), { maxZoom: 14 });
   return mapLayers;
 }
+// a map style that looks like Waze: light, simple, white streets with outlines, yellow main roads,
+// orange highways, Hebrew names. Free vector tiles from OpenFreeMap (no key, no limits).
+function wzStyle(dark) {
+  const C = dark ? {
+    bg: '#1f2733', park: '#24382f', wood: '#233528', water: '#17304a', wline: '#1d3a57', bld: '#2a3442', bldL: '#323e4e',
+    minor: '#3a4657', minorC: '#2b3442', sec: '#53617a', secC: '#2f394a', pri: '#8a7538', priC: '#5c4e25',
+    mw: '#b0782c', mwC: '#6e4b1c', rail: '#46505e', txt: '#e3e8ef', halo: '#1f2733', town: '#ffffff', sub: '#aab4c2', hn: '#8f9bab'
+  } : {
+    bg: '#f3f1ec', park: '#d3ecc4', wood: '#cfe6c0', water: '#a9d8f5', wline: '#8fcaf0', bld: '#e6e2da', bldL: '#d9d4ca',
+    minor: '#ffffff', minorC: '#d5d1c9', sec: '#fffbe6', secC: '#e0d6a8', pri: '#ffe27a', priC: '#e0b93c',
+    mw: '#ffb84d', mwC: '#d98b1f', rail: '#c8c4bc', txt: '#3b4150', halo: '#ffffff', town: '#1f2430', sub: '#6d7482', hn: '#8a8f99'
+  };
+  const nm = ['coalesce', ['get', 'name:he'], ['get', 'name']];
+  const z = (...a) => ['interpolate', ['exponential', 1.5], ['zoom'], ...a];
+  const cls = (...c) => ['match', ['get', 'class'], c, true, false];
+  const notTun = ['!=', ['get', 'brunnel'], 'tunnel'];
+  const lines = (id, filt, color, width, extra) => ({ id, type: 'line', source: 'o', 'source-layer': 'transportation', filter: filt,
+    layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: Object.assign({ 'line-color': color, 'line-width': width }, extra || {}) });
+  // road widths (fill); casing = fill + 2 px
+  const W = {
+    minor: [12, 0.6, 14, 3, 16, 8, 18, 22, 20, 60],
+    svc: [14, 0.5, 16, 3, 18, 10, 20, 30],
+    sec: [9, 0.6, 12, 2, 14, 5, 16, 11, 18, 28, 20, 70],
+    pri: [7, 0.6, 10, 1.5, 12, 3, 14, 7, 16, 14, 18, 34, 20, 80],
+    mw: [5, 0.8, 8, 1.6, 10, 2.6, 12, 4, 14, 8, 16, 16, 18, 38, 20, 90]
+  };
+  const cas = a => a.map((v, i) => i % 2 ? v + (v < 1.5 ? 1 : 2.2) : v);
+  const road = (key, filt, fill, casing, minz) => [
+    Object.assign(lines('c_' + key, filt, casing, z(...cas(W[key]))), minz ? { minzoom: minz } : {}),
+    Object.assign(lines('f_' + key, filt, fill, z(...W[key])), minz ? { minzoom: minz } : {})
+  ];
+  const isLine = ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false];
+  return {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: { o: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': C.bg } },
+      { id: 'wood', type: 'fill', source: 'o', 'source-layer': 'landcover', filter: cls('wood', 'grass', 'farmland'), paint: { 'fill-color': C.wood, 'fill-opacity': 0.55 } },
+      { id: 'park', type: 'fill', source: 'o', 'source-layer': 'park', paint: { 'fill-color': C.park, 'fill-opacity': 0.9 } },
+      { id: 'lu', type: 'fill', source: 'o', 'source-layer': 'landuse', filter: cls('cemetery', 'pitch', 'stadium', 'grass', 'recreation_ground', 'playground'), paint: { 'fill-color': C.park, 'fill-opacity': 0.7 } },
+      { id: 'water', type: 'fill', source: 'o', 'source-layer': 'water', filter: notTun, paint: { 'fill-color': C.water } },
+      { id: 'wway', type: 'line', source: 'o', 'source-layer': 'waterway', filter: notTun, paint: { 'line-color': C.wline, 'line-width': z(10, 0.5, 16, 3, 20, 8) } },
+      { id: 'bld', type: 'fill', source: 'o', 'source-layer': 'building', minzoom: 14.5, paint: { 'fill-color': C.bld, 'fill-outline-color': C.bldL, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 1] } },
+      lines('rail', ['all', cls('rail', 'transit'), notTun], C.rail, z(10, 0.5, 16, 2, 20, 4), { 'line-dasharray': [3, 2] }),
+      ...road('svc', ['all', isLine, cls('service', 'track')], C.minor, C.minorC, 14),
+      ...road('minor', ['all', isLine, cls('minor')], C.minor, C.minorC, 12),
+      ...road('sec', cls('secondary', 'tertiary'), C.sec, C.secC, 8),
+      ...road('pri', cls('primary', 'trunk'), C.pri, C.priC, 6),
+      ...road('mw', cls('motorway'), C.mw, C.mwC, 5),
+      { id: 'rd_name', type: 'symbol', source: 'o', 'source-layer': 'transportation_name', minzoom: 13,
+        filter: cls('minor', 'secondary', 'tertiary', 'primary', 'trunk', 'service'),
+        layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 17, 14], 'text-padding': 4 },
+        paint: { 'text-color': C.txt, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
+      { id: 'mw_ref', type: 'symbol', source: 'o', 'source-layer': 'transportation_name', minzoom: 8,
+        filter: ['all', cls('motorway', 'trunk', 'primary'), ['has', 'ref']],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 400, 'text-field': ['get', 'ref'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-rotation-alignment': 'viewport' },
+        paint: { 'text-color': dark ? '#1f2733' : '#ffffff', 'text-halo-color': C.mwC, 'text-halo-width': 3 } },
+      { id: 'hn', type: 'symbol', source: 'o', 'source-layer': 'housenumber', minzoom: 17,
+        layout: { 'text-field': ['get', 'housenumber'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
+        paint: { 'text-color': C.hn, 'text-halo-color': C.halo, 'text-halo-width': 1 } },
+      { id: 'pl_sub', type: 'symbol', source: 'o', 'source-layer': 'place', minzoom: 12, filter: cls('suburb', 'neighbourhood', 'quarter', 'hamlet', 'isolated_dwelling'),
+        layout: { 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 11, 16, 14], 'text-max-width': 8 },
+        paint: { 'text-color': C.sub, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
+      { id: 'pl_town', type: 'symbol', source: 'o', 'source-layer': 'place', filter: cls('city', 'town', 'village'),
+        layout: { 'text-field': nm, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'class'], 'city', 13, 10], 12, ['match', ['get', 'class'], 'city', 20, 'town', 17, 15], 16, 20], 'text-max-width': 8 },
+        paint: { 'text-color': C.town, 'text-halo-color': C.halo, 'text-halo-width': 2 } }
+    ]
+  };
+}
 // a new Leaflet map in an element (the map pictures do not load inside the Claude page)
-function newMap(el) {
+function newMap(el, noZoom) {
   const m = L.map(el, { zoomControl: false, zoomSnap: 0.25 });
-  L.control.zoom({ position: 'bottomleft' }).addTo(m);
-  if (embedded) (typeof el === 'string' ? $('#' + el) : el).classList.add('plain');
-  else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+  if (!noZoom) L.control.zoom({ position: 'bottomleft' }).addTo(m);
+  allMaps.push(m);
+  addBase(m);
   return m;
 }
+/* ---------- how the map looks: like Waze (free vector maps from OpenFreeMap), or the usual OpenStreetMap ---------- */
+var allMaps = [], glP = null, glOk = null, lvLast = null;
+function wzOn() { try { return localStorage.getItem('deliv-mapstyle') !== 'osm'; } catch (e) { return true; } }
+function wzDark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function hasGL() {
+  if (glOk === null) { try { const c = document.createElement('canvas'); glOk = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { glOk = false; } }
+  return glOk;
+}
+function loadGL() {
+  if (window.maplibregl && L.maplibreGL) return Promise.resolve();
+  if (glP) return glP;
+  const js = src => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css';
+  document.head.appendChild(css);
+  glP = js('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js')
+    .then(() => js('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.js'))
+    .then(() => { try { maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true); } catch (e) {} })
+    .catch(e => { glP = null; throw e; });
+  return glP;
+}
+function addBase(m) {
+  const el = m.getContainer();
+  if (embedded) { el.classList.add('plain'); return; } // the Claude page cannot load map pictures
+  const put = layer => { if (m._base) m.removeLayer(m._base); m._base = layer ? layer.addTo(m) : null; };
+  const osm = () => put(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }));
+  if (!wzOn() || !hasGL()) { osm(); return; }
+  const dark = wzDark();
+  if (m._base && m._base._wz === (dark ? 'd' : 'l')) return;
+  loadGL().then(() => {
+    if (!wzOn()) return;
+    const gl = L.maplibreGL({ style: wzStyle(dark), interactive: false, attributionControl: false, attribution: '© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenStreetMap' });
+    gl._wz = dark ? 'd' : 'l';
+    put(gl);
+    try { gl.getMaplibreMap().on('error', e => { if (e && e.error && /webgl/i.test(String(e.error.message || e.error))) osm(); }); } catch (e) {}
+  }).catch(osm);
+}
+// a pin on the map (in the Waze look: a pin with a tail whose tip is on the place)
+function mkIcon(cls, html, sz) {
+  sz = sz || 34;
+  return L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], popupAnchor: [0, wzOn() && cls !== 'me' ? -48 : -16] });
+}
+// the route along the roads: Waze blue, or the usual dark road with a yellow lane
+function routeLine(ll, grp, thin) {
+  const ls = wzOn()
+    ? [L.polyline(ll, { color: '#1a6fb0', weight: thin ? 9 : 11, opacity: 1 }), L.polyline(ll, { color: '#3ec1f3', weight: thin ? 5.5 : 7, opacity: 1 })]
+    : [L.polyline(ll, { color: '#262a31', weight: thin ? 7 : 9, opacity: thin ? 0.8 : 0.85 }), L.polyline(ll, { color: '#ffc21a', weight: thin ? 2 : 2.5, dashArray: '8 10' })];
+  ls.forEach(l => l.addTo(grp));
+  return g => ls.forEach(l => l.setLatLngs(g));
+}
+function meMarker(c) {
+  if (!wzOn()) return L.circleMarker([c.latitude, c.longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 });
+  const rot = isFinite(c.heading) && c.heading !== null ? ` style="transform:rotate(${Math.round(c.heading)}deg)"` : '';
+  return L.marker([c.latitude, c.longitude], { zIndexOffset: 3000, icon: L.divIcon({ className: '', html: `<div class="wzme"><svg viewBox="0 0 24 24"${rot}><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z" fill="#fff"/></svg></div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }) });
+}
+// after the look changes: new map pictures, pins and lines on every map that is open
+function restyleMaps() {
+  document.documentElement.classList.toggle('wzmap', wzOn());
+  document.querySelectorAll('#mapStyleSeg [data-ms]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ms === 'waze') === wzOn())));
+  if (!window.L) return;
+  allMaps.forEach(m => { try { addBase(m); } catch (e) {} });
+  if (map && !$('#mapSheet').hidden) drawMap();
+  if (dkMap) drawDeskMap();
+  if (whMapObj) drawWhMap();
+  if (lvMap && lvLast) drawLiveMap(lvLast[0], lvLast[1]);
+}
+document.querySelectorAll('#mapStyleSeg [data-ms]').forEach(b => b.onclick = () => { try { localStorage.setItem('deliv-mapstyle', b.dataset.ms); } catch (e) {} restyleMaps(); });
+if (window.matchMedia) { const dm = matchMedia('(prefers-color-scheme: dark)'); const f = () => { if (wzOn() && window.L) allMaps.forEach(m => { try { addBase(m); } catch (e) {} }); }; dm.addEventListener ? dm.addEventListener('change', f) : dm.addListener && dm.addListener(f); }
+restyleMaps();
+
 /* ---------- on a computer: a big map of the route beside the list ---------- */
 var dkMap = null, dkLayers = null, dkSig = '', dkT = 0;
 function deskMapSoon() { clearTimeout(dkT); dkT = setTimeout(drawDeskMap, 250); }
@@ -3348,27 +3501,27 @@ async function drawWhMap() {
   $('#whMapBtn').setAttribute('aria-pressed', String(!!S.whMapOn));
   $('#whList').hidden = !desk && !!S.whMapOn;
   if (!show) return;
-  if (!desk) { // on the phone the map fills the space between the two panels
-    const top = $('.whTop').getBoundingClientRect().bottom, bot = $('.whBot').getBoundingClientRect().top;
-    if (bot > top) $('#whMap').style.height = Math.max(220, Math.round(bot - top - 18)) + 'px';
+  const ids = whIds(), key = ids.slice().sort().join();
+  const order = whOrd.key === key && whOrd.ids ? whOrd.ids : ids.length < 2 ? ids : null;
+  $('#whMapNote').textContent = !ids.length ? 'סמן נקודות, והסדר יופיע כאן' : !order ? 'מחשב את הסדר…' : `הסדר המחושב · ${ids.length} נקודות`;
+  if (!desk) { // on the phone the note and the map fill the space between the two panels
+    const top = $('#whMap').getBoundingClientRect().top, bot = $('.whBot').getBoundingClientRect().top;
+    if (bot > top) $('#whMap').style.height = Math.max(200, Math.round(bot - top - 10)) + 'px';
   } else $('#whMap').style.height = '';
   try { await loadLeaflet(); } catch (e) { $('#whMap').innerHTML = '<p class="mute" style="padding:16px">המפה לא נטענה — בדוק את החיבור לאינטרנט.</p>'; return; }
   if (!whMapObj) whMapObj = newMap('whMap');
   whMapObj.invalidateSize();
-  const ids = whIds(), key = ids.slice().sort().join();
-  const order = whOrd.key === key && whOrd.ids ? whOrd.ids : ids.length < 2 ? ids : null;
   if (whLayers) whLayers.remove();
   whLayers = L.layerGroup().addTo(whMapObj);
   const { start, endPt } = whEnds();
-  const icon = (cls, html) => L.divIcon({ className: '', html: `<div class="mk ${cls}">${html}</div>`, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16] });
+  const icon = mkIcon;
   const seq = (order || ids).map(id => places.get(id)).filter(Boolean);
   const pts = [...(start ? [start] : []), ...seq, ...(endPt && seq.length ? [endPt] : [])];
   if (order && seq.length) {
     const ll = pts.map(p => [+p.lat, +p.lng]);
-    const base = L.polyline(ll, { color: '#262a31', weight: 7, opacity: 0.8 }).addTo(whLayers);
-    const lane = L.polyline(ll, { color: '#ffc21a', weight: 2, dashArray: '8 10' }).addTo(whLayers);
+    const setLine = routeLine(ll, whLayers, true);
     const mine = key;
-    roadGeom(pts).then(g => { if (g && whOrd.key === mine) { base.setLatLngs(g); lane.setLatLngs(g); } });
+    roadGeom(pts).then(g => { if (g && whOrd.key === mine) setLine(g); });
   }
   const loop = start && endPt && hav(start, endPt) < 0.3;
   if (start) L.marker([+start.lat, +start.lng], { icon: icon('sq', start.id && start.id === homeId() ? HOUSE : 'יצ'), zIndexOffset: 500 }).addTo(whLayers).bindPopup(`<b>${loop ? 'יציאה וסיום' : 'יציאה'}: ${esc(start.name)}</b>`);
@@ -3378,7 +3531,6 @@ async function drawWhMap() {
   const sig = key || 'none';
   if (sig !== whMapSig && all.length) whMapObj.fitBounds(L.latLngBounds(all.map(p => [+p.lat, +p.lng])).pad(0.15), { maxZoom: 13 });
   whMapSig = sig;
-  $('#whMapNote').textContent = !ids.length ? 'סמן נקודות, והסדר יופיע כאן' : !order ? 'מחשב את הסדר…' : `הסדר המחושב · ${ids.length} נקודות`;
 }
 
 /* ---------- events ---------- */
@@ -3563,6 +3715,15 @@ $('#pickList').addEventListener('input', e => {
 });
 $('#areaSel').onchange = e => { S.areaR = e.target.value; renderPicker(); };
 $('#clearSel').onclick = () => { route.sel = []; route.fix = []; saveRoute(); renderPicker(); };
+// "נקה הכל": the points, their numbers, popcorn, payments and notes — with a way back
+$('#clearAllR').onclick = () => {
+  if (!route.sel.length && !Object.keys(route.qty).length && !Object.keys(route.det).length) { toast('אין מה לנקות'); return; }
+  const old = { sel: route.sel.slice(), fix: route.fix.slice(), qty: { ...route.qty }, det: JSON.parse(JSON.stringify(route.det)) };
+  route.sel = []; route.fix = []; route.qty = {}; route.det = {}; S.detR = null;
+  $('#qR').value = '';
+  saveRoute(); renderPicker(); if (route.stops.length) renderRoute();
+  toast('נוקה', 'בטל', () => { Object.assign(route, old); saveRoute(); renderPicker(); if (route.stops.length) renderRoute(); });
+};
 $('#clearOrd').onclick = () => { route.fix = []; saveRoute(); renderPicker(); };
 $('#pickList').addEventListener('click', e => {
   const db = e.target.closest('[data-rdetb]');
