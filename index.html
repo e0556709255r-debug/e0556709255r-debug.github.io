@@ -57,6 +57,7 @@ main{padding-top:20px;touch-action:pan-y pinch-zoom}
 .card{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .empty{color:var(--mute);padding:14px 0;list-style:none}
+#next .finb{background:#2fc072;color:#06301a;border-color:#2fc072}
 #next{background:var(--road);color:#fff;border-radius:16px;padding:18px;margin:12px 0;border-inline-start:8px solid var(--yel)}
 #next .k{color:#c9ced6;font-size:14px}
 #next h3{font-size:clamp(25px,6.5vw,34px);font-weight:800;margin:6px 0}
@@ -1887,7 +1888,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 46;
+const APP_VER = 47;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2119,7 +2120,7 @@ function liveStart() {
   renderLiveCtl();
   renderRoute();
 }
-function liveStop() {
+function liveStop(quiet) {
   const o = liveSt();
   if (!o) return;
   o.on = false;
@@ -2129,7 +2130,7 @@ function liveStop() {
   S.liveAt = 0;
   renderLiveCtl();
   renderRoute();
-  toast('המעקב החי הופסק — מי שיש לו את הקישור לא רואה יותר את המסלול');
+  if (!quiet) toast('המעקב החי הופסק — מי שיש לו את הקישור לא רואה יותר את המסלול');
 }
 function liveIndHtml() {
   if (!liveOn()) return '';
@@ -2398,14 +2399,14 @@ function renderRoute() {
   let h = '';
   if (nextI < 0) {
     h += `<div id="next"><h3>כל העצירות בוצעו</h3><div class="bar"><i style="width:100%"></i></div>
-      <div class="row" style="margin-top:12px">${endP ? `<a class="btn b1" href="${esc(waze(endP))}" target="_blank" rel="noopener">וויז: ${esc(endP.name)}</a>` : ''}<button type="button" class="b3" data-act="new">חדש</button></div></div>`;
+      <div class="row" style="margin-top:12px">${endP ? `<a class="btn b1" href="${esc(waze(endP))}" target="_blank" rel="noopener">וויז: ${esc(endP.name)}</a>` : ''}<button type="button" class="b1 finb" data-act="finish">🏁 סיום</button><button type="button" class="b3" data-act="new">חדש</button></div></div>`;
   } else {
     const s = st[nextI];
     const dd = route.det[s.id];
     h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${payTxt(dd) ? `<div class="collect">לגבות: ${esc(payTxt(dd))}</div>` : ''}${dd && dd.note ? `<p class="nt">📝 ${esc(dd.note)}</p>` : ''}${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}${tl.rt ? `<div class="k">${nextI > 0 || route.startPt ? `נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? `${nextI > 0 || route.startPt ? ' · ' : ''}${winTxt(s)}` : ''}</div>` : `<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>`}${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
       ${rtLine(s, nextI, tl)}
       <div class="bar"><i style="width:${Math.round(doneN / st.length * 100)}%"></i></div><div class="k">${doneN} בוצעו</div>
-      <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button></div>${extraBtns(s.id, true) ? `<div class="row nxx" style="margin-top:8px">${extraBtns(s.id, true)}</div>` : ''}</div>`;
+      <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button>${nextI === st.length - 1 ? '<button type="button" class="b1 finb" data-act="finish">🏁 סיום</button>' : ''}</div>${extraBtns(s.id, true) ? `<div class="row nxx" style="margin-top:8px">${extraBtns(s.id, true)}</div>` : ''}</div>`;
     const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
     if (endP) rem.push({ lat: endP.lat, lng: endP.lng, label: 'סיום' });
     const ch = chunks(rem, 9);
@@ -2719,7 +2720,7 @@ function resetForm() {
   coordMsg();
   updForm();
 }
-function editPlace(id) {
+function editPlace(id, noFocus) {
   if (DEMO) { demoNo(); return; }
   const p = places.get(id);
   if (!p) return;
@@ -2742,7 +2743,7 @@ function editPlace(id) {
   coordMsg();
   updForm();
   openAdd();
-  $('#fName').focus();
+  if (!noFocus) $('#fName').focus();
 }
 
 /* ---------- list matching (pasted text or photo) ---------- */
@@ -2981,6 +2982,23 @@ function checkResume() {
   $('#resBody').innerHTML = `<p>${st.length} עצירות${done ? ` · בוצעו ${done}` : ''}${when ? ` · חושב ${when}` : ''}</p>`
     + (next ? `<p class="mute">הבאה בתור: <b>${esc(next.name)}</b></p>` : '<p class="mute">כל העצירות כבר בוצעו.</p>');
   $('#resumeSheet').hidden = false;
+}
+// "סיום" at the last stop: the last stop is done, the route closes (the tile and its window go away)
+function finishRoute() {
+  const old = clone(route), oldMatch = S.match;
+  const lv = liveSt(); if (lv && lv.on) liveStop(true);
+  S.ordList = null;
+  const hm = lsGet(DEPK);
+  route = normRoute({ start: route.start, end: route.end, depAt: hm ? nextAt(hm) : 0 });
+  S.match = null;
+  $('#qR').value = '';
+  S.areaR = '';
+  pmsg('');
+  saveRoute();
+  renderAll();
+  renderMatch();
+  $('#runBox').open = false;
+  toast('🏁 המסלול הסתיים — יום טוב!', 'בטל', () => { route = normRoute(old); S.match = oldMatch; saveRoute(); renderAll(); renderMatch(); $('#runBox').open = true; });
 }
 function resetDay() {
   const old = clone(route), oldMatch = S.match;
@@ -3620,7 +3638,7 @@ document.addEventListener('click', e => {
   else if (d.go) show(d.go);
   else if (d.edit) editPlace(d.edit);
   else if (d.rm) removeStop(d.rm);
-  else if (d.dupedit) { $('#dupSheet').hidden = true; S.returnTo = null; updRet(); editPlace(d.dupedit); }
+  else if (d.dupedit) { $('#dupSheet').hidden = true; S.returnTo = null; updRet(); editPlace(d.dupedit, true); }
   else if (d.dupuse) { $('#dupSheet').hidden = true; useExisting(d.dupuse); }
   else if (d.mv) {
     const [i, dir] = d.mv.split(':').map(Number), L = S.ordList, j = i + dir;
@@ -3731,6 +3749,7 @@ document.addEventListener('click', e => {
     saveRoute();
     renderRoute();
   } else if (d.act === 'new') resetDay();
+  else if (d.act === 'finish') finishRoute();
 });
 $('#addList').addEventListener('change', e => {
   const id = e.target.dataset.aid;
@@ -3906,6 +3925,7 @@ $('#qP').oninput = renderPlaces;
 $('#fCoord').oninput = coordMsg;
 $('#fCancel').onclick = () => { resetForm(); closeAdd(); };
 function openDup(L, atSave) {
+  const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); // the keyboard closes: only the question is on the screen
   S.dupIds = L.map(x => x.p.id);
   S.dupAtSave = atSave !== false;
   const one = L.length === 1, add = canAdd() || S.editId;
@@ -3986,7 +4006,7 @@ $('#gpsBtn').onclick = async () => {
     S.gpsAcc = Math.round(g.acc);
     coordMsg();
     $('#gpsMsg').textContent = `דיוק: כ-${S.gpsAcc} מטר${g.acc > 50 ? ' — נמוך, כדאי לנסות שוב בעוד רגע' : ''}`;
-    $('#fName').focus();
+    if ($('#dupSheet').hidden) $('#fName').focus(); // the place is already saved: the question first, no keyboard
   } catch (err) { $('#gpsMsg').textContent = err.message; }
   finally { b.disabled = false; b.textContent = 'המיקום שלי עכשיו'; }
 };
