@@ -1,5 +1,5 @@
 // Network first, saved copy when there is no reception.
-const C = 'maslul-v36';
+const C = 'maslul-v37';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const fonts = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com' || u.hostname === 'cdnjs.cloudflare.com'; // fonts and the map library
   if (u.origin !== location.origin && !fonts) return;
   e.respondWith(
-    fetch(r).then(res => {
+    fetch(r, u.origin === location.origin ? { cache: 'no-cache' } : undefined).then(res => { // check with the site every time, never a stale copy
       if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); }
       return res;
     }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
