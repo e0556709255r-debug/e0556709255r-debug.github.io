@@ -248,15 +248,15 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
 #fNear.ok{border-inline-start-color:#22a052}
 #fNear .nearNew{width:100%;margin-top:10px}
-/* a clear white window in the middle of the screen */
+/* a clear window in the middle of the screen, light or dark like the phone */
 .dlg{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
 .dlg[hidden]{display:none}
-.dlgBox{color-scheme:light;background:#fff;color:#16191e;border-radius:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;padding:22px 18px 16px;box-shadow:0 18px 50px #0008;text-align:center}
+.dlgBox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;padding:22px 18px 16px;box-shadow:0 18px 50px #0008;text-align:center}
 .dlgBox h3{margin:6px 0 6px;font-size:22px}.dlgBox .ic{font-size:40px;line-height:1}
-.dlgBox p{margin:0 0 12px;color:#3d4450}
-.dlgBox .dup{background:#f2f3f5;border-radius:14px;padding:12px;margin:0 0 10px;text-align:start}
+.dlgBox p{margin:0 0 12px;color:var(--mute)}
+.dlgBox .dup{background:var(--card);border-radius:14px;padding:12px;margin:0 0 10px;text-align:start}
 .dlgBox .dup b{font-size:18px}.dlgBox .dup .row{margin-top:10px;gap:8px}.dlgBox .dup .row button{flex:1}
-.dlgBox .big{width:100%;margin-top:6px}.dlgBox .cancel{width:100%;margin-top:8px;background:transparent;border:0;color:#5b6370;font-weight:700}
+.dlgBox .big{width:100%;margin-top:6px}.dlgBox .cancel{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mute);font-weight:700}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
 .ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
 #ordHint{margin:8px 0 0;font-size:14px}
@@ -2790,7 +2790,6 @@ document.addEventListener('click', e => {
   else if (d.act === 'whClose') $('#whSheet').hidden = true;
   else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
   else if (d.act === 'inLoad') loadIncoming();
-  else if (d.act === 'dupClose') $('#dupSheet').hidden = true;
   else if (d.act === 'share') openShare();
   else if (d.act === 'shareClose') $('#shareSheet').hidden = true;
   else if (d.act === 'shRoute') { $('#shareSheet').hidden = true; shareOut(routeShareText()); }
@@ -2803,6 +2802,15 @@ document.addEventListener('click', e => {
     S.dupIds.forEach(id => S.nearOkIds.add(id));
     if (S.dupAtSave) $('#form').requestSubmit ? $('#form').requestSubmit() : $('#form').onsubmit(new Event('submit'));
     else { coordMsg(); if (!$('#fName').value.trim()) $('#fName').focus(); }
+  }
+  else if (d.act === 'dupClose') {
+    $('#dupSheet').hidden = true;
+    const old = S.editId && places.get(S.editId);
+    $('#fCoord').value = old ? (+old.lat).toFixed(6) + ', ' + (+old.lng).toFixed(6) : '';
+    S.gpsAcc = null;
+    $('#gpsMsg').textContent = '';
+    S.dupShown = '';
+    coordMsg();
   }
   else if (d.act === 'dupShow') { const L = nearForForm(coordCheck()); if (L.length) openDup(L, false); }
   else if (d.act === 'nearNew') {
