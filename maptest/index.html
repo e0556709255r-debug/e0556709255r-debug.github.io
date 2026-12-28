@@ -1,0 +1,42 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>maptest</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>html,body{margin:0;height:100%;font-family:Arial}#m{position:absolute;inset:0}
+.mk{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #262a31;display:grid;place-items:center;font:800 14px/1 Arial,sans-serif;color:#16191e;box-sizing:border-box}
+.wz .mk{--pc:#1a6fb0;position:relative;top:-25px;border-width:3px;border-color:var(--pc);color:#123553;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.wz .mk::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;border:7px solid transparent;border-top:11px solid var(--pc);border-bottom:0}
+.wz .mk.nx{--pc:#0b5c9e;background:#3ec1f3;color:#05263d;transform:scale(1.2);transform-origin:50% 42px}
+.wz .mk.dn{--pc:#8d97a3;background:#c3cad2;color:#fff}
+.wz .mk.sq{--pc:#178a4b;background:#2fc072;color:#fff}
+.wz .mk.fin{--pc:#262a31;background:#3a414d;color:#fff}
+.wzme{width:30px;height:30px;border-radius:50%;background:#3ec1f3;border:3px solid #fff;box-shadow:0 0 0 2px #1a6fb0,0 2px 6px rgba(0,0,0,.4);display:grid;place-items:center;box-sizing:border-box}
+.wzme svg{width:16px;height:16px}
+#msg{position:absolute;z-index:1000;top:4px;left:4px;background:#fff;padding:4px;font-size:12px;direction:ltr}
+</style></head><body class="wz"><div id="m"></div><div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.js"></script>
+<script src="wzstyle.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const dark = q.get('dark') === '1';
+const G = { ofm: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', pm: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf' };
+maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true);
+const m = L.map('m', { zoomControl: false }).setView([+(q.get('lat') || 31.7835), +(q.get('lng') || 35.2075)], +(q.get('z') || 15));
+const gl = L.maplibreGL({ style: wzStyle(dark, G[q.get('g') || 'ofm']), attributionControl: false, interactive: false }).addTo(m);
+const pts = [[31.7880, 35.2020], [31.7862, 35.2071], [31.7838, 35.2109], [31.7805, 35.2084], [31.7810, 35.2030]];
+L.polyline(pts, { color: '#1a6fb0', weight: 11, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(m);
+L.polyline(pts, { color: '#3ec1f3', weight: 7, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(m);
+const ic = (c, h) => L.divIcon({ className: '', html: `<div class="mk ${c}">${h}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+L.marker(pts[0], { icon: ic('sq', 'יצ') }).addTo(m);
+L.marker(pts[1], { icon: ic('dn', '✓') }).addTo(m);
+L.marker(pts[2], { icon: ic('nx', '2') }).addTo(m);
+L.marker(pts[3], { icon: ic('', '3') }).addTo(m);
+L.marker(pts[4], { icon: ic('fin', '🏁') }).addTo(m);
+L.marker([31.7850, 35.2090], { icon: L.divIcon({ className: '', html: '<div class="wzme"><svg viewBox="0 0 24 24"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z" fill="#fff"/></svg></div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(m);
+pts.forEach(p => L.circleMarker(p, { radius: 2, color: 'red' }).addTo(m));
+const map = gl.getMaplibreMap();
+map.on('error', e => { document.getElementById('msg').textContent += ' ERR ' + (e.error && e.error.message); });
+map.on('idle', () => { document.getElementById('msg').textContent += ' idle'; });
+</script></body></html>
