@@ -115,17 +115,16 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <main class="wrap">
 <section id="vRoute">
-  <div class="sec-h"><h2>ראשי</h2><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
+  <div class="sec-h"><h2>ראשי</h2></div>
   <div class="side">
   <button type="button" id="inboxBar" class="inbar" data-act="inboxOpen" hidden></button>
   <div class="tiles">
+    <button type="button" class="tile trun" data-open="runBox" hidden><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z"/></svg><i class="live"></i></span><b>מסלול פעיל</b><span class="ts" id="tileRs"></span></button>
     <button type="button" class="tile" data-open="planBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><b id="tile1">נקודות להיום</b><span class="ts" id="tile1s">בחירה, צילום רשימה וחישוב</span></button>
     <button type="button" class="tile" data-open="whBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><b>תכנון מסלול</b><span class="ts" id="tile2s">לשליחה לנהג או להדפסה</span></button>
     <button type="button" class="tile tadd" data-act="addPlace"><span class="ti"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>הוספת מיקום</b><span class="ts">נקודה חדשה לרשימה</span></button>
   </div>
   </div>
-  <div id="routeOut"><p class="empty">טוען…</p></div>
-  <div id="dkMap" class="dkmap" hidden></div>
 
   <details id="planBox" class="card plan">
     <summary id="planSum0"><span id="planSum">נקודות להיום</span><button type="button" class="xbtn" data-close="planBox" aria-label="סגור" title="סגור">×</button></summary>
@@ -206,6 +205,14 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   </div>
 
 </section>
+<details id="runBox" class="card plan">
+  <summary id="runSum0"><span>מסלול פעיל</span><button type="button" class="xbtn" data-close="runBox" aria-label="סגור" title="סגור">×</button></summary>
+  <div class="runIn">
+  <div class="runH"><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
+  <div id="routeOut"><p class="empty">טוען…</p></div>
+  <div id="dkMap" class="dkmap" hidden></div>
+  </div>
+</details>
 <details id="addBox" class="card plan">
   <summary id="addSum0"><span id="addSum">הוספת מיקום</span><button type="button" class="xbtn" data-close="addBox" aria-label="סגור" title="סגור">×</button></summary>
   <div class="frmcol">
@@ -292,7 +299,11 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:138px;padding:16px;border-radius:18px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);text-align:start;font-weight:400}
 .tile .ti{width:54px;height:54px;border-radius:14px;background:var(--yel);color:#16191e;display:grid;place-items:center}
-.tile:nth-child(2) .ti{background:var(--btn);color:#fff}
+.tile[data-open=whBox] .ti{background:var(--btn);color:#fff}
+.tile.trun{border-color:#1a6fb0;border-width:2px}
+.tile.trun .ti{background:#1a6fb0;color:#fff;position:relative}
+.tile.trun .live{position:absolute;top:-4px;inset-inline-end:-4px;width:14px;height:14px;border-radius:50%;background:#2fc072;border:2px solid var(--card)}
+.runH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}.runH:empty{display:none}
 .tile.tadd .ti{background:#0f7a4a;color:#fff}
 #addBox #fTitle{display:none}
 #addBox[open] #form{margin-top:12px}
@@ -344,13 +355,8 @@ body.ovl{overflow:hidden}
 .desk #nav #setBtn{width:52px;padding:0}
 .desk button:not(:disabled):hover{filter:brightness(1.06)}
 .desk .tile:hover{border-color:var(--yel)}
-.desk #vRoute:not([hidden]){display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-areas:"head head" "side list";column-gap:32px;align-items:start}
-.desk #vRoute>.sec-h{grid-area:head}
-.desk #vRoute>.side{grid-area:side;position:sticky;top:calc(var(--hdr,90px) + 16px)}
-.desk #vRoute>#routeOut{grid-area:list;min-width:0}
-.desk .tiles{grid-template-columns:1fr;gap:14px}
-.desk .tile{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap;padding:18px;column-gap:14px}
-.desk .tile b{margin:0;flex:1}.desk .tile .ts{flex-basis:100%;padding-inline-start:68px;margin-top:-18px}
+.desk .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.desk .tile{min-height:170px;padding:20px}
 .desk #vPlaces:not([hidden]){display:block;max-width:900px;margin:0 auto}
 .desk #vPlaces>.sec-h{grid-area:head}
 .desk .frmcol{grid-area:form;position:sticky;top:calc(var(--hdr,90px) + 16px);max-height:calc(100vh - var(--hdr,90px) - 32px);overflow-y:auto}
@@ -404,9 +410,12 @@ body.ovl{overflow:hidden}
 /* a clear window in the middle of the screen, light or dark like the phone */
 /* maps: the route beside the list on a computer; the planning order */
 .dkmap{display:none}
-.desk #vRoute.hasmap:not([hidden]){grid-template-columns:420px minmax(0,1fr);grid-template-areas:"head head" "side map" "list map"}
-.desk #vRoute.hasmap>.side{position:static}
-.desk #vRoute.hasmap>#dkMap:not([hidden]){display:block;grid-area:map;align-self:start;position:sticky;top:calc(var(--hdr,90px) + 16px);height:calc(100vh - var(--hdr,90px) - 32px);border-radius:18px;overflow:hidden;z-index:1;direction:ltr;background:#e9e5dc}
+.desk #runBox[open]{inset:0;border-radius:0;box-shadow:none;padding:0 20px;overflow:hidden}
+.desk #runBox[open]>summary{margin:0 -20px;padding:10px 20px;border-radius:0}
+.desk #runBox[open] .runIn{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr);column-gap:20px;height:calc(100vh - 66px);padding-bottom:16px}
+.desk #runBox[open] .runH{grid-column:1;grid-row:1}
+.desk #runBox[open] #routeOut{grid-column:1;grid-row:2;overflow-y:auto;min-height:0;padding-inline-end:6px}
+.desk #runBox[open] #dkMap:not([hidden]){display:block;grid-column:2;grid-row:1/3;margin-top:14px;border-radius:18px;overflow:hidden;direction:ltr;background:#e9e5dc;min-height:0}
 #whMapWrap{position:relative;margin:8px 0;display:flex;flex-direction:column}
 #whMap{height:calc(100dvh - 480px);min-height:260px;border-radius:14px;overflow:hidden;direction:ltr;background:#e9e5dc}
 .mapnote{margin:0 0 6px;text-align:center;color:var(--ink);font-size:15px;font-weight:700;line-height:1.3}
@@ -1640,7 +1649,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-open]');
   if (t) { const d = $('#' + t.dataset.open); if (d) { show('route'); d.open = true; } }
 });
-['planBox', 'whBox', 'addBox'].forEach(id => {
+['planBox', 'whBox', 'addBox', 'runBox'].forEach(id => {
   const d = $('#' + id);
   d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); if (e.target.closest('[data-close]')) d.open = false; });
   d.addEventListener('toggle', () => {
@@ -1878,7 +1887,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 45;
+const APP_VER = 46;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2368,12 +2377,16 @@ function renderRoute() {
   $('#tile1s').textContent = st.length ? `${st.length} עצירות במסלול` : route.sel.length ? `נבחרו ${route.sel.length} — לחץ לחישוב` : 'בחירה, צילום רשימה וחישוב';
   if (!st.length) {
     $('#rMeta').textContent = '';
+    $('.tile.trun').hidden = true;
+    if ($('#runBox').open) $('#runBox').open = false;
     renderEta();
     out.innerHTML = !S.rLoaded ? '<p class="empty">טוען…</p>' : '';
     return;
   }
   const doneN = st.filter(s => route.done[s.id]).length;
   const nextI = st.findIndex(s => !route.done[s.id]);
+  $('.tile.trun').hidden = false;
+  $('#tileRs').textContent = nextI < 0 ? 'כל העצירות בוצעו' : `הבאה: ${st[nextI].name} · ${doneN}/${st.length}`;
   ensurePlan();
   const tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
   const km = st.reduce((a, s) => a + (s.km || 0), 0) + (route.retLeg && route.retLeg.km || 0);
@@ -2614,7 +2627,7 @@ async function calc() {
     if (timeline().late.some(x => x > 60000)) toast('אי אפשר להגיע לכל הנקודות בזמן — האיחורים מסומנים באדום');
     $('#planBox').open = false;
     renderAll();
-    window.scrollTo(0, 0);
+    $('#runBox').open = true;
   } catch (e) { toast(e.message || 'החישוב נכשל'); }
   finally { updSel(); }
 }
@@ -2683,6 +2696,7 @@ function renderWin() {
 // the window for adding a place (and for editing one from the points list)
 function openAdd() { const d = $('#addBox'); if (!d.open) d.open = true; d.scrollTop = 0; }
 function closeAdd() { const d = $('#addBox'); if (d.open) d.open = false; }
+$('#runBox').addEventListener('toggle', () => { deskMapSoon(); });
 $('#addBox').addEventListener('toggle', () => { if (!$('#addBox').open) { S.returnTo = null; updRet(); resetForm(); } });
 function resetForm() {
   S.editId = null;
@@ -3541,11 +3555,10 @@ restyleMaps();
 var dkMap = null, dkLayers = null, dkSig = '', dkT = 0;
 function deskMapSoon() { clearTimeout(dkT); dkT = setTimeout(drawDeskMap, 250); }
 async function drawDeskMap() {
-  const on = document.documentElement.classList.contains('desk') && route.stops.length > 0 && S.view === 'route';
-  $('#vRoute').classList.toggle('hasmap', on);
+  const on = document.documentElement.classList.contains('desk') && route.stops.length > 0 && $('#runBox').open;
   $('#dkMap').hidden = !on;
   if (!on) return;
-  try { await loadLeaflet(); } catch (e) { $('#dkMap').hidden = true; $('#vRoute').classList.remove('hasmap'); return; }
+  try { await loadLeaflet(); } catch (e) { $('#dkMap').hidden = true; return; }
   if (!dkMap) dkMap = newMap('dkMap');
   dkMap.invalidateSize();
   const sig = [route.startPt && route.startPt.lat, ...route.stops.map(x => x.id), route.endPt && route.endPt.lat].join();
@@ -3635,7 +3648,7 @@ document.addEventListener('click', e => {
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
   else if (d.act === 'whOpen') { show('route'); $('#whBox').open = true; }
-  else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); }
+  else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); if (route.stops.length) $('#runBox').open = true; }
   else if (d.act === 'resNew') { $('#resumeSheet').hidden = true; show('route'); resetDay(); }
   else if (d.act === 'whResGo') $('#whResSheet').hidden = true;
   else if (d.act === 'whResNew') { $('#whResSheet').hidden = true; whReset('התחלת תכנון חדש'); }
