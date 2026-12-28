@@ -112,15 +112,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <main class="wrap">
 <section id="vRoute">
-  <div class="sec-h"><h2>מסלול היום</h2><button type="button" class="b3 sm whb" data-act="whOpen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>תכנון מסלול</button><span class="mute" id="rMeta"></span></div>
+  <div class="sec-h"><h2>מסלול היום</h2><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
   <button type="button" id="inboxBar" class="inbar" data-act="inboxOpen" hidden></button>
-  <div class="depbar">
-    <label for="depIn">שעת יציאה</label>
-    <input type="time" id="depIn">
-    <span id="depDay" class="mute"></span>
-    <button type="button" class="sqb2 b3" id="bellBtn" aria-pressed="false" aria-label="התראה בשעת היציאה" title="התראה בשעת היציאה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
-    <span id="etaEnd" class="eta"></span>
-  </div>
   <div id="routeOut"><p class="empty">טוען…</p></div>
 
   <details id="planBox" class="card plan">
@@ -129,6 +122,12 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
       <label class="sqb b1" for="photoIn" id="photoLbl" role="button" tabindex="0" aria-label="צילום רשימה" title="צילום רשימה"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></label>
       <input type="file" id="photoIn" accept="image/*" multiple hidden>
       <button type="button" class="b3" data-act="new">חדש</button>
+    </div>
+    <div class="depbar" style="margin-top:6px">
+      <label for="depIn">שעת יציאה</label>
+      <input type="time" id="depIn">
+      <span id="depDay" class="mute"></span>
+      <button type="button" class="sqb2 b3" id="bellBtn" aria-pressed="false" aria-label="התראה בשעת היציאה" title="התראה בשעת היציאה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
     </div>
     <p class="mute" id="photoMsg" hidden></p>
     <div id="matchOut"></div>
@@ -139,6 +138,31 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <div class="endrow" style="margin-top:14px"><span class="lbl">יציאה</span><div class="chips" id="startChips"></div></div>
     <div class="endrow"><span class="lbl">סיום</span><div class="chips" id="endChips"></div></div>
     <button type="button" class="b1 big" id="calcBtn">חשב מסלול</button>
+  </details>
+  <details id="whBox" class="card plan">
+    <summary id="whSum0">תכנון מסלול</summary>
+  <div class="whTop">
+  <p class="mute" style="margin:8px 0 0">מסמנים נקודות, כמויות ותשלום, ושולחים לנהג — באפליקציה או בוואטסאפ — או מדפיסים דף יציאה.</p>
+  <span class="lbl2">נקודות</span>
+  <div class="chips" id="areaW"></div>
+  <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="whClear" style="flex:none">נקה הכל</button></div>
+  </div>
+  <div id="whList"></div>
+  <div class="whBot">
+    <p id="whSum"></p>
+    <input id="whNote" placeholder="הערה לנהג (לא חובה)" autocomplete="off" aria-label="הערה לנהג">
+    <div id="whAppBox">
+      <span class="lbl2">שליחה לנהג באפליקציה</span>
+      <div class="chips" id="whToChips"></div>
+      <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="whTo" inputmode="numeric" dir="ltr" maxlength="6" placeholder="המזהה של הנהג" autocomplete="off" aria-label="המזהה של הנהג" style="flex:1;min-width:0"><button type="button" class="b1" id="whApp" style="flex:none" disabled>שלח לנהג</button></div>
+      <p class="mute" id="whToMsg"></p>
+    </div>
+    <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><button type="button" class="b2" id="whPrint" style="flex:1" disabled>🖨 הדפס דף יציאה</button><button type="button" class="b3" id="whWaBtn" style="flex:none" aria-expanded="false">וואטסאפ</button></div>
+    <div id="whWa" hidden>
+      <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="הטלפון של הנהג (לא חובה)" autocomplete="off" aria-label="הטלפון של הנהג" style="margin-top:8px">
+      <div class="duo" style="margin-top:8px"><button type="button" class="b2" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
+    </div>
+  </div>
   </details>
 </section>
 
@@ -233,6 +257,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .plan>.tools .sqb{width:46px;height:46px;border-radius:12px}.plan>.tools .sqb svg{width:24px;height:24px}
 .plan>.tools .b3{min-height:46px;padding:0 16px}
 #planSum{min-height:46px;display:flex;align-items:center}
+.xbtn{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#e02424;color:#fff;border:0;font-size:30px;line-height:1;font-weight:400;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
+.xbtn:active{background:#b91c1c}
+.plan>summary{list-style:none}.plan>summary::-webkit-details-marker{display:none}
+.plan:not([open])>summary::after{content:'';margin-inline-start:auto;width:11px;height:11px;border:solid var(--mute);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);flex:none}
 .srow{display:flex;gap:8px;margin-top:14px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0}
 #areaSel{width:auto;max-width:42%;flex:none;margin:0}
 .selrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:700}
@@ -243,7 +271,15 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #instBox .ic{display:inline-flex;vertical-align:middle;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:0 2px}
 .whb{display:inline-flex;align-items:center;gap:6px}
 #rMeta{flex-basis:100%}
-#whSheet .lbl2{font-weight:700;margin:14px 0 6px;display:block}
+/* planning: the top and bottom panels stay on screen, the list moves between them */
+#whBox[open]{padding-bottom:0}
+.whTop{position:sticky;top:var(--hdr,0px);z-index:4;background:var(--card);margin:0 -16px;padding:2px 16px 10px;border-bottom:1px solid var(--line)}
+.whBot{position:sticky;bottom:var(--navh,72px);z-index:4;background:var(--card);margin:6px -16px 0;padding:8px 16px 12px;border-top:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 -8px 14px -8px #0003}
+.whBot #whSum{margin:0 0 6px;font-weight:700}.whBot #whSum:empty{display:none}
+.whBot .lbl2{margin:8px 0 4px!important;font-size:15px}
+.whBot #whToMsg{margin:4px 0 0}.whBot #whToMsg:empty{display:none}
+.whBot #whToChips:empty{display:none}.whBot #whToChips{margin-bottom:6px}
+#whBox .lbl2{font-weight:700;margin:14px 0 6px;display:block}
 #whSum{margin:10px 0 0;font-weight:700}
 #inBody li{padding:4px 0}
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
@@ -315,7 +351,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 </style>
 <div id="mapSheet" hidden>
   <div id="mapBox"></div>
-  <div class="maptop"><button type="button" class="b3" data-act="mapClose" style="background:var(--bg)">סגור</button><a class="btn b1" id="mapG" target="_blank" rel="noopener">גוגל מפות</a></div>
+  <div class="maptop"><a class="btn b1" id="mapG" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="xbtn" data-act="mapClose" aria-label="סגור" title="סגור">×</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="addSheet" class="sheet" hidden>
@@ -344,31 +380,6 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div id="resBody"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="resGo">המשך במסלול</button><button type="button" class="b3 big" data-act="resNew">מסלול חדש</button></div>
 </div>
-<div id="whSheet" class="sheet" hidden>
-  <div class="row" style="justify-content:space-between"><b style="font-size:20px">תכנון מסלול לנהג</b><button type="button" class="b3 sm" data-act="whClose">סגור</button></div>
-  <p class="mute" style="margin:8px 0 0">מסמנים נקודות וכמויות, ושולחים לנהג בוואטסאפ. כשהנהג לוחץ על הקישור, הנקודות מסומנות אצלו באפליקציה.</p>
-  <span class="lbl2">נקודות</span>
-  <div class="chips" id="areaW"></div>
-  <input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
-  <div class="row" style="margin-top:8px;justify-content:flex-end"><button type="button" class="b3 sm" id="whClear">נקה הכל</button></div>
-  <div id="whList"></div>
-  <label class="lbl2" for="whNote">הערה לנהג</label>
-  <input id="whNote" placeholder="לא חובה" autocomplete="off">
-  <p id="whSum"></p>
-  <div id="whAppBox">
-    <span class="lbl2">שליחה לנהג באפליקציה</span>
-    <div class="chips" id="whToChips"></div>
-    <input id="whTo" inputmode="numeric" dir="ltr" maxlength="6" placeholder="המזהה של הנהג — 6 ספרות" autocomplete="off" aria-label="המזהה של הנהג">
-    <p class="mute" id="whToMsg" style="margin:4px 0 0"></p>
-    <button type="button" class="b1" id="whApp" style="width:100%;margin-top:8px" disabled>שלח לנהג באפליקציה</button>
-  </div>
-  <details style="margin-top:10px"><summary class="mute">או בוואטסאפ</summary>
-    <label class="lbl2" for="whPhone">הטלפון של הנהג</label>
-    <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="לא חובה — בלי מספר, תבחר איש קשר בוואטסאפ" autocomplete="off">
-    <div class="duo" style="margin-top:10px"><button type="button" class="b2" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
-  </details>
-  <button type="button" class="b2" id="whPrint" style="width:100%;margin-top:8px" disabled>🖨 הדפס דף יציאה</button>
-</div>
 <div id="inSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px" id="inTitle">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose" id="inCloseBtn">ביטול</button></div>
   <div id="inBody"></div>
@@ -388,7 +399,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div id="pkList"></div>
 </div>
 <div id="setSheet" class="sheet" hidden>
-  <div class="row" style="justify-content:space-between"><b style="font-size:20px">הגדרות</b><button type="button" class="b3 sm" data-act="setClose">סגור</button></div>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px">הגדרות</b><button type="button" class="xbtn" data-act="setClose" aria-label="סגור" title="סגור">×</button></div>
   <div id="instBox" hidden>
     <h4>התקנה על המכשיר</h4>
     <div id="instBody"></div>
@@ -1158,7 +1169,7 @@ function renderAll() {
   renderRoute();
   if (!S.viewSet && S.pLoaded && S.rLoaded) {
     S.viewSet = true;
-    $('#planBox').open = !route.stops.length;
+    $('#planBox').open = false; // closed at first: cleaner; he opens it to plan
     show(places.size ? 'route' : 'places');
     setTimeout(fixAreas, 1500);
     if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); }
@@ -1326,8 +1337,18 @@ function openWh() {
   $('#whPhone').value = lsGet(WAPH) || '';
   $('#qW').value = '';
   renderWh();
-  $('#whSheet').hidden = false;
 }
+$('#whBox').addEventListener('toggle', () => { if ($('#whBox').open) openWh(); });
+$('#whWaBtn').onclick = () => { const o = $('#whWa').hidden; $('#whWa').hidden = !o; $('#whWaBtn').setAttribute('aria-expanded', String(o)); };
+// heights of the top bar and the bottom menu, for the panels that stay on screen
+function setBars() {
+  const r = document.documentElement.style;
+  r.setProperty('--hdr', (document.querySelector('header') || {}).offsetHeight + 'px');
+  r.setProperty('--navh', ($('#nav') || {}).offsetHeight + 'px');
+}
+setBars();
+window.addEventListener('resize', setBars);
+window.addEventListener('load', setBars);
 // short link text for Hebrew: base64 of the UTF-8 bytes, URL-safe
 function b64u(str) { return btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))); }
@@ -1387,7 +1408,7 @@ async function whOrder() {
     return out;
   } catch (e) { return ids; }
 }
-function whOrderSoon() { clearTimeout(whOrdT); whOrdT = setTimeout(() => { if (!$('#whSheet').hidden) whOrder(); }, 1200); }
+function whOrderSoon() { clearTimeout(whOrdT); whOrdT = setTimeout(() => { if ($('#whBox').open) whOrder(); }, 1200); }
 function whPrintHtml(order) {
   const ids = order || whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
   let pop = 0, sum = 0, cash = 0, chk = 0;
@@ -2556,7 +2577,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#whSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#shareSheet').hidden || !$('#liveView').hidden) return;
+  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#shareSheet').hidden || !$('#liveView').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
@@ -2991,7 +3012,7 @@ document.addEventListener('click', e => {
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
-  else if (d.act === 'whOpen') openWh();
+  else if (d.act === 'whOpen') { show('route'); $('#whBox').open = true; $('#whBox').scrollIntoView({ block: 'start' }); }
   else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); }
   else if (d.act === 'resNew') { $('#resumeSheet').hidden = true; show('route'); resetDay(); }
   else if (d.act === 'install') doInstall();
@@ -3000,7 +3021,6 @@ document.addEventListener('click', e => {
     if (navigator.share) navigator.share({ title: 'מסלול חלוקה', url: APP_URL }).catch(() => {});
     else copyText(APP_URL, 'הקישור הועתק');
   }
-  else if (d.act === 'whClose') $('#whSheet').hidden = true;
   else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; if (S.inMsg) { S.inLater.add(S.inMsg.k); S.inMsg = null; renderInboxBar(); setTimeout(inboxNext, 600); } }
   else if (d.act === 'inboxOpen') { const m = (S.inMsgs || [])[0]; if (m && !S.inMsg) { S.inLater.delete(m.k); inboxNext(); } }
   else if (d.act === 'inLoad') { const m = S.inMsg; S.inMsg = null; loadIncoming(); if (m) { inboxAck([m.k]); setTimeout(inboxNext, 1500); } }
