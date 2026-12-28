@@ -215,6 +215,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <style>
 #pickSheet{z-index:31} /* opens over the settings */
 .qty.pay{background:#dff3e4;color:#14532d}
+.dly{display:inline-block;border-radius:99px;padding:0 8px;font-size:13px;font-weight:800;margin-inline-start:6px;background:#fde8e8;color:#9b1c1c}.dly.ok{background:#dff3e4;color:#14532d}
+#next .rt{font-size:16px;margin:6px 0 2px}#next .rt .tm{font-size:19px;font-weight:800;color:var(--yel)}#next .rt .bad{color:#ff8a8a}#next .rt .good{color:#7ee2a8}
 .dnote{font-size:14px;margin-top:2px}
 .qin{width:88px}
 .detb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:800;font-size:17px}
@@ -908,6 +910,8 @@ function normRoute(r) {
     retLeg: r.retLeg && typeof r.retLeg === 'object' ? { ...r.retLeg } : null,
     done: r.done && typeof r.done === 'object' ? { ...r.done } : {},
     doneAt: r.doneAt && typeof r.doneAt === 'object' ? { ...r.doneAt } : {},
+    arrAt: r.arrAt && typeof r.arrAt === 'object' ? { ...r.arrAt } : {}, // when he got to a stop (seen by GPS)
+    plan: r.plan && typeof r.plan === 'object' ? { ...r.plan } : null, planSig: String(r.planSig || ''), // the times as planned, to show how late or early
     mode: r.mode === 'road' ? 'road' : 'air',
     at: +r.at || 0,
     depAt: +r.depAt || 0,
@@ -1119,6 +1123,7 @@ function renderAll() {
     checkResume();
     markSeen();
     setInterval(markSeen, 60000);
+    setTimeout(() => rtTick(true), 1500);
   }
 }
 
@@ -1444,7 +1449,7 @@ function liveData(pos) {
   return {
     v: 1, at: Date.now(), // no home and no departure time: only the stops
 
-    st: st.slice(0, 40).map((x, i) => ({ n: String(x.name).slice(0, 60), la: +(+x.lat).toFixed(5), lo: +(+x.lng).toFixed(5), e: Math.round(tl.arr[i]), d: route.done[x.id] ? route.doneAt[x.id] || 1 : 0, q: route.qty[x.id] || 0 })),
+    st: st.slice(0, 40).map((x, i) => ({ n: String(x.name).slice(0, 60), la: +(+x.lat).toFixed(5), lo: +(+x.lng).toFixed(5), e: Math.round(tl.arr[i]), d: route.done[x.id] ? route.doneAt[x.id] || 1 : 0, q: route.qty[x.id] || 0, ...(tl.rt && !route.done[x.id] && Math.abs(dlyMin(tl.arr[i], x.id)) >= 5 ? { l: dlyMin(tl.arr[i], x.id) } : {}) })),
     ...(pos && Date.now() - pos.t < 20 * 60000 ? { pos } : {})
   };
 }
@@ -1551,7 +1556,7 @@ function renderLive(d) {
   if (d.pos) h += `<a class="btn b3" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${d.pos.la},${d.pos.lo}">📍 המיקום האחרון (${ago(d.pos.t)}) בגוגל מפות</a>`;
   $('#lvHead').innerHTML = h;
   $('#lvList').innerHTML = `<ol class="lvList">${d.s ? `<li><span class="n" style="border-radius:9px">יצ</span><div><b>${esc(d.s)}</b><div class="mute">יציאה${d.dep ? ' ' + hhmm(d.dep) : ''}</div></div></li>` : ''}`
-    + st.map((x, i) => `<li class="${x.d ? 'dn' : i === nx ? 'nx' : ''}"><span class="n">${x.d ? '✓' : i + 1}</span><div><b>${esc(x.n)}</b>${x.q ? ` <span class="qty">פופקורן ${x.q}</span>` : ''}<div class="mute">${x.d ? (x.d > 1 ? `בוצע ב-${hhmm(x.d)}` : 'בוצע') : `הגעה משוערת ~${fmtT(x.e)}`}</div></div></li>`).join('')
+    + st.map((x, i) => `<li class="${x.d ? 'dn' : i === nx ? 'nx' : ''}"><span class="n">${x.d ? '✓' : i + 1}</span><div><b>${esc(x.n)}</b>${x.q ? ` <span class="qty">פופקורן ${x.q}</span>` : ''}<div class="mute">${x.d ? (x.d > 1 ? `בוצע ב-${hhmm(x.d)}` : 'בוצע') : `הגעה משוערת ~${fmtT(x.e)}${x.l ? (x.l > 0 ? ` · <span class="bad">באיחור ${fmtMin(x.l)}</span>` : ` · <span class="good">מקדים ${fmtMin(-x.l)}</span>`) : ''}`}</div></div></li>`).join('')
     + `${d.e ? `<li><span class="n" style="border-radius:9px">🏁</span><div><b>${esc(d.e)}</b><div class="mute">סיום${d.end ? ' ~' + fmtT(d.end) : ''}</div></div></li>` : ''}</ol>`;
   drawLiveMap(d, nx);
 }
@@ -1730,6 +1735,7 @@ function renderRoute() {
   }
   const doneN = st.filter(s => route.done[s.id]).length;
   const nextI = st.findIndex(s => !route.done[s.id]);
+  ensurePlan();
   const tl = timeline(), endP = route.retLeg && route.endPt ? route.endPt : null;
   const km = st.reduce((a, s) => a + (s.km || 0), 0) + (route.retLeg && route.retLeg.km || 0);
   const mins = route.mode === 'road' ? st.reduce((a, s) => a + (s.min || 0), 0) + (route.retLeg && route.retLeg.min || 0) : 0;
@@ -1744,7 +1750,8 @@ function renderRoute() {
   } else {
     const s = st[nextI];
     const dd = route.det[s.id];
-    h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${payTxt(dd) ? `<div class="collect">לגבות: ${esc(payTxt(dd))}</div>` : ''}${dd && dd.note ? `<p class="nt">📝 ${esc(dd.note)}</p>` : ''}${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
+    h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${payTxt(dd) ? `<div class="collect">לגבות: ${esc(payTxt(dd))}</div>` : ''}${dd && dd.note ? `<p class="nt">📝 ${esc(dd.note)}</p>` : ''}${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}${tl.rt ? `<div class="k">${nextI > 0 || route.startPt ? `נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? `${nextI > 0 || route.startPt ? ' · ' : ''}${winTxt(s)}` : ''}</div>` : `<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>`}${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
+      ${rtLine(s, nextI, tl)}
       <div class="bar"><i style="width:${Math.round(doneN / st.length * 100)}%"></i></div><div class="k">${doneN} בוצעו</div>
       <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button></div></div>`;
     const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
@@ -1759,12 +1766,13 @@ function renderRoute() {
   st.forEach((s, i) => {
     const d = !!route.done[s.id];
     const dm = i === 0 && !route.startPt ? null : s.tmin != null ? s.tmin : baseMin(s);
-    const leg = `<span class="tm ltr">~${fmtT(tl.arr[i])}</span>${dm != null ? ` · נסיעה ${fmtMin(dm)}` : ''}${s.km != null ? ` · ${fmtKm(s.km)} ק״מ` : ''}`;
+    const leg = d && route.doneAt[s.id] ? `✓ בוצע ב-<span class="ltr">${hhmm(route.doneAt[s.id])}</span>${route.arrAt[s.id] ? ` · הגעת ב-<span class="ltr">${hhmm(route.arrAt[s.id])}</span>` : ''}`
+      : `<span class="tm ltr">~${fmtT(tl.arr[i])}</span>${tl.rt ? dlyHtml(dlyMin(tl.arr[i], s.id)) : ''}${dm != null ? ` · נסיעה ${fmtMin(dm)}` : ''}${s.km != null ? ` · ${fmtKm(s.km)} ק״מ` : ''}`;
     h += `<li class="${d ? 'dn' : ''}${i === nextI ? ' nx' : ''}"><span class="num">${d ? '✓' : i + 1}</span><div>
       <div class="nm">${esc(s.name)}${stopBadges(route.qty[s.id], route.det[s.id])}</div>${dnoteHtml(route.det[s.id])}${s.note ? `<div class="mute">${esc(s.note)}</div>` : ''}${leg ? `<div class="mute">${leg}</div>` : ''}${d ? '' : tl.late[i] ? `<div class="bad">⚠ איחור של ${fmtMin(tl.late[i] / 60000)} · ${winTxt(s)}</div>` : tl.wait[i] > 60000 ? `<div class="mute">המתנה ${fmtMin(tl.wait[i] / 60000)} · ${winTxt(s)}</div>` : winTxt(s) ? `<div class="mute">${winTxt(s)}</div>` : ''}
       <div class="row acts">${navBtns(s)}<button type="button" class="b3 sm" data-done="${esc(s.id)}">${d ? 'בטל סימון' : 'בוצע'}</button>${d ? '' : `<button type="button" class="b3 sm" data-rm="${esc(s.id)}">הסר</button>`}</div></div></li>`;
   });
-  if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span> · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
+  if (endP) h += `<li><span class="num sq">סיום</span><div><div class="nm">${esc(endP.name)}</div><div class="mute"><span class="tm ltr">~${fmtT(tl.end)}</span>${tl.rt && route.plan && route.plan._end ? dlyHtml(Math.round((tl.end - route.plan._end) / 60000)) : ''} · נסיעה ${fmtMin(route.retLeg.tmin != null ? route.retLeg.tmin : baseMin(route.retLeg))} · ${fmtKm(route.retLeg.km || 0)} ק״מ</div></div></li>`;
   h += '</ol>';
   h += `<div class="row" style="margin:14px 0 4px">${st.length - doneN > 1 ? '<button type="button" class="b3 sm" data-act="ord">שנה סדר</button>' : ''}<button type="button" class="b3 sm" data-act="share">שתף</button><button type="button" class="b3 sm" data-act="copy">העתק</button>${route.startPt ? '' : '<button type="button" class="b3 sm" data-act="rev">הפוך כיוון</button>'}<button type="button" class="b3 sm" data-act="new">חדש</button></div>`;
   h += liveIndHtml();
@@ -2380,23 +2388,88 @@ function rush(ms) {
   return 1.1;
 }
 const baseMin = s => s.min != null ? s.min : s.km != null ? s.km * 1.3 : 0; // road minutes, or air km at about 46 km/h
-function timeline() {
-  const dw = dwellMin() * 60000;
-  let cur = route.depAt || route.at || Date.now();
+/* ---------- real time: once the day is on, the times follow what really happens ----------
+   A stop marked done counts from when it was done; the next one from where he is now (GPS),
+   or from when he got there; without GPS it is never earlier than now. */
+function rtActive() {
+  const st = route.stops, t0 = route.depAt || route.at, now = Date.now();
+  return !!(st.length && t0 && st.some(x => !route.done[x.id]) && now >= t0 - 15 * 60000 && now - t0 < 20 * 3600000);
+}
+function timeline(planned) {
+  const dw = dwellMin() * 60000, now = Date.now();
+  let cur = route.depAt || route.at || now;
   const base = cur, arr = [], wait = [], late = [];
+  const rt = !planned && rtActive(), k = rt ? route.stops.findIndex(x => !route.done[x.id]) : -1;
   route.stops.forEach((s, i) => {
     const lm = (s.tmin != null ? s.tmin : baseMin(s)) * 60000;
-    const a = cur + (i === 0 && !route.startPt ? 0 : lm);
+    let a = cur + (i === 0 && !route.startPt ? 0 : lm);
+    let here = false;
+    if (i === k) {
+      if (route.arrAt[s.id]) { a = route.arrAt[s.id]; here = true; }
+      else if (S.rt && S.rt.mins != null && now - S.rt.t < 6 * 60000) { const g = S.rt.t + S.rt.mins * 60000; a = route.depAt && now < route.depAt && i === 0 ? Math.max(a, g) : g; } // before leaving, not earlier than the plan
+      else a = Math.max(a, now);
+    }
     const op = s.open ? atHM(s.open, base) : 0, cl = s.close ? atHM(s.close, base) : 0;
     arr.push(a);
     wait.push(op && a < op ? op - a : 0);
     late.push(cl && a > cl ? a - cl : 0);
-    cur = route.done[s.id] && route.doneAt[s.id] ? route.doneAt[s.id] : Math.max(a, op) + dw;
+    if (!planned && route.done[s.id] && route.doneAt[s.id]) cur = route.doneAt[s.id];
+    else { cur = Math.max(a, op) + dw; if (here) cur = Math.max(cur, now); } // still there: he leaves no earlier than now
   });
   const L = route.retLeg;
   const end = L && route.endPt ? cur + (L.tmin != null ? L.tmin : baseMin(L)) * 60000 : null;
-  return { arr, wait, late, end, last: cur };
+  return { arr, wait, late, end, last: cur, rt };
 }
+// The plan to compare with: set while planning, kept once the day is on, started again if the stops change on the way.
+function ensurePlan(force) {
+  const sig = route.stops.map(x => x.id).join();
+  const moved = route.stops.some(x => route.done[x.id] || route.arrAt[x.id]); // something really happened on the road
+  if (!force && moved && route.plan && route.planSig === sig) return;
+  const tl = timeline(!moved); // before that: the plan itself; after the stops changed on the way: from now
+  route.plan = Object.fromEntries(route.stops.map((x, i) => [x.id, Math.round(tl.arr[i])]));
+  if (tl.end) route.plan._end = Math.round(tl.end);
+  route.planSig = sig;
+}
+function dlyMin(t, id) { return route.plan && route.plan[id] ? Math.round((t - route.plan[id]) / 60000) : 0; }
+function dlyHtml(m) {
+  if (Math.abs(m) < 5) return '';
+  const t = fmtMin(Math.abs(m)), x = t.match(/^([\d:]+)\s*(.*)$/) || [0, t, ''];
+  return `<span class="dly${m < 0 ? ' ok' : ''}" title="${m > 0 ? 'איחור' : 'הקדמה'} מול התכנון"><bdi dir="ltr">${m > 0 ? '+' : '−'}${x[1]}</bdi> ${x[2]}</span>`;
+}
+var rtBusy = false;
+async function rtTick(force) {
+  if (!rtActive() || document.hidden || rtBusy || S.ordList) return;
+  if (!force && S.rt && Date.now() - S.rt.t < 100000) return;
+  rtBusy = true;
+  try {
+    const s = route.stops.find(x => !route.done[x.id]);
+    let pos = null;
+    if (canGPS) {
+      try {
+        if (!navigator.permissions || (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted')
+          pos = await new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }), () => res(null), { maximumAge: 30000, timeout: 10000, enableHighAccuracy: true }));
+      } catch (e) {}
+    }
+    if (pos) {
+      S.livePos = { la: +pos.lat.toFixed(5), lo: +pos.lng.toFixed(5), a: Math.round(pos.acc), t: Date.now() };
+      const m = hav(pos, s) * 1000;
+      if (m < Math.max(200, Math.min(pos.acc || 0, 400))) { // he is at the stop
+        if (!route.arrAt[s.id]) { route.arrAt[s.id] = Date.now(); saveRoute(); }
+        S.rt = { t: Date.now(), mins: 0, src: 'gps' };
+      } else {
+        let mins = null;
+        const key = mkey();
+        if (key && !embedded) { try { mins = await gLeg(pos, s, Date.now(), key); } catch (e) {} }
+        if (mins == null) mins = hav(pos, s) * 1.3 * rush(Date.now()) * cal();
+        S.rt = { t: Date.now(), mins, src: mins != null && key ? 'google' : 'gps' };
+      }
+    } else S.rt = { t: Date.now(), mins: null, src: 'time' };
+    renderRoute();
+    liveSoon(500);
+  } finally { rtBusy = false; }
+}
+setInterval(() => rtTick(), 2 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => rtTick(true), 800); });
 async function gLeg(a, b, t, key) {
   const body = { origin: { location: { latLng: { latitude: +a.lat, longitude: +a.lng } } }, destination: { location: { latLng: { latitude: +b.lat, longitude: +b.lng } } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE' };
   if (t > Date.now() + 60000) body.departureTime = new Date(t).toISOString();
@@ -2423,8 +2496,8 @@ async function computeEta() {
   const base = t;
   for (const s of st) {
     const est = prev ? baseMin(s) * rush(t) * cal() : 0;
-    legs.push({ from: prev, to: s, t, est });
-    t = Math.max(t + est * 60000, s.open ? atHM(s.open, base) : 0) + dw;
+    legs.push({ from: prev, to: s, t: Math.max(t, Date.now() - 60000), est, past: !!route.done[s.id] && s.tmin != null });
+    t = route.done[s.id] && route.doneAt[s.id] ? route.doneAt[s.id] : Math.max(t + est * 60000, s.open ? atHM(s.open, base) : 0) + dw;
     prev = s;
   }
   if (route.retLeg && route.endPt) legs.push({ from: prev, to: route.endPt, t, est: baseMin(route.retLeg) * rush(t) * cal(), end: true });
@@ -2434,7 +2507,7 @@ async function computeEta() {
     S.etaBusy = true;
     renderEta();
     try {
-      const res = await Promise.all(legs.map(l => l.from ? gLeg(l.from, l.to, l.t, key) : Promise.resolve(0)));
+      const res = await Promise.all(legs.map(l => l.past ? Promise.resolve(l.to.tmin) : l.from ? gLeg(l.from, l.to, l.t, key) : Promise.resolve(0)));
       res.forEach((m, i) => { if (m != null) legs[i].g = m; });
       src = 'google';
     } catch (e) { err = e; }
@@ -2448,13 +2521,14 @@ async function computeEta() {
   legs.forEach(l => { if (l.g != null && l.est > 0) { gs += l.g; es += l.est / cal(); } });
   const ratio = es > 5 ? Math.min(2.5, Math.max(0.8, gs / es)) : 0;
   if (ratio) lsSet(CALK, (lsGet(CALK) ? cal() * 0.6 + ratio * 0.4 : ratio).toFixed(3));
+  ensurePlan();
   saveRoute();
   renderRoute();
   if (err) toast(err.message);
   // late for a time limit by Google's traffic: sort the stops again once, with those times
   const tl = timeline(), rem = route.stops.filter(x => !route.done[x.id]);
   const late = route.stops.some((x, i) => !route.done[x.id] && tl.late[i] > 3 * 60000);
-  if (ratio && late && !route.manual && hasWin(rem) && S.autoFix !== route.at && !S.busy && !S.ordList) {
+  if (ratio && late && !route.manual && hasWin(rem) && S.autoFix !== route.at && !S.busy && !S.ordList && !route.stops.some(x => route.done[x.id]) && !tl.rt) {
     S.autoFix = route.at;
     const before = route.stops.map(x => x.id).join();
     S.busy = true;
@@ -2468,6 +2542,19 @@ async function computeEta() {
 }
 const HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const FLAG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>';
+// the line on the next-stop card: when he will get there, against the plan
+function rtLine(s, i, tl) {
+  if (!tl.rt) return '';
+  const a = tl.arr[i], m = dlyMin(a, s.id), now = Date.now();
+  let h;
+  if (route.arrAt[s.id]) h = `📍 הגעת ב-<span class="tm ltr">${hhmm(route.arrAt[s.id])}</span>`;
+  else h = `⏱ הגעה משוערת <span class="tm ltr">~${fmtT(a)}</span>`;
+  h += Math.abs(m) < 5 ? ' · בזמן' : m > 0 ? ` · <span class="bad">איחור של ${fmtMin(m)}</span>` : ` · <span class="good">מקדים ב-${fmtMin(-m)}</span>`;
+  const src = S.rt && now - S.rt.t < 6 * 60000 ? (S.rt.src === 'time' ? '' : S.rt.src === 'google' ? ' · לפי המיקום והפקקים' : ' · לפי המיקום שלך') : '';
+  const lateN = route.stops.filter((x, j) => j !== i && !route.done[x.id] && tl.late[j] > 0).length;
+  return `<div class="rt">${h}<span class="mute" style="font-size:13px">${src}</span></div>`
+    + (lateN ? `<div class="warn" style="margin:4px 0">⚠ בקצב הזה ${lateN === 1 ? 'עוד נקודה אחת תהיה' : 'עוד ' + lateN + ' נקודות יהיו'} אחרי השעה שלה${canGPS && route.stops.length - route.stops.filter(x => route.done[x.id]).length > 1 ? ' · אפשר "סדר מהמיקום שלי"' : ''}</div>` : '');
+}
 function renderEta() {
   const d = route.depAt;
   if (document.activeElement !== $('#depIn')) $('#depIn').value = d ? hhmm(d) : '';
@@ -2479,7 +2566,8 @@ function renderEta() {
   if (S.etaBusy) { el.textContent = 'מחשב זמנים…'; return; }
   const tl = timeline(), home = route.retLeg && route.endPt;
   const name = home ? route.endPt.name : route.stops[route.stops.length - 1].name;
-  el.innerHTML = (home && endId(route.end) === homeId() ? HOUSE : FLAG) + `<span class="ltr">~${fmtT(home ? tl.end : tl.last)}</span>`;
+  const em = tl.rt && route.plan ? Math.round(((home ? tl.end : tl.last) - (home ? route.plan._end || 0 : 0)) / 60000) : 0;
+  el.innerHTML = (home && endId(route.end) === homeId() ? HOUSE : FLAG) + `<span class="ltr">~${fmtT(home ? tl.end : tl.last)}</span>` + (home && route.plan && route.plan._end ? dlyHtml(em) : '');
   el.title = `${name} · ${route.etaSrc === 'google' ? 'לפי הפקקים של גוגל' : 'הערכה'}`;
 }
 let alarmT = 0;
@@ -2729,9 +2817,11 @@ document.addEventListener('click', e => {
   } else if (d.done) {
     const was = !!route.done[d.done];
     if (was) { delete route.done[d.done]; delete route.doneAt[d.done]; } else { route.done[d.done] = true; route.doneAt[d.done] = Date.now(); }
+    S.rt = null;
     saveRoute();
     renderRoute();
     if (!was) openNavNext(d.done);
+    if (rtActive()) { etaSoon(1500); setTimeout(() => rtTick(true), 2500); }
   } else if (d.a !== undefined) {
     if (b.closest('#areaP')) { S.areaP = d.a; renderPlaces(); } else { S.areaR = d.a; renderPicker(); }
   } else if (d.act === 'reopt') reopt();
