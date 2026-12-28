@@ -113,11 +113,17 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <main class="wrap">
 <section id="vRoute">
   <div class="sec-h"><h2>מסלול היום</h2><span id="etaEnd" class="eta"></span><span class="mute" id="rMeta"></span></div>
+  <div class="side">
   <button type="button" id="inboxBar" class="inbar" data-act="inboxOpen" hidden></button>
+  <div class="tiles">
+    <button type="button" class="tile" data-open="planBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><b id="tile1">נקודות להיום</b><span class="ts" id="tile1s">בחירה, צילום רשימה וחישוב</span></button>
+    <button type="button" class="tile" data-open="whBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><b>תכנון מסלול</b><span class="ts" id="tile2s">לשליחה לנהג או להדפסה</span></button>
+  </div>
+  </div>
   <div id="routeOut"><p class="empty">טוען…</p></div>
 
   <details id="planBox" class="card plan">
-    <summary id="planSum">נקודות להיום</summary>
+    <summary id="planSum0"><span id="planSum">נקודות להיום</span><button type="button" class="xbtn" data-close="planBox" aria-label="סגור" title="סגור">×</button></summary>
     <div class="row tools">
       <label class="sqb b1" for="photoIn" id="photoLbl" role="button" tabindex="0" aria-label="צילום רשימה" title="צילום רשימה"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></label>
       <input type="file" id="photoIn" accept="image/*" multiple hidden>
@@ -140,7 +146,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <button type="button" class="b1 big" id="calcBtn">חשב מסלול</button>
   </details>
   <details id="whBox" class="card plan">
-    <summary id="whSum0">תכנון מסלול</summary>
+    <summary id="whSum0"><span>תכנון מסלול</span><button type="button" class="xbtn" data-close="whBox" aria-label="סגור" title="סגור">×</button></summary>
+  <div class="whIn">
   <div class="whTop">
   <p class="mute" style="margin:8px 0 0">מסמנים נקודות, כמויות ותשלום, ושולחים לנהג — באפליקציה או בוואטסאפ — או מדפיסים דף יציאה.</p>
   <span class="lbl2">נקודות</span>
@@ -162,6 +169,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
       <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="הטלפון של הנהג (לא חובה)" autocomplete="off" aria-label="הטלפון של הנהג" style="margin-top:8px">
       <div class="duo" style="margin-top:8px"><button type="button" class="b2" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
     </div>
+  </div>
   </div>
   </details>
 </section>
@@ -186,6 +194,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <section id="vPlaces" hidden>
   <div class="sec-h"><h2>המקומות שלי</h2><span class="mute" id="pMeta"></span></div>
 
+  <div class="frmcol">
   <form id="form" class="card" novalidate>
     <h3 id="fTitle">מקום חדש</h3>
     <p class="note" id="fRet" hidden></p>
@@ -218,17 +227,24 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     </div>
   </form>
   <p class="note" id="noAdd" hidden>רק בעל הרשימה מוסיף מקומות (עם קוד העריכה בהגדרות). את הבית שלך מגדירים בהגדרות ⚙️.</p>
-
+  </div>
+  <div class="plcol">
   <div class="chips" id="areaP"></div>
   <input id="qP" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off">
   <ul id="plist"><li class="empty">טוען…</li></ul>
+  </div>
 
 </section>
 </main>
 
 <style>
-#toast{position:fixed;z-index:25;inset-inline:16px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#16191e;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #0005}
-#toast button{background:var(--yel);color:#16191e;font-weight:700}
+#toast{position:fixed;z-index:45;inset-inline:16px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#16191e;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #0005;touch-action:pan-y;transition:transform .2s,opacity .2s}
+#toast .tmsg{flex:1;padding-inline-start:4px}
+#toast .tact{background:var(--yel);color:#16191e;font-weight:700;flex:none}
+#toast .tx{flex:none;width:40px;min-height:40px;padding:0;background:transparent;color:#c9ced6;font-size:26px;line-height:1;font-weight:400}
+#toast.drag{transition:none}
+/* the close button and title of a sheet stay at its top while it scrolls */
+.sheet>.row:first-child{position:sticky;top:-16px;z-index:6;background:var(--bg);margin:-16px -16px 8px;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
 .sheet{position:fixed;z-index:30;inset-inline:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--bg);border-top:4px solid var(--yel);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006}
 #sheet textarea{height:42vh;font-size:14px;margin:8px 0}
 #addList,#pkList{max-height:48vh;overflow-y:auto;margin-top:8px;border-top:1px solid var(--line)}
@@ -260,7 +276,24 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .xbtn{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#e02424;color:#fff;border:0;font-size:30px;line-height:1;font-weight:400;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
 .xbtn:active{background:#b91c1c}
 .plan>summary{list-style:none}.plan>summary::-webkit-details-marker{display:none}
-.plan:not([open])>summary::after{content:'';margin-inline-start:auto;width:11px;height:11px;border:solid var(--mute);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);flex:none}
+/* the two tiles on the main page */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:138px;padding:16px;border-radius:18px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);text-align:start;font-weight:400}
+.tile .ti{width:54px;height:54px;border-radius:14px;background:var(--yel);color:#16191e;display:grid;place-items:center}
+.tile:nth-child(2) .ti{background:var(--btn);color:#fff}
+.tile b{font-size:19px;font-weight:800;line-height:1.2;margin-top:4px}
+.tile .ts{font-size:14px;color:var(--mute);line-height:1.3}
+.tile:active{transform:scale(.98)}
+/* each tile opens a window over the app */
+details.plan:not([open]){display:none}
+details.plan[open]{position:fixed;inset:0;z-index:28;margin:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+details.plan[open]>summary{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;height:calc(66px + env(safe-area-inset-top));border-bottom:1px solid var(--line);cursor:default;justify-content:space-between;gap:12px;font-size:22px}
+details.plan[open]>summary>span{min-height:0;font-size:22px;font-weight:800}
+details.plan[open]>.tools{position:static;margin:14px 0 4px;justify-content:flex-start}
+#whBox[open]{padding-bottom:0}
+#whBox[open] .whTop{top:calc(66px + env(safe-area-inset-top))}
+#whBox[open] .whBot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-radius:0}
+body.ovl{overflow:hidden}
 .srow{display:flex;gap:8px;margin-top:14px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0}
 #areaSel{width:auto;max-width:42%;flex:none;margin:0}
 .selrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:700}
@@ -285,6 +318,40 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
 #fNear.ok{border-inline-start-color:#22a052}
 #fNear .nearNew{width:100%;margin-top:10px}
+/* ---------- on a computer: wider, menu at the top, two columns, windows in the middle ---------- */
+.desk body{padding-bottom:32px}
+.desk .wrap{max-width:1180px;padding:0 24px}
+.desk .brand img{width:52px}.desk .bn{height:30px}
+.desk #nav{position:fixed;top:calc(14px + env(safe-area-inset-top));bottom:auto;z-index:16;inset-inline-start:auto;inset-inline-end:max(24px,calc((100vw - 1180px) / 2 + 24px));display:flex;gap:4px;background:transparent;box-shadow:none;width:auto;padding:0}
+.desk #nav button{min-height:46px;border-top:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;padding:0 18px}
+.desk #nav button[aria-current=page]{border-bottom-color:var(--yel);background:#ffffff14}
+.desk #nav #setBtn{width:52px;padding:0}
+.desk button:not(:disabled):hover{filter:brightness(1.06)}
+.desk .tile:hover{border-color:var(--yel)}
+.desk #vRoute:not([hidden]){display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-areas:"head head" "side list";column-gap:32px;align-items:start}
+.desk #vRoute>.sec-h{grid-area:head}
+.desk #vRoute>.side{grid-area:side;position:sticky;top:calc(var(--hdr,90px) + 16px)}
+.desk #vRoute>#routeOut{grid-area:list;min-width:0}
+.desk .tiles{grid-template-columns:1fr;gap:14px}
+.desk .tile{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap;padding:18px;column-gap:14px}
+.desk .tile b{margin:0;flex:1}.desk .tile .ts{flex-basis:100%;padding-inline-start:68px;margin-top:-18px}
+.desk #vPlaces:not([hidden]){display:grid;grid-template-columns:430px minmax(0,1fr);grid-template-areas:"head head" "form list";column-gap:32px;align-items:start}
+.desk #vPlaces>.sec-h{grid-area:head}
+.desk .frmcol{grid-area:form;position:sticky;top:calc(var(--hdr,90px) + 16px);max-height:calc(100vh - var(--hdr,90px) - 32px);overflow-y:auto}
+.desk .frmcol #form{margin-top:0}
+.desk .plcol{grid-area:list;min-width:0}
+/* windows in the middle of the screen, the app dimmed behind */
+.desk details.plan[open]{inset:calc(var(--hdr,90px) + 18px) max(24px,calc((100vw - 1100px) / 2)) 24px;border-radius:20px;padding:0 24px 24px;box-shadow:0 0 0 100vmax #0007,0 20px 60px #0008}
+.desk details.plan[open]>summary{margin:0 -24px;padding:10px 24px;height:66px;border-radius:20px 20px 0 0}
+.desk #whBox[open]{padding:0 24px;overflow:hidden}
+.desk #whBox[open] .whIn{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;height:calc(100vh - var(--hdr,90px) - 42px - 66px)}
+.desk #whBox[open] .whTop{grid-column:1;grid-row:1;position:static;margin:0;padding:6px 0 10px;background:var(--bg)}
+.desk #planBox[open]{inset-inline:max(24px,calc((100vw - 860px) / 2))}
+.desk #whBox[open] #whList{grid-column:1;grid-row:2;overflow-y:auto;min-height:0;padding-inline-end:6px}
+.desk #whBox[open] .whBot{grid-column:2;grid-row:1/3;position:static;align-self:start;margin:16px 0;padding:16px;border:1.5px solid var(--line);border-radius:16px;box-shadow:none;max-height:calc(100% - 32px);overflow-y:auto}
+.desk .sheet{inset-inline:auto;left:50%;right:auto;transform:translateX(-50%);top:9vh;bottom:auto;width:min(620px,92vw);max-height:82vh;border-radius:18px;border-top:4px solid var(--yel);box-shadow:0 0 0 100vmax #0006,0 20px 60px #0008}
+.desk #toast{bottom:24px;inset-inline-start:auto;inset-inline-end:24px;width:min(420px,calc(100vw - 48px));margin:0}
+.desk .whBot #whToChips{flex-wrap:wrap}
 #updBar{position:fixed;z-index:50;inset-inline:12px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:0;background:#0f7a4a;color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px #0005;text-align:start}
 #updBar .go{margin-inline-start:auto;background:#fff;color:#0f7a4a;border-radius:10px;padding:4px 12px;flex:none}
 .inbar{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 10px;padding:12px 14px;border-radius:14px;border:2px solid var(--yel);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;text-align:start}
@@ -1109,12 +1176,30 @@ function filt(q, area) {
 let tt = 0;
 function toast(msg, act, fn) {
   const t = $('#toast');
-  t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act)}</button>` : ''}`;
+  t.innerHTML = `<span class="tmsg">${esc(msg)}</span>${act ? `<button type="button" class="tact">${esc(act)}</button>` : ''}<button type="button" class="tx" aria-label="סגור" title="סגור">×</button>`;
+  t.style.transform = ''; t.style.opacity = '';
   t.hidden = false;
-  if (act) t.querySelector('button').onclick = () => { t.hidden = true; fn(); };
+  if (act) t.querySelector('.tact').onclick = () => { t.hidden = true; fn(); };
+  t.querySelector('.tx').onclick = () => { clearTimeout(tt); t.hidden = true; };
   clearTimeout(tt);
   tt = setTimeout(() => { t.hidden = true; }, act ? 7000 : 3200);
 }
+// the message can be swiped away sideways
+(() => {
+  const t = $('#toast');
+  let x0 = null, dx = 0;
+  t.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('button')) return; x0 = e.touches[0].clientX; dx = 0; t.classList.add('drag'); }, { passive: true });
+  t.addEventListener('touchmove', e => { if (x0 == null) return; dx = e.touches[0].clientX - x0; t.style.transform = `translateX(${dx}px)`; t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 260)); }, { passive: true });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null;
+    t.classList.remove('drag');
+    if (Math.abs(dx) > 70) { t.style.transform = `translateX(${dx > 0 ? 120 : -120}%)`; t.style.opacity = '0'; clearTimeout(tt); setTimeout(() => { t.hidden = true; t.style.transform = ''; t.style.opacity = ''; }, 200); }
+    else { t.style.transform = ''; t.style.opacity = ''; }
+  };
+  t.addEventListener('touchend', end);
+  t.addEventListener('touchcancel', end);
+})();
 async function copyText(txt, okMsg) {
   try { await navigator.clipboard.writeText(txt); toast(okMsg || 'הועתק'); }
   catch (e) { $('#sheetTxt').value = txt; $('#sheet').hidden = false; $('#sheetTxt').focus(); $('#sheetTxt').select(); }
@@ -1316,6 +1401,7 @@ function whSum() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
   $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}` : 'עוד לא נבחרו נקודות';
   $('#whSend').disabled = $('#whCopy').disabled = $('#whPrint').disabled = !ids.length;
+  $('#tile2s').textContent = ids.length ? `נבחרו ${ids.length} נקודות` : 'לשליחה לנהג או להדפסה';
   renderWhTo();
   whOrderSoon();
 }
@@ -1342,6 +1428,29 @@ function openWh() {
   renderWh();
 }
 $('#whBox').addEventListener('toggle', () => { if ($('#whBox').open) openWh(); });
+/* ---------- the two tiles open their window; the red × closes it ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open]');
+  if (t) { const d = $('#' + t.dataset.open); if (d) { show('route'); d.open = true; } }
+});
+['planBox', 'whBox'].forEach(id => {
+  const d = $('#' + id);
+  d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); if (e.target.closest('[data-close]')) d.open = false; });
+  d.addEventListener('toggle', () => {
+    document.body.classList.toggle('ovl', !!document.querySelector('details.plan[open]'));
+    if (d.open) d.scrollTop = 0;
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const d = document.querySelector('details.plan[open]');
+  if (d && document.querySelector('.sheet:not([hidden]), .dlg:not([hidden])') == null) d.open = false;
+});
+// a computer (wide screen and a mouse) gets its own layout
+const deskMq = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+function setDesk() { document.documentElement.classList.toggle('desk', deskMq.matches); setTimeout(setBars, 50); }
+setDesk();
+try { deskMq.addEventListener('change', setDesk); } catch (e) {}
 $('#whWaBtn').onclick = () => { const o = $('#whWa').hidden; $('#whWa').hidden = !o; $('#whWaBtn').setAttribute('aria-expanded', String(o)); };
 // heights of the top bar and the bottom menu, for the panels that stay on screen
 function setBars() {
@@ -1521,7 +1630,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 37;
+const APP_VER = 38;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2002,6 +2111,8 @@ function renderRoute() {
   if (S.ordList) { renderOrd(); renderEta(); return; }
   const out = $('#routeOut'), st = route.stops;
   $('#planSum').textContent = st.length ? 'שינוי נקודות' : 'נקודות להיום';
+  $('#tile1').textContent = st.length ? 'שינוי נקודות' : 'נקודות להיום';
+  $('#tile1s').textContent = st.length ? `${st.length} עצירות במסלול` : route.sel.length ? `נבחרו ${route.sel.length} — לחץ לחישוב` : 'בחירה, צילום רשימה וחישוב';
   if (!st.length) {
     $('#rMeta').textContent = '';
     renderEta();
@@ -2614,6 +2725,7 @@ let sw = null;
 const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   sw = null;
+  if (document.querySelector('details.plan[open]') || document.documentElement.classList.contains('desk')) return; // a window is open, or a computer
   if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#shareSheet').hidden || !$('#liveView').hidden) return;
   // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
   const el = e.target, ch = el.closest('.chips');
@@ -3049,7 +3161,7 @@ document.addEventListener('click', e => {
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
-  else if (d.act === 'whOpen') { show('route'); $('#whBox').open = true; $('#whBox').scrollIntoView({ block: 'start' }); }
+  else if (d.act === 'whOpen') { show('route'); $('#whBox').open = true; }
   else if (d.act === 'resGo') { $('#resumeSheet').hidden = true; show('route'); }
   else if (d.act === 'resNew') { $('#resumeSheet').hidden = true; show('route'); resetDay(); }
   else if (d.act === 'install') doInstall();
