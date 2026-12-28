@@ -113,6 +113,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <main class="wrap">
 <section id="vRoute">
   <div class="sec-h"><h2>מסלול היום</h2><button type="button" class="b3 sm whb" data-act="whOpen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>תכנון מסלול</button><span class="mute" id="rMeta"></span></div>
+  <button type="button" id="inboxBar" class="inbar" data-act="inboxOpen" hidden></button>
   <div class="depbar">
     <label for="depIn">שעת יציאה</label>
     <input type="time" id="depIn">
@@ -248,6 +249,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
 #fNear.ok{border-inline-start-color:#22a052}
 #fNear .nearNew{width:100%;margin-top:10px}
+.inbar{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 10px;padding:12px 14px;border-radius:14px;border:2px solid var(--yel);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;text-align:start}
+.inbar .go{margin-inline-start:auto;background:var(--yel);color:#16191e;border-radius:10px;padding:4px 12px;font-size:15px;flex:none}
 /* the printed "דף יציאה": only this shows on paper */
 #printArea{display:none}
 @media print{
@@ -1519,17 +1522,27 @@ async function inboxPoll() {
   } finally { S.inPolling = false; }
 }
 // the newest message not put off in this visit, when nothing else is open
+function renderInboxBar() {
+  const bar = $('#inboxBar'), L = (S.inMsgs || []).filter(m => !S.inMsg || m.k !== S.inMsg.k);
+  bar.hidden = !L.length;
+  if (!L.length) return;
+  const m = L[0];
+  bar.innerHTML = `<span>📩 ${L.length === 1 ? `מסלול מ${m.fn ? '' : 'מזהה '}${esc(m.fn || m.f)} מחכה לך` : `${L.length} מסלולים מחכים לך`}</span><span class="go">פתח</span>`;
+}
 function inboxNext() {
+  renderInboxBar();
   const m = (S.inMsgs || []).find(x => !S.inLater.has(x.k));
   if (!m || S.inMsg) return;
   if (!$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#dupSheet').hidden || !$('#liveView').hidden) { clearTimeout(S.inT); S.inT = setTimeout(inboxNext, 3000); return; }
   S.inMsg = m;
+  renderInboxBar();
   pendingPlan = parseItems(m.items);
   if (!pendingPlan.length) { S.inMsg = null; inboxAck([m.k]); return; }
   applyPending(true);
 }
 async function inboxAck(keys) {
   S.inMsgs = (S.inMsgs || []).filter(m => keys.indexOf(m.k) < 0);
+  renderInboxBar();
   const me = myId();
   await inboxCall({ op: 'ack', id: me.id, sec: me.sec, keys });
 }
@@ -2988,7 +3001,8 @@ document.addEventListener('click', e => {
     else copyText(APP_URL, 'הקישור הועתק');
   }
   else if (d.act === 'whClose') $('#whSheet').hidden = true;
-  else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; if (S.inMsg) { S.inLater.add(S.inMsg.k); S.inMsg = null; setTimeout(inboxNext, 600); } }
+  else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; if (S.inMsg) { S.inLater.add(S.inMsg.k); S.inMsg = null; renderInboxBar(); setTimeout(inboxNext, 600); } }
+  else if (d.act === 'inboxOpen') { const m = (S.inMsgs || [])[0]; if (m && !S.inMsg) { S.inLater.delete(m.k); inboxNext(); } }
   else if (d.act === 'inLoad') { const m = S.inMsg; S.inMsg = null; loadIncoming(); if (m) { inboxAck([m.k]); setTimeout(inboxNext, 1500); } }
   else if (d.act === 'inDel') { const m = S.inMsg; S.inMsg = null; $('#inSheet').hidden = true; S.inPlan = null; if (m) { inboxAck([m.k]); toast('ההודעה נמחקה'); setTimeout(inboxNext, 600); } }
   else if (d.act === 'share') openShare();
