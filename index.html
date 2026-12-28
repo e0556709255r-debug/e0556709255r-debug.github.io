@@ -248,6 +248,21 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 #fNear{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--yel)}
 #fNear.ok{border-inline-start-color:#22a052}
 #fNear .nearNew{width:100%;margin-top:10px}
+/* the printed "דף יציאה": only this shows on paper */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  html,body{background:#fff!important;color:#000!important;padding:0!important;color-scheme:light}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;direction:rtl;font-family:Arial,"Segoe UI",sans-serif;color:#000}
+}
+#printArea table{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}
+#printArea th,#printArea td{border:1.5px solid #000;padding:7px 8px;text-align:center;vertical-align:middle;word-wrap:break-word}
+#printArea caption{border:2px solid #000;border-bottom:0;padding:8px;font-size:26px;font-weight:700}
+#printArea th{font-size:18px;font-weight:700}
+#printArea td.nm{text-align:right;padding-inline-start:12px}
+#printArea tfoot td{font-weight:700;border-top:2.5px solid #000}
+#printArea .note{margin-top:14px;font-size:16px}
 /* a clear window in the middle of the screen, light or dark like the phone */
 .dlg{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
 .dlg[hidden]{display:none}
@@ -339,6 +354,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="לא חובה — בלי מספר, תבחר איש קשר בוואטסאפ" autocomplete="off">
   <p id="whSum"></p>
   <div class="duo" style="margin-top:10px"><button type="button" class="b1" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
+  <button type="button" class="b2" id="whPrint" style="width:100%;margin-top:8px" disabled>🖨 הדפס דף יציאה</button>
   <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="whClear">נקה הכל</button></div>
 </div>
 <div id="inSheet" class="sheet" hidden>
@@ -346,6 +362,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div id="inBody"></div>
   <button type="button" class="b1 big" data-act="inLoad">טען למסלול היום</button>
 </div>
+<div id="printArea" aria-hidden="true"></div>
 <div id="dupSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="dupT"><div id="dupBody"></div></div></div>
 <div id="navSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">✓ בוצע</b><button type="button" class="b3 sm" data-act="nvClose">סגור</button></div>
@@ -1262,7 +1279,7 @@ function renderWh() {
 function whSum() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
   $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}` : 'עוד לא נבחרו נקודות';
-  $('#whSend').disabled = $('#whCopy').disabled = !ids.length;
+  $('#whSend').disabled = $('#whCopy').disabled = $('#whPrint').disabled = !ids.length;
 }
 function whText() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
@@ -1329,6 +1346,28 @@ $('#qW').oninput = renderWh;
 $('#areaW').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.stopPropagation(); S.areaW = b.dataset.a; renderWh(); });
 $('#whNote').oninput = () => { W.note = $('#whNote').value; whSave(); };
 $('#whPhone').onchange = () => lsSet(WAPH, $('#whPhone').value.trim());
+// The departure sheet on paper: customer, payment, popcorn, notes, and the totals row
+function whPrintHtml() {
+  const ids = whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
+  let pop = 0, sum = 0, cash = 0, chk = 0;
+  const rows = ids.map(id => {
+    const p = places.get(id), q = W.sel[id] || 0, d = cleanDet(W.det[id]) || {};
+    pop += q;
+    if (d.amt) { sum += d.amt; if (d.pay === 'cash') cash += d.amt; if (d.pay === 'check') chk += d.amt; }
+    const pay = [d.amt ? num(d.amt) : '', d.pay === 'check' ? "צ'ק" : d.pay === 'cash' ? 'מזומן' : ''].filter(Boolean).join(' ');
+    return `<tr><td class="nm">${esc(p.name)}</td><td>${esc(pay)}</td><td>${q || ''}</td><td>${esc(d.note || '')}</td></tr>`;
+  }).join('');
+  const split = cash && chk ? `<div style="font-size:13px;font-weight:400">מזומן ${num(cash)} · צ'קים ${num(chk)}</div>` : '';
+  return `<table><caption>דף יציאה</caption><colgroup><col style="width:27%"><col style="width:24%"><col style="width:22%"><col style="width:27%"></colgroup>`
+    + `<thead><tr><th>שם לקוח</th><th>תשלום</th><th>כמות פופקורן</th><th>הערות</th></tr></thead><tbody>${rows}</tbody>`
+    + `<tfoot><tr><td></td><td>${sum ? num(sum) : ''}${split}</td><td>${pop || ''}</td><td></td></tr></tfoot></table>`
+    + (W.note.trim() ? `<div class="note"><b>הערה:</b> ${esc(W.note.trim())}</div>` : '');
+}
+$('#whPrint').onclick = () => {
+  if (!whIds().length) return;
+  $('#printArea').innerHTML = whPrintHtml();
+  try { window.print(); } catch (e) { toast('ההדפסה לא נפתחה כאן — נסה מהאפליקציה עצמה'); }
+};
 $('#whSend').onclick = () => {
   const ph = waPhone($('#whPhone').value);
   if ($('#whPhone').value.trim() && !ph) { toast('מספר הטלפון לא תקין'); $('#whPhone').focus(); return; }
