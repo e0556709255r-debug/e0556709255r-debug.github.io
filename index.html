@@ -1446,6 +1446,40 @@ document.addEventListener('keydown', e => {
   const d = document.querySelector('details.plan[open]');
   if (d && document.querySelector('.sheet:not([hidden]), .dlg:not([hidden])') == null) d.open = false;
 });
+/* ---------- the phone's Back button closes the open window instead of leaving the app ----------
+   Each window that opens adds a step to the browser history; Back takes the step and closes the top window.
+   A window closed with its own button takes its step out again. */
+const LAYER_CLOSE = { dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
+function openLayers() {
+  const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
+  ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
+  L.push(...document.querySelectorAll('details.plan[open]'));
+  if (!$('#vPlaces').hidden) L.push($('#vPlaces')); // "המקומות שלי": Back goes to the main page
+  return L;
+}
+function closeLayer(e) {
+  if (e.id === 'vPlaces') { show('route'); return; }
+  const b = LAYER_CLOSE[e.id] && e.querySelector(LAYER_CLOSE[e.id]);
+  if (b) b.click();
+  else if (e.tagName === 'DETAILS') e.open = false;
+  else e.hidden = true;
+}
+let histN = 0, skipPop = 0, histT = 0;
+function syncHist() {
+  if (embedded) return;
+  const n = openLayers().length;
+  if (n > histN) { for (let i = histN; i < n; i++) history.pushState({ ov: i + 1 }, ''); histN = n; }
+  else if (n < histN) { const k = histN - n; histN = n; skipPop++; history.go(-k); }
+}
+new MutationObserver(() => { clearTimeout(histT); histT = setTimeout(syncHist, 0); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+window.addEventListener('popstate', () => {
+  if (!lvId && /[#&]live=/.test(location.hash)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} } // a closed live view leaves no link behind
+  if (skipPop > 0) { skipPop--; return; }
+  if (histN <= 0) return;
+  histN--;
+  const L = openLayers();
+  if (L.length) closeLayer(L[0]);
+});
 // a computer (wide screen and a mouse) gets its own layout
 const deskMq = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
 function setDesk() { document.documentElement.classList.toggle('desk', deskMq.matches); setTimeout(setBars, 50); }
@@ -1630,7 +1664,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 38;
+const APP_VER = 39;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -1894,6 +1928,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) live
 /* ---------- the live view, for whoever opens a #live= link ---------- */
 let lvId = '', lvTimer = 0, lvMap = null, lvLayers = null, lvFit = false;
 function checkLiveHash() {
+  if (Date.now() - (S.lvClosedAt || 0) < 2000) return;
   const m = location.hash.match(/[#&]live=([A-Za-z0-9]{8,24})/);
   if (m) openLive(m[1]);
 }
@@ -1909,6 +1944,7 @@ function openLive(id) {
   fetchLive();
 }
 function closeLive() {
+  S.lvClosedAt = Date.now();
   $('#liveView').hidden = true;
   document.body.style.overflow = '';
   clearInterval(lvTimer);
