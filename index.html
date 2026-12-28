@@ -347,20 +347,30 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <span class="lbl2">נקודות</span>
   <div class="chips" id="areaW"></div>
   <input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום">
+  <div class="row" style="margin-top:8px;justify-content:flex-end"><button type="button" class="b3 sm" id="whClear">נקה הכל</button></div>
   <div id="whList"></div>
   <label class="lbl2" for="whNote">הערה לנהג</label>
   <input id="whNote" placeholder="לא חובה" autocomplete="off">
-  <label class="lbl2" for="whPhone">הטלפון של הנהג</label>
-  <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="לא חובה — בלי מספר, תבחר איש קשר בוואטסאפ" autocomplete="off">
   <p id="whSum"></p>
-  <div class="duo" style="margin-top:10px"><button type="button" class="b1" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
+  <div id="whAppBox">
+    <span class="lbl2">שליחה לנהג באפליקציה</span>
+    <div class="chips" id="whToChips"></div>
+    <input id="whTo" inputmode="numeric" dir="ltr" maxlength="6" placeholder="המזהה של הנהג — 6 ספרות" autocomplete="off" aria-label="המזהה של הנהג">
+    <p class="mute" id="whToMsg" style="margin:4px 0 0"></p>
+    <button type="button" class="b1" id="whApp" style="width:100%;margin-top:8px" disabled>שלח לנהג באפליקציה</button>
+  </div>
+  <details style="margin-top:10px"><summary class="mute">או בוואטסאפ</summary>
+    <label class="lbl2" for="whPhone">הטלפון של הנהג</label>
+    <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="לא חובה — בלי מספר, תבחר איש קשר בוואטסאפ" autocomplete="off">
+    <div class="duo" style="margin-top:10px"><button type="button" class="b2" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
+  </details>
   <button type="button" class="b2" id="whPrint" style="width:100%;margin-top:8px" disabled>🖨 הדפס דף יציאה</button>
-  <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="whClear">נקה הכל</button></div>
 </div>
 <div id="inSheet" class="sheet" hidden>
-  <div class="row" style="justify-content:space-between"><b style="font-size:20px">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose">ביטול</button></div>
+  <div class="row" style="justify-content:space-between"><b style="font-size:20px" id="inTitle">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose" id="inCloseBtn">ביטול</button></div>
   <div id="inBody"></div>
   <button type="button" class="b1 big" data-act="inLoad">טען למסלול היום</button>
+  <button type="button" class="cancel b3" data-act="inDel" id="inDelBtn" style="width:100%;margin-top:8px" hidden>מחק את ההודעה</button>
 </div>
 <div id="printArea" aria-hidden="true"></div>
 <div id="dupSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="dupT"><div id="dupBody"></div></div></div>
@@ -390,6 +400,14 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <input id="keyIn" dir="ltr" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="מפתח Gemini">
     <div class="row" style="margin-top:8px"><button type="button" class="b2 sm" id="keySave">שמור ובדוק</button><button type="button" class="b3 sm" id="keyDel">מחק</button></div>
     <p class="mute" id="keyMsg"></p>
+  </div>
+  <div id="idBox" hidden>
+    <h4>המזהה שלי</h4>
+    <p class="mute" style="margin:0 0 6px">כדי שישלחו לך מסלול ישירות לאפליקציה, תן להם את המזהה הזה.</p>
+    <div class="row" style="align-items:center"><b id="myIdTxt" class="ltr" style="font-size:28px;letter-spacing:3px"></b><button type="button" class="b3 sm" id="myIdCopy">העתק</button></div>
+    <label class="lbl2" for="myName">השם שלך — מופיע אצל מי שמקבל ממך מסלול</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="myName" placeholder="למשל: מחסן פיצוחי אמונה" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="myNameSave">שמור</button></div>
+    <p class="mute" id="myIdMsg"></p>
   </div>
   <div id="shBox" hidden>
     <h4>רשימה משותפת</h4>
@@ -733,7 +751,7 @@ async function fixAreas() {
   if (changed > 1) toast(`האזור עודכן ל-${changed} מקומות`);
 }
 const places = new Map();
-const S = { win: { open: '', close: '' }, nearOkIds: new Set(), dupIds: [], mode: 'init', pCol: null, rDoc: null, pLoaded: false, rLoaded: false, fresh: false, viewSet: false, areaP: '', areaR: '', editId: null, gpsAcc: null, match: null, view: 'route', scroll: {}, returnTo: null, addSel: new Set(), busy: false };
+const S = { win: { open: '', close: '' }, nearOkIds: new Set(), dupIds: [], inLater: new Set(), mode: 'init', pCol: null, rDoc: null, pLoaded: false, rLoaded: false, fresh: false, viewSet: false, areaP: '', areaR: '', editId: null, gpsAcc: null, match: null, view: 'route', scroll: {}, returnTo: null, addSel: new Set(), busy: false };
 let route = normRoute(null);
 
 /* ---------- the shared list: a Google Sheet everyone with the link reads; only the owner (edit code) writes ---------- */
@@ -1146,6 +1164,7 @@ function renderAll() {
     markSeen();
     setInterval(markSeen, 60000);
     setTimeout(() => rtTick(true), 1500);
+    setTimeout(() => { S.inPollAt = Date.now(); inboxPoll(); }, 2500);
   }
 }
 
@@ -1280,6 +1299,8 @@ function whSum() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
   $('#whSum').textContent = ids.length ? `נבחרו ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}` : 'עוד לא נבחרו נקודות';
   $('#whSend').disabled = $('#whCopy').disabled = $('#whPrint').disabled = !ids.length;
+  renderWhTo();
+  whOrderSoon();
 }
 function whText() {
   const ids = whIds(), pop = ids.reduce((a, id) => a + (W.sel[id] || 0), 0), pays = payTotals(ids.map(id => W.det[id]));
@@ -1288,7 +1309,7 @@ function whText() {
   t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? `\nלגבות: ${pays}` : ''}\n`;
   if (W.note.trim()) t += `📝 ${W.note.trim()}\n`;
   const base = embedded || DEMO ? APP_URL : location.origin + location.pathname;
-  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#p=${b64u(JSON.stringify(ids.map(id => { const d = cleanDet(W.det[id]); return d ? [id, W.sel[id] || 0, d.pay, d.amt, d.note] : W.sel[id] ? [id, W.sel[id]] : [id]; })))}`;
+  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#p=${b64u(JSON.stringify(whItems(ids)))}`;
   return t;
 }
 function waPhone(v) {
@@ -1347,8 +1368,25 @@ $('#areaW').addEventListener('click', e => { const b = e.target.closest('[data-a
 $('#whNote').oninput = () => { W.note = $('#whNote').value; whSave(); };
 $('#whPhone').onchange = () => lsSet(WAPH, $('#whPhone').value.trim());
 // The departure sheet on paper: customer, payment, popcorn, notes, and the totals row
-function whPrintHtml() {
-  const ids = whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
+let whOrd = { key: '', ids: null }, whOrdT = 0;
+// the order the app would drive them: from this phone's start, back to its end
+async function whOrder() {
+  const ids = whIds();
+  if (ids.length < 2) return ids;
+  const key = ids.slice().sort().join();
+  if (whOrd.key === key && whOrd.ids) return whOrd.ids;
+  try {
+    const sId = route.start === 'gps' ? homeId() || '' : endId(route.start), start = sId ? ptOf(sId) : null, endPt = ptOf(endId(route.end));
+    const stops = ids.map(id => stopOf(places.get(id)));
+    const res = await plan(start, stops, !!endPt, endPt, route.depAt || Date.now());
+    const out = res.order.map(i => stops[i - 1].id);
+    whOrd = { key, ids: out };
+    return out;
+  } catch (e) { return ids; }
+}
+function whOrderSoon() { clearTimeout(whOrdT); whOrdT = setTimeout(() => { if (!$('#whSheet').hidden) whOrder(); }, 1200); }
+function whPrintHtml(order) {
+  const ids = order || whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
   let pop = 0, sum = 0, cash = 0, chk = 0;
   const rows = ids.map(id => {
     const p = places.get(id), q = W.sel[id] || 0, d = cleanDet(W.det[id]) || {};
@@ -1363,9 +1401,13 @@ function whPrintHtml() {
     + `<tfoot><tr><td></td><td>${sum ? num(sum) : ''}${split}</td><td>${pop || ''}</td><td></td></tr></tfoot></table>`
     + (W.note.trim() ? `<div class="note"><b>הערה:</b> ${esc(W.note.trim())}</div>` : '');
 }
-$('#whPrint').onclick = () => {
-  if (!whIds().length) return;
-  $('#printArea').innerHTML = whPrintHtml();
+$('#whPrint').onclick = async () => {
+  const ids = whIds();
+  if (!ids.length) return;
+  const key = ids.slice().sort().join(), b = $('#whPrint');
+  let order = whOrd.key === key && whOrd.ids;
+  if (!order) { b.disabled = true; b.textContent = 'מחשב את הסדר…'; order = await whOrder(); b.disabled = false; b.textContent = '🖨 הדפס דף יציאה'; }
+  $('#printArea').innerHTML = whPrintHtml(order.filter(id => W.sel[id] != null && places.has(id)));
   try { window.print(); } catch (e) { toast('ההדפסה לא נפתחה כאן — נסה מהאפליקציה עצמה'); }
 };
 $('#whSend').onclick = () => {
@@ -1384,6 +1426,11 @@ $('#whClear').onclick = () => {
 };
 
 // A link from the warehouse (#plan=id.qty~id…) marks those points in today's list.
+function parseItems(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(a => Array.isArray(a) && /^[A-Za-z0-9_-]{2,40}$/.test(String(a[0])))
+    .map(a => { const n = Math.round(+a[1]); return { id: String(a[0]), qty: n > 0 && n < 100000 ? n : 0, det: cleanDet({ pay: a[2], amt: a[3], note: a[4] }) }; });
+}
+const whItems = ids => ids.map(id => { const d = cleanDet(W.det[id]); return d ? [id, W.sel[id] || 0, d.pay, d.amt, d.note] : W.sel[id] ? [id, W.sel[id]] : [id]; });
 // A route someone shared (#r=…) comes in the same way, but keeps its order.
 function readPlanHash() {
   const m2 = location.hash.match(/[#&](p|r)=([A-Za-z0-9_-]+)/);
@@ -1391,8 +1438,7 @@ function readPlanHash() {
     let arr = null;
     try { arr = JSON.parse(unb64u(m2[2])); } catch (e) { return null; }
     if (!Array.isArray(arr)) return null;
-    const items = arr.filter(a => Array.isArray(a) && /^[A-Za-z0-9_-]{2,40}$/.test(String(a[0])))
-      .map(a => { const n = Math.round(+a[1]); return { id: String(a[0]), qty: n > 0 && n < 100000 ? n : 0, det: cleanDet({ pay: a[2], amt: a[3], note: a[4] }) }; });
+    const items = parseItems(arr);
     if (m2[1] === 'r') items.ord = true;
     return items.length ? items : null;
   }
@@ -1417,7 +1463,11 @@ function applyPending(final) {
   $('#inBody').innerHTML = `<p style="margin:10px 0 6px">${found.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? ` · ${pays}` : ''}:</p><ol style="margin:0;padding-inline-start:22px">${found.map(x => `<li>${esc(places.get(x.id).name)}${stopBadges(x.qty, x.det)}${dnoteHtml(x.det)}</li>`).join('')}</ol>`
     + (miss ? `<p class="bad" style="margin-top:8px">${miss === 1 ? 'נקודה אחת לא נמצאה' : `${miss} נקודות לא נמצאו`} ברשימת המקומות שלך.</p>` : '')
     + (route.stops.length || route.sel.length ? '<p class="mute" style="margin-top:8px">הנקודות יחליפו את מה שמסומן היום.</p>' : '');
-  $('#inSheet').querySelector('b').textContent = S.inPlan.ord ? 'מסלול ששיתפו איתך' : 'מסלול שקיבלת';
+  const im = S.inMsg;
+  $('#inTitle').textContent = im ? `📩 מסלול מ${im.fn ? '' : 'מזהה '}${im.fn || im.f}` : S.inPlan.ord ? 'מסלול ששיתפו איתך' : 'מסלול שקיבלת';
+  $('#inCloseBtn').textContent = im ? 'אחר כך' : 'ביטול';
+  $('#inDelBtn').hidden = !im;
+  if (im) $('#inBody').insertAdjacentHTML('afterbegin', `<p class="mute" style="margin:6px 0 0">נשלח ${new Date(im.t).toDateString() === new Date().toDateString() ? 'היום' : 'ב-' + new Date(im.t).getDate() + '.' + (new Date(im.t).getMonth() + 1)} ב-${hhmm(im.t)}</p>${im.note ? `<p style="margin:8px 0 0">📝 ${esc(im.note)}</p>` : ''}`);
   $('#inSheet').querySelector('[data-act=inLoad]').disabled = !found.length;
   show('route');
   $('#inSheet').hidden = false;
@@ -1440,6 +1490,116 @@ function loadIncoming() {
   toast(`${items.length} נקודות סומנו — לחץ "חשב מסלול"`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
 }
 window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) { pendingPlan = p; applyPending(); } else checkLiveHash(); });
+
+/* ---------- the route inbox: each phone has a 6-digit id; a route sent to it pops up when the app opens ---------- */
+function inboxOn() { return !!(SHARED_URL && !embedded && !DEMO); }
+function myId() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem('deliv-inbox') || 'null'); } catch (e) {}
+  if (!o || !/^[1-9]\d{5}$/.test(o.id) || !o.sec) { o = { id: String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), sec: rid(24), name: (o && o.name) || '' }; lsSet('deliv-inbox', JSON.stringify(o)); }
+  return o;
+}
+function saveMe(o) { lsSet('deliv-inbox', JSON.stringify(o)); }
+async function inboxCall(L) {
+  try { return await (await fetch(SHARED_URL, { method: 'POST', body: JSON.stringify({ inbox: L }) })).json(); } catch (e) { return null; }
+}
+async function inboxPoll() {
+  if (!inboxOn() || S.inboxOld || S.inPolling) return;
+  S.inPolling = true;
+  try {
+    let me = myId(), j = await inboxCall({ op: 'get', id: me.id, sec: me.sec, name: me.name });
+    if (j && j.err === 'taken') { lsSet('deliv-inbox', ''); const o = myId(); o.name = me.name; saveMe(o); me = o; j = await inboxCall({ op: 'get', id: me.id, sec: me.sec, name: me.name }); renderMyId(); } // the number was someone else's
+    if (!j) return;
+    if (j.err === 'key') { S.inboxOld = true; renderMyId(); return; } // the sheet still has the older code
+    if (!j.ok) return;
+    S.inboxReady = true;
+    S.inMsgs = (j.msgs || []).filter(m => m && m.k).sort((a, b) => b.t - a.t);
+    renderMyId();
+    inboxNext();
+  } finally { S.inPolling = false; }
+}
+// the newest message not put off in this visit, when nothing else is open
+function inboxNext() {
+  const m = (S.inMsgs || []).find(x => !S.inLater.has(x.k));
+  if (!m || S.inMsg) return;
+  if (!$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#dupSheet').hidden || !$('#liveView').hidden) { clearTimeout(S.inT); S.inT = setTimeout(inboxNext, 3000); return; }
+  S.inMsg = m;
+  pendingPlan = parseItems(m.items);
+  if (!pendingPlan.length) { S.inMsg = null; inboxAck([m.k]); return; }
+  applyPending(true);
+}
+async function inboxAck(keys) {
+  S.inMsgs = (S.inMsgs || []).filter(m => keys.indexOf(m.k) < 0);
+  const me = myId();
+  await inboxCall({ op: 'ack', id: me.id, sec: me.sec, keys });
+}
+function renderMyId() {
+  const box = $('#idBox');
+  if (!box) return;
+  box.hidden = !inboxOn();
+  if (box.hidden) return;
+  const me = myId();
+  $('#myIdTxt').textContent = me.id;
+  if (document.activeElement !== $('#myName')) $('#myName').value = me.name || '';
+  $('#myIdMsg').className = 'mute' + (S.inboxOld ? ' bad' : '');
+  $('#myIdMsg').textContent = S.inboxOld ? 'כדי לקבל ולשלוח מסלולים באפליקציה צריך לעדכן את הקוד בגיליון של גוגל.' : '';
+}
+$('#myIdCopy').onclick = () => copyText(myId().id, 'המזהה הועתק');
+$('#myNameSave').onclick = async () => {
+  const me = myId(), n = $('#myName').value.trim().slice(0, 40);
+  me.name = n;
+  saveMe(me);
+  $('#myIdMsg').textContent = 'שומר…';
+  const j = await inboxCall({ op: 'name', id: me.id, sec: me.sec, name: n });
+  $('#myIdMsg').className = 'mute ' + (j && j.ok ? 'good' : 'bad');
+  $('#myIdMsg').textContent = j && j.ok ? '✓ נשמר' : j && j.err === 'key' ? 'צריך לעדכן את הקוד בגיליון של גוגל.' : 'אין חיבור — נסה שוב';
+};
+// sending from the warehouse planning
+const WHTOK = 'deliv-wh-to';
+const whTos = () => { try { const a = JSON.parse(lsGet(WHTOK) || '[]'); return Array.isArray(a) ? a.filter(x => x && /^[1-9]\d{5}$/.test(x.id)) : []; } catch (e) { return []; } };
+function renderWhTo() {
+  $('#whAppBox').hidden = !inboxOn();
+  const cur = $('#whTo').value.trim();
+  $('#whToChips').innerHTML = whTos().map(x => `<button type="button" class="chip" data-whto="${x.id}" aria-pressed="${x.id === cur}">${esc(x.n || x.id)}${x.n ? ` <span class="ltr" style="opacity:.6">${x.id}</span>` : ''}</button>`).join('');
+  $('#whApp').disabled = !whIds().length || !S.whToOk || S.whToOk !== cur;
+}
+let whToSeq = 0;
+async function checkWhTo() {
+  const v = $('#whTo').value.replace(/\D/g, '').slice(0, 6);
+  if ($('#whTo').value !== v) $('#whTo').value = v;
+  S.whToOk = '';
+  const msg = $('#whToMsg');
+  msg.className = 'mute';
+  msg.textContent = v.length && v.length < 6 ? '' : '';
+  renderWhTo();
+  if (!/^[1-9]\d{5}$/.test(v)) { if (v.length === 6) { msg.className = 'mute bad'; msg.textContent = 'מזהה לא תקין'; } return; }
+  const seq = ++whToSeq;
+  msg.textContent = 'בודק…';
+  const j = await inboxCall({ op: 'who', to: v });
+  if (seq !== whToSeq || $('#whTo').value !== v) return;
+  if (j && j.ok) { S.whToOk = v; S.whToName = j.name || ''; msg.className = 'mute good'; msg.textContent = '✓ ' + (j.name || 'נמצא (עוד לא כתב שם)'); }
+  else { msg.className = 'mute bad'; msg.textContent = !j ? 'אין חיבור לאינטרנט' : j.err === 'key' ? 'צריך לעדכן את הקוד בגיליון של גוגל.' : 'המזהה הזה לא נמצא — בדוק אותו בהגדרות של הנהג'; }
+  renderWhTo();
+}
+$('#whTo').oninput = checkWhTo;
+$('#whToChips').addEventListener('click', e => { const b = e.target.closest('[data-whto]'); if (!b) return; $('#whTo').value = b.dataset.whto; checkWhTo(); });
+$('#whApp').onclick = async () => {
+  const ids = whIds(), to = S.whToOk, me = myId();
+  if (!ids.length || !to) return;
+  const b = $('#whApp');
+  b.disabled = true;
+  b.textContent = 'שולח…';
+  const j = await inboxCall({ op: 'send', id: me.id, sec: me.sec, name: me.name, to, items: whItems(ids), note: W.note.trim() });
+  b.textContent = 'שלח לנהג באפליקציה';
+  if (j && j.ok) {
+    const nm = S.whToName || to;
+    lsSet(WHTOK, JSON.stringify([{ id: to, n: S.whToName || '' }, ...whTos().filter(x => x.id !== to)].slice(0, 8)));
+    toast(`✓ נשלח ל${S.whToName ? '' : 'מזהה '}${nm} — יקפוץ אצלו כשיפתח את האפליקציה`);
+  } else toast(!j ? 'אין חיבור — לא נשלח' : j.err === 'key' ? 'צריך לעדכן את הקוד בגיליון של גוגל' : j.err === 'none' ? 'המזהה לא נמצא' : 'לא נשלח — נסה שוב');
+  renderWhTo();
+};
+setInterval(() => { if (!document.hidden) inboxPoll(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (S.inPollAt || 0) > 60000) { S.inPollAt = Date.now(); inboxPoll(); } });
 
 /* ---------- sharing the route ---------- */
 const appBase = () => embedded || DEMO ? APP_URL : location.origin + location.pathname;
@@ -2656,6 +2816,7 @@ window.addEventListener('pagehide', () => lsSet(SEENK, String(Date.now())));
 
 /* ---------- settings: home, minutes per stop, Google Maps key ---------- */
 function renderSettings() {
+  renderMyId();
   const h = homeId();
   $('#homeName').textContent = h ? places.get(h).name : 'לא נבחר';
   if (document.activeElement !== $('#dwellIn')) $('#dwellIn').value = dwellMin();
@@ -2827,8 +2988,9 @@ document.addEventListener('click', e => {
     else copyText(APP_URL, 'הקישור הועתק');
   }
   else if (d.act === 'whClose') $('#whSheet').hidden = true;
-  else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; }
-  else if (d.act === 'inLoad') loadIncoming();
+  else if (d.act === 'inClose') { $('#inSheet').hidden = true; S.inPlan = null; if (S.inMsg) { S.inLater.add(S.inMsg.k); S.inMsg = null; setTimeout(inboxNext, 600); } }
+  else if (d.act === 'inLoad') { const m = S.inMsg; S.inMsg = null; loadIncoming(); if (m) { inboxAck([m.k]); setTimeout(inboxNext, 1500); } }
+  else if (d.act === 'inDel') { const m = S.inMsg; S.inMsg = null; $('#inSheet').hidden = true; S.inPlan = null; if (m) { inboxAck([m.k]); toast('ההודעה נמחקה'); setTimeout(inboxNext, 600); } }
   else if (d.act === 'share') openShare();
   else if (d.act === 'shareClose') $('#shareSheet').hidden = true;
   else if (d.act === 'shRoute') { $('#shareSheet').hidden = true; shareOut(routeShareText()); }
