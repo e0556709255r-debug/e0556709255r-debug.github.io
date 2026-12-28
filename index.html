@@ -121,6 +121,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div class="tiles">
     <button type="button" class="tile" data-open="planBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><b id="tile1">נקודות להיום</b><span class="ts" id="tile1s">בחירה, צילום רשימה וחישוב</span></button>
     <button type="button" class="tile" data-open="whBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><b>תכנון מסלול</b><span class="ts" id="tile2s">לשליחה לנהג או להדפסה</span></button>
+    <button type="button" class="tile tadd" data-act="addPlace"><span class="ti"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>הוספת מיקום</b><span class="ts">נקודה חדשה לרשימה</span></button>
   </div>
   </div>
   <div id="routeOut"><p class="empty">טוען…</p></div>
@@ -198,6 +199,15 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 <section id="vPlaces" hidden>
   <div class="sec-h"><h2>רשימת נקודות חלוקה</h2><span class="mute" id="pMeta"></span></div>
 
+  <div class="plcol">
+  <div class="chips" id="areaP"></div>
+  <input id="qP" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off">
+  <ul id="plist"><li class="empty">טוען…</li></ul>
+  </div>
+
+</section>
+<details id="addBox" class="card plan">
+  <summary id="addSum0"><span id="addSum">הוספת מיקום</span><button type="button" class="xbtn" data-close="addBox" aria-label="סגור" title="סגור">×</button></summary>
   <div class="frmcol">
   <form id="form" class="card" novalidate>
     <h3 id="fTitle">מקום חדש</h3>
@@ -234,13 +244,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   </form>
   <p class="note" id="noAdd" hidden>רק בעל הרשימה מוסיף מקומות (עם קוד העריכה בהגדרות). את הבית שלך מגדירים בהגדרות ⚙️.</p>
   </div>
-  <div class="plcol">
-  <div class="chips" id="areaP"></div>
-  <input id="qP" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off">
-  <ul id="plist"><li class="empty">טוען…</li></ul>
-  </div>
-
-</section>
+</details>
 </main>
 
 <style>
@@ -289,6 +293,10 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:138px;padding:16px;border-radius:18px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);text-align:start;font-weight:400}
 .tile .ti{width:54px;height:54px;border-radius:14px;background:var(--yel);color:#16191e;display:grid;place-items:center}
 .tile:nth-child(2) .ti{background:var(--btn);color:#fff}
+.tile.tadd .ti{background:#0f7a4a;color:#fff}
+#addBox #fTitle{display:none}
+#addBox[open] #form{margin-top:12px}
+.desk #addBox[open]{inset-inline:max(24px,calc((100vw - 640px) / 2));bottom:auto;max-height:calc(100vh - var(--hdr,90px) - 42px);padding-bottom:20px}
 .tile b{font-size:19px;font-weight:800;line-height:1.2;margin-top:4px}
 .tile .ts{font-size:14px;color:var(--mute);line-height:1.3}
 .tile:active{transform:scale(.98)}
@@ -343,7 +351,7 @@ body.ovl{overflow:hidden}
 .desk .tiles{grid-template-columns:1fr;gap:14px}
 .desk .tile{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap;padding:18px;column-gap:14px}
 .desk .tile b{margin:0;flex:1}.desk .tile .ts{flex-basis:100%;padding-inline-start:68px;margin-top:-18px}
-.desk #vPlaces:not([hidden]){display:grid;grid-template-columns:430px minmax(0,1fr);grid-template-areas:"head head" "form list";column-gap:32px;align-items:start}
+.desk #vPlaces:not([hidden]){display:block;max-width:900px;margin:0 auto}
 .desk #vPlaces>.sec-h{grid-area:head}
 .desk .frmcol{grid-area:form;position:sticky;top:calc(var(--hdr,90px) + 16px);max-height:calc(100vh - var(--hdr,90px) - 32px);overflow-y:auto}
 .desk .frmcol #form{margin-top:0}
@@ -911,6 +919,7 @@ function updForm() {
   $('#form').hidden = !ok;
   $('#noAdd').hidden = ok;
   const a = $('[data-act=addNew]'); if (a) a.hidden = !canAdd();
+  $('.tile.tadd').hidden = !canAdd();
   $('#impTxt').hidden = $('#impBtn').parentElement.hidden = !canAdd();
 }
 const homeName = n => /^ה?בית( שלי)?$/.test(norm(n));
@@ -1449,7 +1458,7 @@ function renderPlaces() {
   updForm();
   const list = filt($('#qP').value, S.areaP);
   $('#plist').innerHTML = !S.pLoaded ? '<li class="empty">טוען…</li>'
-    : !places.size ? '<li class="empty">עוד אין מקומות שמורים. כשאתה מגיע לנקודת חלוקה, שמור אותה כאן — ובפעם הבאה היא כבר תחכה ברשימה.</li>'
+    : !places.size ? '<li class="empty">עוד אין מקומות שמורים. כשאתה מגיע לנקודת חלוקה, שמור אותה דרך "הוספת מיקום" במסך הראשי — ובפעם הבאה היא כבר תחכה ברשימה.<br><button type="button" class="b2 sm" data-act="addPlace" style="margin-top:10px">+ הוספת מיקום</button></li>'
     : !list.length ? '<li class="empty">לא נמצאו מקומות</li>'
     : list.map(p => `<li class="pl">
         <div class="pn"><b>${esc(p.name)}</b>${p.area ? `<span class="tag">${esc(p.area)}</span>` : ''}${winTxt(p) ? `<span class="tag">${winTxt(p)}</span>` : ''}</div>
@@ -1631,7 +1640,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-open]');
   if (t) { const d = $('#' + t.dataset.open); if (d) { show('route'); d.open = true; } }
 });
-['planBox', 'whBox'].forEach(id => {
+['planBox', 'whBox', 'addBox'].forEach(id => {
   const d = $('#' + id);
   d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); if (e.target.closest('[data-close]')) d.open = false; });
   d.addEventListener('toggle', () => {
@@ -1869,7 +1878,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 44;
+const APP_VER = 45;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2308,7 +2317,7 @@ function renderPicker() {
   const sel = new Set(route.sel);
   const list = filt($('#qR').value, S.areaR);
   $('#pickList').innerHTML = !places.size
-    ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-go="places">להוספת מקומות</button></p>`
+    ? `<p class="empty">אין עדיין מקומות שמורים. <button type="button" class="b3 sm" data-act="addPlace">להוספת מקומות</button></p>`
     : !list.length ? '<p class="empty">לא נמצאו מקומות</p>'
     : list.map(p => { const on = sel.has(p.id), d = route.det[p.id]; return `<div class="pick"><label><input type="checkbox" data-id="${esc(p.id)}"${on ? ' checked' : ''}><span><b>${esc(p.name)}</b>${p.area && !S.areaR ? ` <span class="mute">${esc(p.area)}</span>` : ''}${on ? dsum(d) : ''}</span></label>${ordBtn(p.id, on)}<input type="number" class="qin" data-qid="${esc(p.id)}" min="0" step="1" inputmode="numeric" placeholder="פופקורן" aria-label="כמות פופקורן" value="${route.qty[p.id] || ''}"${on ? '' : ' hidden'}>${detBtn('r', p.id, d, on, S.detR === p.id)}</div>${on && S.detR === p.id ? detPanel('r', p.id, d) : ''}`; }).join('');
   renderEnds();
@@ -2648,7 +2657,7 @@ function renderNear(ll) {
   const key = L.map(x => x.p.id).sort().join();
   if (key !== S.dupShown) nearT = setTimeout(() => {
     const L2 = nearForForm(coordCheck());
-    if (L2.length && !nearAccepted(L2) && $('#dupSheet').hidden && !$('#vPlaces').hidden) { S.dupShown = L2.map(x => x.p.id).sort().join(); openDup(L2, false); }
+    if (L2.length && !nearAccepted(L2) && $('#dupSheet').hidden && $('#addBox').open) { S.dupShown = L2.map(x => x.p.id).sort().join(); openDup(L2, false); }
   }, 700);
 }
 function coordMsg() {
@@ -2671,6 +2680,10 @@ function renderWin() {
   const w = S.win || {};
   $('#winList').innerHTML = (w.open ? `<button type="button" class="chip" data-wdel="open" aria-label="הסר מגבלה">מ-${esc(w.open)} ✕</button>` : '') + (w.close ? `<button type="button" class="chip" data-wdel="close" aria-label="הסר מגבלה">עד ${esc(w.close)} ✕</button>` : '');
 }
+// the window for adding a place (and for editing one from the points list)
+function openAdd() { const d = $('#addBox'); if (!d.open) d.open = true; d.scrollTop = 0; }
+function closeAdd() { const d = $('#addBox'); if (d.open) d.open = false; }
+$('#addBox').addEventListener('toggle', () => { if (!$('#addBox').open) { S.returnTo = null; updRet(); resetForm(); } });
 function resetForm() {
   S.editId = null;
   S.formPhoto = null;
@@ -2686,6 +2699,7 @@ function resetForm() {
   $('#fNote').value = '';
   $('#gpsMsg').textContent = '';
   $('#fTitle').textContent = 'מקום חדש';
+  $('#addSum').textContent = 'הוספת מיקום';
   $('#fSave').textContent = 'שמור';
   $('#fCancel').hidden = true;
   coordMsg();
@@ -2708,11 +2722,12 @@ function editPlace(id) {
   S.win = { open: p.open || '', close: p.close || '' };
   renderWin();
   $('#fTitle').textContent = 'עריכת מקום';
+  $('#addSum').textContent = 'עריכת מקום';
   $('#fSave').textContent = 'שמור שינויים';
   $('#fCancel').hidden = false;
   coordMsg();
   updForm();
-  $('#form').scrollIntoView({ block: 'start' });
+  openAdd();
   $('#fName').focus();
 }
 
@@ -2972,13 +2987,14 @@ function resetDay() {
 
 /* ---------- swiping between the two screens ---------- */
 let sw = null;
-const mainEl = document.querySelector('main');
+const mainEl = document;
 mainEl.addEventListener('touchstart', e => {
   sw = null;
   if (document.querySelector('details.plan[open]') || document.documentElement.classList.contains('desk')) return; // a window is open, or a computer
-  if (e.touches.length !== 1 || !$('#addSheet').hidden || !$('#sheet').hidden || !$('#setSheet').hidden || !$('#pickSheet').hidden || !$('#navSheet').hidden || !$('#dupSheet').hidden || !$('#inSheet').hidden || !$('#resumeSheet').hidden || !$('#shareSheet').hidden || !$('#liveView').hidden) return;
-  // a swipe may start on a field, but not on one being typed in, and not on the sideways-scrolling area chips
-  const el = e.target, ch = el.closest('.chips');
+  if (e.touches.length !== 1 || document.querySelector('.sheet:not([hidden]), .dlg:not([hidden])') || !$('#mapSheet').hidden || !$('#liveView').hidden) return;
+  // a swipe may start on a field, but not on one being typed in, not on the sideways-scrolling area chips, the message or a map
+  const el = e.target instanceof Element ? e.target : document.body, ch = el.closest('.chips');
+  if (el.closest('#toast, .leaflet-container')) return;
   if ((ch && ch.scrollWidth > ch.clientWidth + 2) || (el === document.activeElement && el.matches('input,textarea,select,[contenteditable]'))) return;
   const t = e.touches[0];
   sw = { x: t.clientX, y: t.clientY, dx: 0, lock: null };
@@ -3612,9 +3628,9 @@ document.addEventListener('click', e => {
     $('#fNote').value = r.addr || '';
     S.returnTo = { kind: 'plan', idx: +d.addidx };
     updRet();
-    show('places');
-    $('#form').scrollIntoView({ block: 'start' });
-  } else if (d.act === 'addOpen') { S.addSel = new Set(); $('#qA').value = ''; renderAdd(); $('#addSheet').hidden = false; }
+    openAdd();
+  } else if (d.act === 'addPlace') { if (!$('#addBox').open) { resetForm(); S.returnTo = null; updRet(); } openAdd(); }
+  else if (d.act === 'addOpen') { S.addSel = new Set(); $('#qA').value = ''; renderAdd(); $('#addSheet').hidden = false; }
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
@@ -3673,8 +3689,7 @@ document.addEventListener('click', e => {
     resetForm();
     S.returnTo = { kind: 'route' };
     updRet();
-    show('places');
-    $('#form').scrollIntoView({ block: 'start' });
+    openAdd();
   }
   else if (d.del) {
     if (DEMO) { demoNo(); return; }
@@ -3876,7 +3891,7 @@ $('#calcBtn').onclick = calc;
 $('#qR').oninput = renderPicker;
 $('#qP').oninput = renderPlaces;
 $('#fCoord').oninput = coordMsg;
-$('#fCancel').onclick = resetForm;
+$('#fCancel').onclick = () => { resetForm(); closeAdd(); };
 function openDup(L, atSave) {
   S.dupIds = L.map(x => x.p.id);
   S.dupAtSave = atSave !== false;
@@ -3895,6 +3910,7 @@ function useExisting(id) {
   S.returnTo = null;
   updRet();
   resetForm();
+  closeAdd();
   if (ret && ret.kind === 'plan') {
     if (S.match && S.match[ret.idx]) { S.match[ret.idx].place = p; lineToRoute(S.match[ret.idx], p); }
     route.sel = [...new Set([...route.sel, p.id])];
@@ -3930,6 +3946,7 @@ $('#form').onsubmit = e => {
   S.returnTo = null;
   updRet();
   resetForm();
+  closeAdd();
   if (ret && ret.kind === 'plan') {
     if (S.match && S.match[ret.idx]) { S.match[ret.idx].place = p; lineToRoute(S.match[ret.idx], p); }
     route.sel = [...new Set([...route.sel, p.id])];
