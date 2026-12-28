@@ -108,6 +108,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .qty{display:inline-block;background:var(--yel);color:#16191e;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}
 .sheet h4{font-size:17px;margin:18px 0 6px}
+.sheet h4.setsep{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:700}
 #keyBox ol{margin:6px 0 10px;padding-inline-start:22px}
 #photoLbl.busy{opacity:.6;pointer-events:none}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 6px}
@@ -196,7 +197,6 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .pn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:18px}
 .tag{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-weight:400}
 .co{font-size:13px}
-#impTxt{height:90px;font-size:14px;margin-top:8px}
 </style>
 <section id="vPlaces" hidden>
   <div class="sec-h"><h2>רשימת נקודות חלוקה</h2><span class="mute" id="pMeta"></span></div>
@@ -321,7 +321,9 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .tile .badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font:800 13px/22px Rubik,Arial,sans-serif;font-style:normal;text-align:center;border:2px solid var(--card)}
 .rq{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--card)}
 .rqh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.rqh b{font-size:17px}
+.rqh b{font-size:17px;flex:1}
+.rqx{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:transparent;border:1.5px solid var(--line);color:var(--mute);display:grid;place-items:center}
+.rqx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rqst{flex:none;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
 .rqst.sent{background:#fff1c2;color:#6b4a00}.rqst.approved{background:#d9f5e3;color:#0f5132}.rqst.rejected{background:#fde2e1;color:#8a1c17}
 .rqd{margin:8px 0 0;display:grid;gap:3px;font-size:15px}
@@ -547,6 +549,12 @@ body.ovl{overflow:hidden}
   <div id="resBody"></div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="resGo">המשך במסלול</button><button type="button" class="b3 big" data-act="resNew">מסלול חדש</button></div>
 </div>
+<div id="paySheet" class="sheet" hidden>
+  <b style="font-size:20px" id="payQ">איך משלמים?</b>
+  <p class="mute" id="payWho" style="margin:4px 0 0"></p>
+  <div class="duo" style="margin-top:14px"><button type="button" class="b1 big" data-payk="cash">מזומן</button><button type="button" class="b1 big" data-payk="check">צ'ק</button></div>
+  <button type="button" class="b3 big" data-payk="any" style="width:100%">לא משנה</button>
+</div>
 <div id="whResSheet" class="sheet" hidden>
   <b style="font-size:20px">יש תכנון שלא נשלח</b>
   <p class="mute" id="whResBody" style="margin:6px 0 0"></p>
@@ -574,10 +582,35 @@ body.ovl{overflow:hidden}
 </div>
 <div id="setSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px">הגדרות</b><button type="button" class="xbtn" data-act="setClose" aria-label="סגור" title="סגור">×</button></div>
+  <div id="idBox" hidden>
+    <h4>המזהה שלי</h4>
+    <p class="mute" style="margin:0 0 6px">כדי שישלחו לך מסלול ישירות לאפליקציה, תן להם את המזהה הזה.</p>
+    <div class="row" style="align-items:center"><b id="myIdTxt" class="ltr" style="font-size:28px;letter-spacing:3px"></b><button type="button" class="b3 sm" id="myIdCopy">העתק</button></div>
+    <label class="lbl2" for="myName">השם שלך — מופיע אצל מי שמקבל ממך מסלול</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="myName" placeholder="למשל: מחסן פיצוחי אמונה" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="myNameSave">שמור</button></div>
+    <p class="mute" id="myIdMsg"></p>
+  </div>
   <div id="instBox" hidden>
     <h4>התקנה על המכשיר</h4>
     <div id="instBody"></div>
   </div>
+  <h4>הבית שלי</h4>
+  <div class="row"><b id="homeName"></b><button type="button" class="b3 sm" data-act="setHome">בחר</button></div>
+  <h4>זמן בכל עצירה</h4>
+  <div class="row"><input type="number" id="dwellIn" min="1" max="120" inputmode="numeric" style="width:96px" aria-label="דקות בכל עצירה"><span>דקות</span></div>
+  <div id="shBox" hidden>
+    <h4>רשימה משותפת</h4>
+    <p class="mute" id="shMsg"></p>
+    <div class="row"><button type="button" class="b3 sm" id="shRef">רענן עכשיו</button></div>
+    <details id="shOwn" style="margin-top:8px"><summary class="mute">בעל הרשימה</summary>
+      <div class="row" style="margin-top:8px"><input id="shKeyIn" dir="ltr" inputmode="numeric" placeholder="קוד עריכה" autocomplete="off" spellcheck="false" aria-label="קוד עריכה" style="width:150px"><button type="button" class="b2 sm" id="shKeySave">שמור</button><button type="button" class="b3 sm" id="shKeyDel">צא</button></div>
+      <p class="mute" id="shKeyMsg"></p>
+    </details>
+    <p class="mute" id="kShMsg" hidden></p>
+  </div>
+  <h4>מראה המפה</h4>
+  <div class="row seg" id="mapStyleSeg"><button type="button" class="b3 sm" data-ms="waze">כמו וויז</button><button type="button" class="b3 sm" data-ms="osm">רגיל</button></div>
+  <h4 class="setsep">מפתחות API</h4>
   <div id="keyBox">
     <h4>Gemini — קריאת רשימה מתמונה</h4>
     <ol class="mute">
@@ -589,30 +622,6 @@ body.ovl{overflow:hidden}
     <div class="row" style="margin-top:8px"><button type="button" class="b2 sm" id="keySave">שמור ובדוק</button><button type="button" class="b3 sm" id="keyDel">מחק</button></div>
     <p class="mute" id="keyMsg"></p>
   </div>
-  <div id="idBox" hidden>
-    <h4>המזהה שלי</h4>
-    <p class="mute" style="margin:0 0 6px">כדי שישלחו לך מסלול ישירות לאפליקציה, תן להם את המזהה הזה.</p>
-    <div class="row" style="align-items:center"><b id="myIdTxt" class="ltr" style="font-size:28px;letter-spacing:3px"></b><button type="button" class="b3 sm" id="myIdCopy">העתק</button></div>
-    <label class="lbl2" for="myName">השם שלך — מופיע אצל מי שמקבל ממך מסלול</label>
-    <div class="row" style="flex-wrap:nowrap"><input id="myName" placeholder="למשל: מחסן פיצוחי אמונה" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="myNameSave">שמור</button></div>
-    <p class="mute" id="myIdMsg"></p>
-  </div>
-  <div id="shBox" hidden>
-    <h4>רשימה משותפת</h4>
-    <p class="mute" id="shMsg"></p>
-    <div class="row"><button type="button" class="b3 sm" id="shRef">רענן עכשיו</button></div>
-    <details id="shOwn" style="margin-top:8px"><summary class="mute">בעל הרשימה</summary>
-      <div class="row" style="margin-top:8px"><input id="shKeyIn" dir="ltr" inputmode="numeric" placeholder="קוד עריכה" autocomplete="off" spellcheck="false" aria-label="קוד עריכה" style="width:150px"><button type="button" class="b2 sm" id="shKeySave">שמור</button><button type="button" class="b3 sm" id="shKeyDel">צא</button></div>
-      <p class="mute" id="shKeyMsg"></p>
-    </details>
-    <p class="mute" id="kShMsg" hidden></p>
-  </div>
-  <h4>הבית שלי</h4>
-  <div class="row"><b id="homeName"></b><button type="button" class="b3 sm" data-act="setHome">בחר</button></div>
-  <h4>זמן בכל עצירה</h4>
-  <div class="row"><input type="number" id="dwellIn" min="1" max="120" inputmode="numeric" style="width:96px" aria-label="דקות בכל עצירה"><span>דקות</span></div>
-  <h4>מראה המפה</h4>
-  <div class="row seg" id="mapStyleSeg"><button type="button" class="b3 sm" data-ms="waze">כמו וויז</button><button type="button" class="b3 sm" data-ms="osm">רגיל</button></div>
   <div id="mapsBox">
     <h4>Google Maps — זמני נסיעה עם פקקים</h4>
     <ol class="mute">
@@ -624,10 +633,6 @@ body.ovl{overflow:hidden}
     <div class="row" style="margin-top:8px"><button type="button" class="b2 sm" id="mkeySave">שמור ובדוק</button><button type="button" class="b3 sm" id="mkeyGem">כמו של Gemini</button><button type="button" class="b3 sm" id="mkeyDel">מחק</button></div>
     <p class="mute" id="mkeyMsg"></p>
   </div>
-  <h4>גיבוי המקומות</h4>
-  <div class="row"><button type="button" class="b2 sm" id="expBtn">העתק גיבוי</button></div>
-  <textarea id="impTxt" dir="ltr" placeholder="הדבק גיבוי כדי לשחזר" aria-label="טקסט גיבוי"></textarea>
-  <div class="row" style="margin-top:8px"><button type="button" class="b3 sm" id="impBtn">שחזר</button><span class="mute" id="impMsg"></span></div>
 </div>
 <div id="sheet" class="sheet" hidden>
   <b>לא הצלחתי להעתיק אוטומטית — סמן את הטקסט והעתק:</b>
@@ -961,7 +966,6 @@ function updForm() {
   $('.tile.tadd').hidden = !canAdd() && !reqMode();
   $('#tileAs').textContent = canAdd() ? 'נקודה חדשה לרשימה' : 'בקשה למנהל להוסיף נקודה';
   $('.tile.tmsgs').hidden = !(shUrl() && inboxOn());
-  $('#impTxt').hidden = $('#impBtn').parentElement.hidden = !canAdd();
 }
 const homeName = n => /^ה?בית( שלי)?$/.test(norm(n));
 // the owner's home is never shared
@@ -1715,7 +1719,7 @@ document.addEventListener('keydown', e => {
 /* ---------- the phone's Back button closes the open window instead of leaving the app ----------
    Each window that opens adds a step to the browser history; Back takes the step and closes the top window.
    A window closed with its own button takes its step out again. */
-const LAYER_CLOSE = { whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
+const LAYER_CLOSE = { paySheet: '[data-payk=any]', whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
 function openLayers() {
   const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
   ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
@@ -1980,7 +1984,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 49;
+const APP_VER = 50;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2047,7 +2051,7 @@ async function reqLoad() {
 }
 const REQSEEN = 'deliv-req-seen';
 function renderReqs() {
-  const L = S.reqs || [], own = isOwner();
+  const hide = S.reqHide || new Set(), L = (S.reqs || []).filter(r => !hide.has(r.rid)), own = isOwner();
   const pend = L.filter(r => r.status === 'sent').length, seen = +lsGet(REQSEEN) || 0;
   const news = own ? pend : L.filter(r => r.decided > seen).length;
   $('#msgBadge').hidden = !news;
@@ -2057,6 +2061,8 @@ function renderReqs() {
   if (!$('#msgBox').open) return;
   $('#msgIntro').textContent = own ? 'בקשות מנהגים שאין להם קוד עריכה. "אשר" מעדכן את הרשימה אצל כולם.' : 'הבקשות ששלחת למנהל הרשימה, והמצב שלהן.';
   if (S.reqOld) { $('#msgList').innerHTML = '<p class="empty">כדי שהבקשות יעבדו, בעל הרשימה צריך לעדכן את הקוד בגיליון של גוגל.</p>'; return; }
+  const doneN = L.filter(r => r.status !== 'sent').length;
+  $('#msgIntro').insertAdjacentHTML('beforeend', doneN > 1 ? ` <button type="button" class="linkb" data-rqclr="1">מחק את כל מה שטופל (${doneN})</button>` : '');
   if (!L.length) { $('#msgList').innerHTML = `<p class="empty">${own ? 'אין בקשות.' : 'עוד לא שלחת בקשות. מוסיפים מיקום בקוביית "הוספת מיקום", ומבקשים שינוי בכפתור "בקשת שינוי" ברשימת הנקודות.'}</p>`; return; }
   const ST = { sent: 'נשלח', approved: 'אושר', rejected: 'נדחה' };
   const win = d => [d.open && `מ-${d.open}`, d.close && `עד ${d.close}`].filter(Boolean).join(' · ');
@@ -2079,7 +2085,8 @@ function renderReqs() {
         + (r.type === 'edit' ? '<div class="mute">המקום כבר לא ברשימה</div>' : '');
     }
     const who = own ? `מאת ${esc(r.fn || 'מזהה ' + r.from)} · ` : '';
-    return `<div class="rq"><div class="rqh"><b>${r.type === 'edit' ? 'בקשה לשינוי' : 'בקשה להוספה'}</b><span class="rqst ${r.status}">${ST[r.status] || r.status}</span></div>
+    const delT = r.status === 'sent' && !own ? 'בטל את הבקשה' : 'מחק את ההודעה';
+    return `<div class="rq"><div class="rqh"><b>${r.type === 'edit' ? 'בקשה לשינוי' : 'בקשה להוספה'}</b><span class="rqst ${r.status}">${ST[r.status] || r.status}</span><button type="button" class="rqx" data-rqdel="${esc(r.rid)}" aria-label="${delT}" title="${delT}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>
       <div class="mute">${who}${ago(r.t)}${r.decided ? ` · ${r.status === 'approved' ? 'אושר' : 'נדחה'} ${ago(r.decided)}` : ''}</div>
       <div class="rqd">${det}</div>
       ${r.photo && r.status === 'sent' ? `<div class="row"><button type="button" class="b3 sm" data-rqph="${esc(r.rid)}">📷 תמונה</button></div>` : ''}
@@ -2113,7 +2120,25 @@ async function reqDecide(rid, ok) {
   if (j && j.ok && Array.isArray(j.reqs)) { S.reqs = j.reqs; renderReqs(); toast(ok ? `✓ אושר — ${r.data && r.data.name}` : 'הבקשה נדחתה'); }
   else toast(!j ? 'אין חיבור — נסה שוב' : 'לא הצלחתי לעדכן את הבקשה');
 }
+// deleting: gone from the list at once; "בטל" in the message brings it back, otherwise it is deleted on the sheet a few seconds later
+function reqDel(rids) {
+  if (!rids.length) return;
+  S.reqHide = new Set([...(S.reqHide || []), ...rids]);
+  renderReqs();
+  let undone = false;
+  const own = isOwner(), r0 = (S.reqs || []).find(r => r.rid === rids[0]);
+  toast(rids.length > 1 ? `נמחקו ${rids.length} הודעות` : r0 && r0.status === 'sent' && !own ? 'הבקשה בוטלה' : 'ההודעה נמחקה', 'בטל', () => { undone = true; rids.forEach(r => S.reqHide.delete(r)); renderReqs(); });
+  setTimeout(async () => {
+    if (undone) return;
+    const j = await reqCall({ op: 'del', rids });
+    if (j && j.ok) { S.reqs = Array.isArray(j.reqs) ? j.reqs : (S.reqs || []).filter(r => !rids.includes(r.rid)); }
+    else { rids.forEach(r => S.reqHide.delete(r)); toast(!j ? 'אין חיבור — ההודעה לא נמחקה' : 'כדי למחוק הודעות צריך לעדכן את הקוד בגיליון של גוגל'); }
+    renderReqs();
+  }, 7500);
+}
 document.addEventListener('click', e => {
+  const x = e.target.closest('[data-rqdel],[data-rqclr]');
+  if (x) { const hide = S.reqHide || new Set(); reqDel(x.dataset.rqdel ? [x.dataset.rqdel] : (S.reqs || []).filter(r => r.status !== 'sent' && !hide.has(r.rid)).map(r => r.rid)); return; }
   const a = e.target.closest('[data-rqok],[data-rqno],[data-rqph]');
   if (!a) return;
   if (a.dataset.rqph) { reqPhoto(a.dataset.rqph).then(d => { if (!d) { toast('התמונה לא נמצאה'); return; } $('#phCap').textContent = 'תמונה מהבקשה'; $('#phBody').innerHTML = `<img src="${d}" alt="">`; $('#photoView').hidden = false; }); return; }
@@ -2510,9 +2535,35 @@ function payTotals(ds) {
 function detBtn(pf, id, d, on, open) { return `<button type="button" class="detb plus${cleanDet(d) ? ' on' : ''}" data-${pf}detb="${esc(id)}" aria-label="${open ? 'סגור תשלום והערה' : 'תשלום והערה'}" title="${open ? 'סגור' : 'תשלום והערה'}" aria-expanded="${!!open}"${on ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${open ? 'M6 12h12' : 'M12 6v12M6 12h12'}"/></svg></button>`; }
 function detPanel(pf, id, d) {
   d = d || {};
-  return `<div class="detp" data-${pf}det="${esc(id)}"><div class="chips">${[['', 'בלי תשלום'], ['cash', 'מזומן'], ['check', "צ'ק"]].map(([v, t]) => `<button type="button" class="chip" data-${pf}pay="${v}" aria-pressed="${(d.pay || '') === v}">${t}</button>`).join('')}</div>`
+  return `<div class="detp" data-${pf}det="${esc(id)}"><div class="chips">${[['', d.amt ? 'לא משנה' : 'בלי תשלום'], ['cash', 'מזומן'], ['check', "צ'ק"]].map(([v, t]) => `<button type="button" class="chip" data-${pf}pay="${v}" aria-pressed="${(d.pay || '') === v}">${t}</button>`).join('')}</div>`
     + `<div class="row" style="flex-wrap:nowrap"><input type="number" class="amt" data-${pf}amt="${esc(id)}" min="0" step="any" inputmode="decimal" placeholder="סכום ₪" aria-label="סכום לגבייה" value="${d.amt || ''}"><input class="dn" data-${pf}note="${esc(id)}" placeholder="הערה לנקודה הזו" aria-label="הערה" maxlength="300" value="${esc(d.note || '')}"></div></div>`;
 }
+// an amount typed with no way of paying chosen: ask — cash, cheque, or it does not matter
+function askPay(pf, id) {
+  const map = pf === 'w' ? W.det : route.det, d = map[id], p = places.get(id);
+  if (!d || !d.amt || d.pay || (S.payAny && S.payAny.has(pf + ':' + id))) return;
+  const ae = document.activeElement; if (ae && ae.blur) ae.blur();
+  S.payFor = { pf, id };
+  $('#payQ').textContent = `איך משלמים ${money(d.amt)}?`;
+  $('#payWho').textContent = p ? p.name : '';
+  $('#paySheet').hidden = false;
+}
+document.addEventListener('change', e => {
+  const t = e.target, pf = t.dataset && (t.dataset.wamt ? 'w' : t.dataset.ramt ? 'r' : '');
+  if (pf) askPay(pf, t.dataset.wamt || t.dataset.ramt);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-payk]');
+  if (!b) return;
+  $('#paySheet').hidden = true;
+  const f = S.payFor; S.payFor = null;
+  if (!f) return;
+  const map = f.pf === 'w' ? W.det : route.det;
+  if (b.dataset.payk === 'any') (S.payAny = S.payAny || new Set()).add(f.pf + ':' + f.id);
+  else if (map[f.id]) setDet(map, f.id, { ...map[f.id], pay: b.dataset.payk });
+  if (f.pf === 'w') { whSave(); if ($('#whBox').open) renderWh(); }
+  else { saveRoute(800); renderPicker(); if (route.stops.length) renderRoute(); }
+});
 function dsum(d) { const t = detLine(0, d); return t ? `<span class="dsum">${esc(t)}</span>` : ''; }
 // The number button beside a chosen point: 1, 2, 3… puts it first in that order; # leaves it to the app.
 function ordBtn(id, on) {
@@ -4232,23 +4283,6 @@ $('#gpsBtn').onclick = async () => {
   } catch (err) { $('#gpsMsg').textContent = err.message; }
   finally { b.disabled = false; b.textContent = 'המיקום שלי עכשיו'; }
 };
-$('#expBtn').onclick = () => copyText(JSON.stringify({ app: 'deliv-route', v: 1, places: [...places.values()].sort(byName) }), 'הגיבוי הועתק — שמור אותו במקום בטוח');
-$('#impBtn').onclick = async () => {
-  let data;
-  try { data = JSON.parse($('#impTxt').value); } catch (e) { $('#impMsg').textContent = 'הטקסט לא נראה כמו גיבוי'; return; }
-  const arr = Array.isArray(data) ? data : data && Array.isArray(data.places) ? data.places : [];
-  const ok = arr.filter(validPlace);
-  if (!ok.length) { $('#impMsg').textContent = 'לא נמצאו מקומות בגיבוי'; return; }
-  $('#impMsg').textContent = 'משחזר…';
-  if (!canAdd()) { $('#impMsg').textContent = 'רק בעל הרשימה יכול לשחזר מקומות'; return; }
-  for (const p of ok) {
-    if (!canEdit(places.get(String(p.id || '')))) continue;
-    await putPlace({ id: /^[A-Za-z0-9_\-]{2,60}$/.test(String(p.id || '')) ? String(p.id) : newId(), name: String(p.name), area: String(p.area || ''), note: String(p.note || ''), lat: +p.lat, lng: +p.lng, open: /^\d\d:\d\d$/.test(p.open || '') ? p.open : '', close: /^\d\d:\d\d$/.test(p.close || '') ? p.close : '', acc: null, created: +p.created || Date.now(), updated: Date.now() });
-  }
-  $('#impMsg').textContent = `שוחזרו ${ok.length} מקומות`;
-  fixAreas();
-  $('#impTxt').value = '';
-};
 $('#sheetClose').onclick = () => { $('#sheet').hidden = true; };
 $('#navSheet').addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() => { $('#navSheet').hidden = true; }, 300); }); // off to Waze or Google Maps
 
@@ -4270,6 +4304,7 @@ if (!embedded && (location.protocol === 'https:' || location.hostname === 'local
 $('#photoLbl').hidden = embedded && !DEMO; // the Claude page cannot reach Gemini, Google Maps or notifications
 $('#keyBox').hidden = embedded;
 $('#mapsBox').hidden = embedded;
+$('.setsep').hidden = embedded;
 $('#bellBtn').hidden = !DEMO && (embedded || !('Notification' in window));
 if (DEMO) {
   $('#photoLbl').addEventListener('click', e => { e.preventDefault(); demoNo('בגרסה המלאה: מצלמים את רשימת החלוקה והנקודות מזוהות לבד'); });
