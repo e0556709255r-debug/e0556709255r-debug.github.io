@@ -466,7 +466,9 @@ body.ovl{overflow:hidden}
 .dlgBox p{margin:0 0 12px;color:var(--mute)}
 .dlgBox .dup{background:var(--card);border-radius:14px;padding:12px;margin:0 0 10px;text-align:start}
 .dlgBox .dup b{font-size:18px}.dlgBox .dup .row{margin-top:10px;gap:8px}.dlgBox .dup .row button{flex:1}
-.dlgBox .big{width:100%;margin-top:6px}.dlgBox .cancel{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mute);font-weight:700}
+.dlgBox .big{width:100%;margin-top:6px}.dlgBox .duo .big{margin-top:0}
+.dlgBox #resBody p:last-child{margin-bottom:14px}
+.dlgBox .shek{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--yel);color:#16191e;font:800 30px/1 Rubik,Arial,sans-serif}.dlgBox .cancel{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mute);font-weight:700}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
 .ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
 #ordHint{margin:8px 0 0;font-size:14px}
@@ -544,21 +546,24 @@ body.ovl{overflow:hidden}
   <div id="lvMap" hidden></div>
   <div id="lvList"></div>
 </div>
-<div id="resumeSheet" class="sheet" hidden>
-  <b style="font-size:20px">יש מסלול פתוח</b>
+<div id="resumeSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="resT">
+  <div class="ic">🚚</div><h3 id="resT">יש מסלול פתוח</h3>
   <div id="resBody"></div>
-  <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="resGo">המשך במסלול</button><button type="button" class="b3 big" data-act="resNew">מסלול חדש</button></div>
-</div>
-<div id="paySheet" class="sheet" hidden>
-  <b style="font-size:20px" id="payQ">איך משלמים?</b>
-  <p class="mute" id="payWho" style="margin:4px 0 0"></p>
-  <div class="duo" style="margin-top:14px"><button type="button" class="b1 big" data-payk="cash">מזומן</button><button type="button" class="b1 big" data-payk="check">צ'ק</button></div>
-  <button type="button" class="b3 big" data-payk="any" style="width:100%">לא משנה</button>
-</div>
-<div id="whResSheet" class="sheet" hidden>
-  <b style="font-size:20px">יש תכנון שלא נשלח</b>
-  <p class="mute" id="whResBody" style="margin:6px 0 0"></p>
-  <div class="duo" style="margin-top:12px"><button type="button" class="b1 big" data-act="whResGo">המשך בתכנון</button><button type="button" class="b3 big" data-act="whResNew">התחל חדש</button></div>
+  <button type="button" class="b1 big" data-act="resGo">המשך במסלול</button>
+  <button type="button" class="b3 big" data-act="resNew">מסלול חדש</button>
+</div></div>
+<div id="paySheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="payQ">
+  <div class="ic"><span class="shek">₪</span></div><h3 id="payQ">איך משלמים?</h3>
+  <p id="payWho"></p>
+  <div class="duo" style="margin:0"><button type="button" class="b1 big" data-payk="cash">מזומן</button><button type="button" class="b1 big" data-payk="check">צ'ק</button></div>
+  <button type="button" class="b3 big" data-payk="any">לא משנה</button>
+</div></div>
+<div id="whResSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="whResT">
+  <div class="ic">📋</div><h3 id="whResT">יש תכנון שלא נשלח</h3>
+  <p id="whResBody"></p>
+  <button type="button" class="b1 big" data-act="whResGo">המשך בתכנון</button>
+  <button type="button" class="b3 big" data-act="whResNew">התחל חדש</button>
+</div></div>
 </div>
 <div id="inSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:20px" id="inTitle">מסלול שקיבלת</b><button type="button" class="b3 sm" data-act="inClose" id="inCloseBtn">ביטול</button></div>
@@ -1984,7 +1989,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 50;
+const APP_VER = 51;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
