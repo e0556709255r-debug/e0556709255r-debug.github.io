@@ -123,7 +123,8 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
     <button type="button" class="tile trun" data-open="runBox" hidden><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z"/></svg><i class="live"></i></span><b>מסלול פעיל</b><span class="ts" id="tileRs"></span></button>
     <button type="button" class="tile" data-open="planBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><b id="tile1">נקודות להיום</b><span class="ts" id="tile1s">בחירה, צילום רשימה וחישוב</span></button>
     <button type="button" class="tile" data-open="whBox"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><b>תכנון מסלול</b><span class="ts" id="tile2s">לשליחה לנהג או להדפסה</span></button>
-    <button type="button" class="tile tadd" data-act="addPlace"><span class="ti"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>הוספת מיקום</b><span class="ts">נקודה חדשה לרשימה</span></button>
+    <button type="button" class="tile tadd" data-act="addPlace"><span class="ti"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>הוספת מיקום</b><span class="ts" id="tileAs">נקודה חדשה לרשימה</span></button>
+    <button type="button" class="tile tmsgs" data-open="msgBox" hidden><span class="ti"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><i class="badge" id="msgBadge" hidden></i></span><b>הודעות</b><span class="ts" id="tileMs">בקשות להוספה ושינוי</span></button>
   </div>
   </div>
 
@@ -215,12 +216,18 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div id="dkMap" class="dkmap" hidden></div>
   </div>
 </details>
+<details id="msgBox" class="card plan">
+  <summary id="msgSum0"><span>הודעות</span><button type="button" class="xbtn" data-close="msgBox" aria-label="סגור" title="סגור">×</button></summary>
+  <p class="mute" id="msgIntro" style="margin:12px 0 0"></p>
+  <div id="msgList"><p class="empty">טוען…</p></div>
+</details>
 <details id="addBox" class="card plan">
   <summary id="addSum0"><span id="addSum">הוספת מיקום</span><button type="button" class="xbtn" data-close="addBox" aria-label="סגור" title="סגור">×</button></summary>
   <div class="frmcol">
   <form id="form" class="card" novalidate>
     <h3 id="fTitle">מקום חדש</h3>
     <p class="note" id="fRet" hidden></p>
+    <p class="note" id="fReq" hidden>הבקשה תגיע למנהל הרשימה. אחרי שיאשר, השינוי יופיע אצל כולם. את המצב שלה רואים בקוביית "הודעות".</p>
     <div id="gpsBox" hidden>
       <button type="button" class="b1 big" id="gpsBtn" style="margin-top:10px">המיקום שלי עכשיו</button>
       <p class="mute" id="gpsMsg"></p>
@@ -282,7 +289,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .qin{width:88px}
 .detb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:800;font-size:17px}
 .detb.on{background:#dff3e4;border:2px solid #22a052;color:#14532d}
-.detb.plus{display:grid;place-items:center;border:1.5px solid light-dark(#cfd4db,#f4f6f8);background:light-dark(#fff,transparent);color:light-dark(#2a2f37,#fff);box-shadow:light-dark(0 1px 4px #0000001f,0 0 0 1px #ffffff14);transition:background .15s,color .15s}
+.detb.plus{display:grid;place-items:center;border:1.5px solid light-dark(#2a2f37,#f4f6f8);background:transparent;color:light-dark(#16191e,#fff);box-shadow:none;transition:background .15s,color .15s}
 .detb.plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .detb.plus.on{border-color:#2fc072;background:light-dark(#e9f7ee,#2fc07226);color:light-dark(#14532d,#8be8b4)}
 .detb.plus[aria-expanded=true]{background:light-dark(#2a2f37,#fff);border-color:light-dark(#2a2f37,#fff);color:light-dark(#fff,#16191e)}
@@ -310,6 +317,17 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .tile.trun .live{position:absolute;top:-4px;inset-inline-end:-4px;width:14px;height:14px;border-radius:50%;background:#2fc072;border:2px solid var(--card)}
 .runH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}.runH:empty{display:none}
 .tile.tadd .ti{background:#0f7a4a;color:#fff}
+.tile.tmsgs .ti{background:#6d4fc2;color:#fff;position:relative}
+.tile .badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font:800 13px/22px Rubik,Arial,sans-serif;font-style:normal;text-align:center;border:2px solid var(--card)}
+.rq{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--card)}
+.rqh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rqh b{font-size:17px}
+.rqst{flex:none;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.rqst.sent{background:#fff1c2;color:#6b4a00}.rqst.approved{background:#d9f5e3;color:#0f5132}.rqst.rejected{background:#fde2e1;color:#8a1c17}
+.rqd{margin:8px 0 0;display:grid;gap:3px;font-size:15px}
+.rqd .chg b{font-weight:700}.rqd .was{text-decoration:line-through;opacity:.7}
+.rq .row{margin-top:10px}
+.desk #msgBox[open]{inset-inline:max(24px,calc((100vw - 760px) / 2))}
 #addBox #fTitle{display:none}
 #addBox[open] #form{margin-top:12px}
 .desk #addBox[open]{inset-inline:max(24px,calc((100vw - 640px) / 2));bottom:auto;max-height:calc(100vh - var(--hdr,90px) - 42px);padding-bottom:20px}
@@ -936,11 +954,13 @@ const canEdit = p => !(p && p.sh && shUrl() && !isOwner());
 const canAdd = () => !shUrl() || isOwner(); // others with the link only set their own home
 function updForm() {
   if (DEMO) return;
-  const ok = canAdd() || !!S.editId;
+  const ok = canAdd() || !!S.editId || reqMode();
   $('#form').hidden = !ok;
   $('#noAdd').hidden = ok;
   const a = $('[data-act=addNew]'); if (a) a.hidden = !canAdd();
-  $('.tile.tadd').hidden = !canAdd();
+  $('.tile.tadd').hidden = !canAdd() && !reqMode();
+  $('#tileAs').textContent = canAdd() ? 'נקודה חדשה לרשימה' : 'בקשה למנהל להוסיף נקודה';
+  $('.tile.tmsgs').hidden = !(shUrl() && inboxOn());
   $('#impTxt').hidden = $('#impBtn').parentElement.hidden = !canAdd();
 }
 const homeName = n => /^ה?בית( שלי)?$/.test(norm(n));
@@ -1352,7 +1372,7 @@ function renderAll() {
     $('#planBox').open = false; // closed at first: cleaner; he opens it to plan
     show(places.size ? 'route' : 'places');
     setTimeout(fixAreas, 1500);
-    if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); }
+    if (shUrl()) { shSync(); setInterval(() => { if (!document.hidden) shSync(); }, 5 * 60000); setTimeout(reqLoad, 2500); }
     if (pendingPlan) { applyPending(!shUrl()); setTimeout(() => applyPending(true), 12000); }
     checkResume();
     markSeen();
@@ -1486,7 +1506,7 @@ function renderPlaces() {
         ${p.note ? `<div class="mute">${esc(p.note)}</div>` : ''}
         <div class="mute co ltr">${esc(fmtLL(p))}</div>
         ${p.phone ? `<div class="mute ltr" style="text-align:end">${esc(fmtPhone(p.phone))}</div>` : ''}
-        <div class="row acts">${navBtns(p)}${extraBtns(p.id)}${canEdit(p) ? `<button type="button" class="b3 sm" data-edit="${esc(p.id)}">עריכה</button><button type="button" class="b3 sm" data-del="${esc(p.id)}">מחיקה</button>` : ''}</div>
+        <div class="row acts">${navBtns(p)}${extraBtns(p.id)}${canEdit(p) ? `<button type="button" class="b3 sm" data-edit="${esc(p.id)}">עריכה</button><button type="button" class="b3 sm" data-del="${esc(p.id)}">מחיקה</button>` : reqMode() ? `<button type="button" class="b3 sm" data-edit="${esc(p.id)}">בקשת שינוי</button>` : ''}</div>
       </li>`).join('');
 }
 
@@ -1679,7 +1699,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-open]');
   if (t) { const d = $('#' + t.dataset.open); if (d) { show('route'); d.open = true; } }
 });
-['planBox', 'whBox', 'addBox', 'runBox'].forEach(id => {
+['planBox', 'whBox', 'addBox', 'runBox', 'msgBox'].forEach(id => {
   const d = $('#' + id);
   d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); if (e.target.closest('[data-close]')) d.open = false; });
   d.addEventListener('toggle', () => {
@@ -1960,7 +1980,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 48;
+const APP_VER = 49;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -1993,6 +2013,114 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 
 /* ---------- the route inbox: each phone has a 6-digit id; a route sent to it pops up when the app opens ---------- */
 function inboxOn() { return !!(SHARED_URL && !embedded && !DEMO); }
+/* ---------- requests: who has no edit code asks the owner to add a place or change one; the owner approves in "הודעות" ---------- */
+function reqMode() { return !!(shUrl() && inboxOn() && !isOwner()); }
+async function reqCall(L) {
+  const own = isOwner(), me = myId();
+  const body = own ? { k: lsGet(SHK), req: L } : { req: { ...L, id: me.id, sec: me.sec, name: me.name } };
+  try { return await (await fetch(SHARED_URL, { method: 'POST', body: JSON.stringify(body) })).json(); } catch (e) { return null; }
+}
+async function sendReq(old, data, photo) {
+  const b = $('#fSave');
+  b.disabled = true; b.textContent = 'שולח…';
+  const j = await reqCall({ op: 'send', type: old ? 'edit' : 'add', pid: old ? old.id : '', data, photo: photo ? { data: photo } : null });
+  b.disabled = false; b.textContent = 'שלח בקשה';
+  if (!j) { toast('אין חיבור — הבקשה לא נשלחה'); return; }
+  if (j.err === 'key') { toast('הבקשה לא נשלחה — בעל הרשימה צריך לעדכן את הקוד בגיליון של גוגל'); return; }
+  if (!j.ok) { toast(j.err === 'many' ? 'יש כבר הרבה בקשות שמחכות למנהל' : 'הבקשה לא נשלחה — נסה שוב'); return; }
+  resetForm();
+  closeAdd();
+  toast('✓ הבקשה נשלחה למנהל — אפשר לעקוב בקוביית "הודעות"');
+  reqLoad();
+}
+var reqBusy = false;
+async function reqLoad() {
+  if (!shUrl() || !inboxOn() || reqBusy) return;
+  reqBusy = true;
+  try {
+    const j = await reqCall({ op: isOwner() ? 'list' : 'mine' });
+    if (!j) return;
+    if (j.err === 'key' || (j.ok && !Array.isArray(j.reqs))) { S.reqOld = true; S.reqs = []; }
+    else if (j.ok) { S.reqOld = false; S.reqs = j.reqs; }
+    renderReqs();
+  } finally { reqBusy = false; }
+}
+const REQSEEN = 'deliv-req-seen';
+function renderReqs() {
+  const L = S.reqs || [], own = isOwner();
+  const pend = L.filter(r => r.status === 'sent').length, seen = +lsGet(REQSEEN) || 0;
+  const news = own ? pend : L.filter(r => r.decided > seen).length;
+  $('#msgBadge').hidden = !news;
+  $('#msgBadge').textContent = news > 9 ? '9+' : String(news);
+  $('#tileMs').textContent = S.reqOld ? 'צריך לעדכן את הקוד בגיליון' : own ? (pend ? `${pend} ${pend === 1 ? 'בקשה מחכה' : 'בקשות מחכות'} לאישור` : 'אין בקשות חדשות')
+    : L.length ? `${L.filter(r => r.status === 'sent').length} נשלחו · ${L.filter(r => r.status === 'approved').length} אושרו` : 'בקשות להוספה ושינוי';
+  if (!$('#msgBox').open) return;
+  $('#msgIntro').textContent = own ? 'בקשות מנהגים שאין להם קוד עריכה. "אשר" מעדכן את הרשימה אצל כולם.' : 'הבקשות ששלחת למנהל הרשימה, והמצב שלהן.';
+  if (S.reqOld) { $('#msgList').innerHTML = '<p class="empty">כדי שהבקשות יעבדו, בעל הרשימה צריך לעדכן את הקוד בגיליון של גוגל.</p>'; return; }
+  if (!L.length) { $('#msgList').innerHTML = `<p class="empty">${own ? 'אין בקשות.' : 'עוד לא שלחת בקשות. מוסיפים מיקום בקוביית "הוספת מיקום", ומבקשים שינוי בכפתור "בקשת שינוי" ברשימת הנקודות.'}</p>`; return; }
+  const ST = { sent: 'נשלח', approved: 'אושר', rejected: 'נדחה' };
+  const win = d => [d.open && `מ-${d.open}`, d.close && `עד ${d.close}`].filter(Boolean).join(' · ');
+  $('#msgList').innerHTML = L.map(r => {
+    const d = r.data || {}, cur = r.type === 'edit' ? places.get(r.pid) : null;
+    let det = '';
+    if (r.type === 'edit' && cur) {
+      const ch = [];
+      if ((d.name || '') !== (cur.name || '')) ch.push(`<div class="chg">שם: <span class="was">${esc(cur.name)}</span> ← <b>${esc(d.name)}</b></div>`);
+      const m = Math.round(hav(cur, { lat: +d.lat, lng: +d.lng }) * 1000);
+      if (m > 5) ch.push(`<div class="chg">מיקום: <b>הוזז כ-${m >= 1000 ? fmtKm(m / 1000) + ' ק״מ' : m + ' מ׳'}</b> · <a href="https://www.google.com/maps?q=${+d.lat},${+d.lng}" target="_blank" rel="noopener">במפה</a></div>`);
+      if ((d.phone || '') !== (cur.phone || '')) ch.push(`<div class="chg">טלפון: ${cur.phone ? `<span class="was ltr">${esc(fmtPhone(cur.phone))}</span> ← ` : ''}<b class="ltr">${esc(fmtPhone(d.phone || '')) || 'בלי'}</b></div>`);
+      if ((d.note || '') !== (cur.note || '')) ch.push(`<div class="chg">הערה: ${cur.note ? `<span class="was">${esc(cur.note)}</span> ← ` : ''}<b>${esc(d.note || 'בלי')}</b></div>`);
+      if (win(d) !== win(cur)) ch.push(`<div class="chg">שעות: <b>${esc(win(d) || 'בלי')}</b></div>`);
+      if (r.photo) ch.push('<div class="chg">תמונה חדשה של הכניסה</div>');
+      det = `<div><b>${esc(cur.name)}</b></div>` + (ch.join('') || '<div class="mute">בלי שינוי</div>');
+    } else {
+      det = `<div><b>${esc(d.name || '')}</b></div><div class="mute"><a href="https://www.google.com/maps?q=${+d.lat},${+d.lng}" target="_blank" rel="noopener">${(+d.lat).toFixed(5)}, ${(+d.lng).toFixed(5)}</a></div>`
+        + (d.phone ? `<div class="ltr" style="text-align:right">${esc(fmtPhone(d.phone))}</div>` : '') + (d.note ? `<div>${esc(d.note)}</div>` : '') + (win(d) ? `<div>${esc(win(d))}</div>` : '')
+        + (r.type === 'edit' ? '<div class="mute">המקום כבר לא ברשימה</div>' : '');
+    }
+    const who = own ? `מאת ${esc(r.fn || 'מזהה ' + r.from)} · ` : '';
+    return `<div class="rq"><div class="rqh"><b>${r.type === 'edit' ? 'בקשה לשינוי' : 'בקשה להוספה'}</b><span class="rqst ${r.status}">${ST[r.status] || r.status}</span></div>
+      <div class="mute">${who}${ago(r.t)}${r.decided ? ` · ${r.status === 'approved' ? 'אושר' : 'נדחה'} ${ago(r.decided)}` : ''}</div>
+      <div class="rqd">${det}</div>
+      ${r.photo && r.status === 'sent' ? `<div class="row"><button type="button" class="b3 sm" data-rqph="${esc(r.rid)}">📷 תמונה</button></div>` : ''}
+      ${own && r.status === 'sent' ? `<div class="row"><button type="button" class="b1" data-rqok="${esc(r.rid)}">אשר</button><button type="button" class="b3" data-rqno="${esc(r.rid)}">דחה</button></div>` : ''}</div>`;
+  }).join('');
+}
+$('#msgBox').addEventListener('toggle', () => {
+  if (!$('#msgBox').open) return;
+  renderReqs(); reqLoad();
+  if (!isOwner()) { lsSet(REQSEEN, String(Date.now())); setTimeout(renderReqs, 50); }
+});
+async function reqPhoto(rid) {
+  try { const j = await (await fetch(shUrl() + '?photo=rq_' + encodeURIComponent(rid), { cache: 'no-store' })).json(); return j && j.data || null; } catch (e) { return null; }
+}
+async function reqDecide(rid, ok) {
+  const r = (S.reqs || []).find(x => x.rid === rid);
+  if (!r || !isOwner()) return;
+  if (ok) {
+    const d = r.data || {}, now = Date.now(), old = r.type === 'edit' ? places.get(r.pid) : null;
+    if (r.type === 'edit' && !old) { toast('המקום כבר לא קיים ברשימה'); return; }
+    const ll = { lat: +(+d.lat).toFixed(6), lng: +(+d.lng).toFixed(6) };
+    const moved = !old || hav(old, ll) > 0.005;
+    const ph = r.photo ? await reqPhoto(rid) : null;
+    const p = { ...(old || { id: newId(), created: now }), name: String(d.name || '').trim(), ...ll, phone: cleanPhone(d.phone || '') || '', note: d.note || '', open: d.open || '', close: d.close || '',
+      area: moved ? '' : old.area || '', areaAt: moved ? '' : old.areaAt || '', photo: ph ? String(now) : old ? old.photo || '' : '', updated: now };
+    if ((await putPlace(p)) === false) return;
+    fixAreas();
+    if (ph) savePhoto(p, ph);
+  }
+  const j = await reqCall({ op: 'decide', rid, status: ok ? 'approved' : 'rejected' });
+  if (j && j.ok && Array.isArray(j.reqs)) { S.reqs = j.reqs; renderReqs(); toast(ok ? `✓ אושר — ${r.data && r.data.name}` : 'הבקשה נדחתה'); }
+  else toast(!j ? 'אין חיבור — נסה שוב' : 'לא הצלחתי לעדכן את הבקשה');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-rqok],[data-rqno],[data-rqph]');
+  if (!a) return;
+  if (a.dataset.rqph) { reqPhoto(a.dataset.rqph).then(d => { if (!d) { toast('התמונה לא נמצאה'); return; } $('#phCap').textContent = 'תמונה מהבקשה'; $('#phBody').innerHTML = `<img src="${d}" alt="">`; $('#photoView').hidden = false; }); return; }
+  a.disabled = true;
+  reqDecide(a.dataset.rqok || a.dataset.rqno, !!a.dataset.rqok).finally(() => { a.disabled = false; });
+});
+setInterval(() => { if (!document.hidden) reqLoad(); }, 5 * 60000);
 function myId() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem('deliv-inbox') || 'null'); } catch (e) {}
@@ -2797,8 +2925,9 @@ function resetForm() {
   $('#fNote').value = '';
   $('#gpsMsg').textContent = '';
   $('#fTitle').textContent = 'מקום חדש';
-  $('#addSum').textContent = 'הוספת מיקום';
-  $('#fSave').textContent = 'שמור';
+  $('#addSum').textContent = reqMode() ? 'בקשה להוספת מיקום' : 'הוספת מיקום';
+  $('#fSave').textContent = reqMode() ? 'שלח בקשה' : 'שמור';
+  $('#fReq').hidden = !reqMode();
   $('#fCancel').hidden = true;
   coordMsg();
   updForm();
@@ -2819,9 +2948,11 @@ function editPlace(id, noFocus) {
   $('#fNote').value = p.note || '';
   S.win = { open: p.open || '', close: p.close || '' };
   renderWin();
+  const rq = !canEdit(p) && reqMode();
   $('#fTitle').textContent = 'עריכת מקום';
-  $('#addSum').textContent = 'עריכת מקום';
-  $('#fSave').textContent = 'שמור שינויים';
+  $('#addSum').textContent = rq ? 'בקשה לשינוי מקום' : 'עריכת מקום';
+  $('#fSave').textContent = rq ? 'שלח בקשה' : 'שמור שינויים';
+  $('#fReq').hidden = !rq;
   $('#fCancel').hidden = false;
   coordMsg();
   updForm();
@@ -4011,7 +4142,7 @@ function openDup(L, atSave) {
   const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); // the keyboard closes: only the question is on the screen
   S.dupIds = L.map(x => x.p.id);
   S.dupAtSave = atSave !== false;
-  const one = L.length === 1, add = canAdd() || S.editId;
+  const one = L.length === 1, add = canAdd() || S.editId || reqMode();
   $('#dupBody').innerHTML = `<div class="ic">📍</div><h3 id="dupT">${S.editId ? 'יש כאן כבר מקום אחר' : 'המיקום הזה כבר שמור'}</h3>`
     + `<p>${one ? `במרחק ${L[0].m} מ׳ מכאן כבר שמור:` : `בטווח ${NEAR_M} מ׳ מכאן כבר שמורים ${L.length} מקומות:`}</p>`
     + L.slice(0, 4).map(x => `<div class="dup"><b>${esc(x.p.name)}</b> <span class="mute">· ${x.m} מ׳${x.p.area ? ' · ' + esc(x.p.area) : ''}</span>${x.p.note ? `<div class="mute">${esc(x.p.note)}</div>` : ''}${dupBtns(x) ? `<div class="row">${dupBtns(x)}</div>` : ''}</div>`).join('')
@@ -4048,7 +4179,15 @@ $('#form').onsubmit = e => {
   if (!ll) { toast('חסר מיקום'); $('#fCoord').focus(); return; }
   if (!name) { toast('חסר שם למקום'); $('#fName').focus(); return; }
   const old = S.editId && places.get(S.editId);
-  if (!canAdd() && !(old && canEdit(old))) { toast('רק בעל הרשימה יכול להוסיף מקומות'); return; }
+  if (!canAdd() && !(old && canEdit(old))) {
+    if (!reqMode()) { toast('רק בעל הרשימה יכול להוסיף מקומות'); return; }
+    const near0 = nearForForm(ll);
+    if (near0.length && !nearAccepted(near0)) { openDup(near0); return; }
+    const phone0 = cleanPhone($('#fPhone').value);
+    if ($('#fPhone').value.trim() && !phone0) { toast('מספר הטלפון לא נראה תקין'); $('#fPhone').focus(); return; }
+    sendReq(old, { name, lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), phone: phone0, note: $('#fNote').value.trim(), open: (S.win && S.win.open) || '', close: (S.win && S.win.close) || '' }, S.formPhoto && S.formPhoto.data);
+    return;
+  }
   const near = nearForForm(ll);
   if (near.length && !nearAccepted(near)) { openDup(near); return; }
   const same = old && old.lat === +ll.lat.toFixed(6) && old.lng === +ll.lng.toFixed(6);
