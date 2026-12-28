@@ -150,6 +150,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <details id="whBox" class="card plan">
     <summary id="whSum0"><span>תכנון מסלול</span><button type="button" class="xbtn" data-close="whBox" aria-label="סגור" title="סגור">×</button></summary>
   <div class="whIn">
+  <div class="whCol">
   <div class="whTop">
   <p class="mute" style="margin:8px 0 0">מסמנים נקודות, כמויות ותשלום, ושולחים לנהג — באפליקציה או בוואטסאפ — או מדפיסים דף יציאה.</p>
   <span class="lbl2">נקודות</span>
@@ -157,6 +158,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="qW" type="search" placeholder="חיפוש מקום" autocomplete="off" aria-label="חיפוש מקום" style="flex:1;min-width:0"><button type="button" class="b3 sm" id="whMapBtn" style="flex:none" aria-pressed="false">🗺 מפה</button><button type="button" class="b3 sm" id="whClear" style="flex:none">נקה הכל</button></div>
   </div>
   <div id="whList"></div>
+  </div>
   <div id="whMapWrap" hidden><div id="whMapNote" class="mapnote"></div><div id="whMap"></div></div>
   <div class="whBot">
     <p id="whSum"></p>
@@ -167,7 +169,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
       <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="whTo" inputmode="numeric" dir="ltr" maxlength="6" placeholder="המזהה של הנהג" autocomplete="off" aria-label="המזהה של הנהג" style="flex:1;min-width:0"><button type="button" class="b1" id="whApp" style="flex:none" disabled>שלח לנהג</button></div>
       <p class="mute" id="whToMsg"></p>
     </div>
-    <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><button type="button" class="b2" id="whPrint" style="flex:1" disabled>🖨 הדפס דף יציאה</button><button type="button" class="b3" id="whWaBtn" style="flex:none" aria-expanded="false">וואטסאפ</button></div>
+    <div class="row whBtns" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><button type="button" class="b2" id="whPrint" style="flex:1" disabled>🖨 הדפס דף יציאה</button><button type="button" class="b3" id="whWaBtn" style="flex:none" aria-expanded="false">וואטסאפ</button></div>
     <div id="whWa" hidden>
       <input id="whPhone" type="tel" inputmode="tel" dir="ltr" placeholder="הטלפון של הנהג (לא חובה)" autocomplete="off" aria-label="הטלפון של הנהג" style="margin-top:8px">
       <div class="duo" style="margin-top:8px"><button type="button" class="b2" id="whSend" disabled>שלח בוואטסאפ</button><button type="button" class="b3" id="whCopy" disabled>העתק</button></div>
@@ -349,14 +351,25 @@ body.ovl{overflow:hidden}
 /* windows in the middle of the screen, the app dimmed behind */
 .desk details.plan[open]{inset:calc(var(--hdr,90px) + 18px) max(24px,calc((100vw - 1100px) / 2)) 24px;border-radius:20px;padding:0 24px 24px;box-shadow:0 0 0 100vmax #0007,0 20px 60px #0008}
 .desk details.plan[open]>summary{margin:0 -24px;padding:10px 24px;height:66px;border-radius:20px 20px 0 0}
-.desk #whBox[open]{padding:0 24px;overflow:hidden}
-.desk #whBox[open] .whIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:24px;height:calc(100vh - var(--hdr,90px) - 42px - 66px)}
-.desk #whBox[open] #whMapWrap{grid-column:2;grid-row:1/3;margin:14px 0 0;min-height:0}
-.desk #whBox[open] #whMap{flex:1;height:auto;min-height:0}
-.desk #whBox[open] .whTop{grid-column:1;grid-row:1;position:static;margin:0;padding:6px 0 10px;background:var(--bg)}
 .desk #planBox[open]{inset-inline:max(24px,calc((100vw - 860px) / 2))}
-.desk #whBox[open] #whList{grid-column:1;grid-row:2/4;overflow-y:auto;min-height:0;padding-inline-end:6px}
-.desk #whBox[open] .whBot{grid-column:2;grid-row:3;position:static;align-self:end;margin:12px 0 16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;box-shadow:none}
+.desk #whBox[open]{inset:0;border-radius:0;box-shadow:none;padding:0 20px;overflow:hidden}
+.desk #whBox[open]>summary{margin:0 -20px;padding:10px 20px;border-radius:0}
+.desk #whBox[open] .whIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) minmax(0,2fr);column-gap:20px;height:calc(100vh - 66px);padding:0 0 16px}
+.desk #whBox[open] .whCol{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line);padding-inline-end:16px}
+.desk #whBox[open] .whTop{position:static;margin:0;padding:6px 0 10px;background:var(--bg)}
+.desk #whBox[open] .chips{flex-wrap:wrap;overflow:visible}
+.desk #whBox[open] #whList{flex:1;overflow-y:auto;min-height:0;padding-inline-end:6px}
+.desk #whBox[open] .whBot{grid-column:2;grid-row:1;position:static;align-self:stretch;overflow-y:auto;margin:14px 0 0;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;box-shadow:none;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"sum app" "note app" "btns wa";column-gap:20px;row-gap:8px;align-content:start}
+.desk #whBox[open] .whBot>#whSum{grid-area:sum;margin:0}
+.desk #whBox[open] .whBot>#whNote{grid-area:note}
+.desk #whBox[open] .whBot>#whAppBox{grid-area:app}
+.desk #whBox[open] .whBot #whAppBox .lbl2{margin-top:0!important}
+.desk #whBox[open] .whBot>.whBtns{grid-area:btns;margin-top:0!important}
+.desk #whBox[open] .whBot>#whWa{grid-area:wa;align-self:start}
+.desk #whBox[open] .whBot>#whWa>#whPhone{margin-top:0!important}
+.desk #whBox[open] #whMapWrap{grid-column:2;grid-row:2;margin:12px 0 0;min-height:0}
+.desk #whBox[open] #whMap{flex:1;height:auto;min-height:0}
 .desk .sheet{inset-inline:auto;left:50%;right:auto;transform:translateX(-50%);top:9vh;bottom:auto;width:min(620px,92vw);max-height:82vh;border-radius:18px;border-top:4px solid var(--yel);box-shadow:0 0 0 100vmax #0006,0 20px 60px #0008}
 .desk #toast{bottom:24px;inset-inline-start:auto;inset-inline-end:24px;width:min(420px,calc(100vw - 48px));margin:0}
 .desk .whBot #whToChips{flex-wrap:wrap}
@@ -377,6 +390,7 @@ body.ovl{overflow:hidden}
 #printArea caption{border:2px solid #000;border-bottom:0;padding:8px;font-size:26px;font-weight:700}
 #printArea th{font-size:18px;font-weight:700}
 #printArea td.nm{text-align:right;padding-inline-start:12px}
+#printArea td.no{font-weight:700;padding:7px 2px}
 #printArea tfoot td{font-weight:700;border-top:2.5px solid #000}
 #printArea .note{margin-top:14px;font-size:16px}
 /* a clear window in the middle of the screen, light or dark like the phone */
@@ -1716,17 +1730,17 @@ function whOrderSoon() {
 function whPrintHtml(order) {
   const ids = order || whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
   let pop = 0, sum = 0, cash = 0, chk = 0;
-  const rows = ids.map(id => {
+  const rows = ids.map((id, i) => {
     const p = places.get(id), q = W.sel[id] || 0, d = cleanDet(W.det[id]) || {};
     pop += q;
     if (d.amt) { sum += d.amt; if (d.pay === 'cash') cash += d.amt; if (d.pay === 'check') chk += d.amt; }
     const pay = [d.amt ? num(d.amt) : '', d.pay === 'check' ? "צ'ק" : d.pay === 'cash' ? 'מזומן' : ''].filter(Boolean).join(' ');
-    return `<tr><td class="nm">${esc(p.name)}</td><td>${esc(pay)}</td><td>${q || ''}</td><td>${esc(d.note || '')}</td></tr>`;
+    return `<tr><td class="no">${i + 1}</td><td class="nm">${esc(p.name)}</td><td>${esc(pay)}</td><td>${q || ''}</td><td>${esc(d.note || '')}</td></tr>`;
   }).join('');
   const split = cash && chk ? `<div style="font-size:13px;font-weight:400">מזומן ${num(cash)} · צ'קים ${num(chk)}</div>` : '';
-  return `<table><caption>דף יציאה</caption><colgroup><col style="width:27%"><col style="width:24%"><col style="width:22%"><col style="width:27%"></colgroup>`
-    + `<thead><tr><th>שם לקוח</th><th>תשלום</th><th>כמות פופקורן</th><th>הערות</th></tr></thead><tbody>${rows}</tbody>`
-    + `<tfoot><tr><td></td><td>${sum ? num(sum) : ''}${split}</td><td>${pop || ''}</td><td></td></tr></tfoot></table>`
+  return `<table><caption>דף יציאה</caption><colgroup><col style="width:6%"><col style="width:26%"><col style="width:22%"><col style="width:20%"><col style="width:26%"></colgroup>`
+    + `<thead><tr><th>#</th><th>שם לקוח</th><th>תשלום</th><th>כמות פופקורן</th><th>הערות</th></tr></thead><tbody>${rows}</tbody>`
+    + `<tfoot><tr><td></td><td></td><td>${sum ? num(sum) : ''}${split}</td><td>${pop || ''}</td><td></td></tr></tfoot></table>`
     + (W.note.trim() ? `<div class="note"><b>הערה:</b> ${esc(W.note.trim())}</div>` : '');
 }
 $('#whPrint').onclick = async () => {
@@ -1822,7 +1836,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 41;
+const APP_VER = 42;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
