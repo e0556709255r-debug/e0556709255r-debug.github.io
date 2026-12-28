@@ -18,13 +18,14 @@
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.js"></script>
 <script src="wzstyle.js"></script>
+<script>window.onerror=(m,u,l)=>{document.getElementById('msg').textContent+=' JSERR '+m+' @'+l;};</script>
 <script>
 const q = new URLSearchParams(location.search);
 const dark = q.get('dark') === '1';
 const G = { ofm: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', pm: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf' };
 maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true);
 const m = L.map('m', { zoomControl: false }).setView([+(q.get('lat') || 31.7835), +(q.get('lng') || 35.2075)], +(q.get('z') || 15));
-const gl = L.maplibreGL({ style: wzStyle(dark, G[q.get('g') || 'ofm']), attributionControl: false, interactive: false }).addTo(m);
+let gl; try { gl = L.maplibreGL({ style: wzStyle(dark, G[q.get('g') || 'ofm']), attributionControl: false, interactive: false }).addTo(m); } catch (e) { document.getElementById('msg').textContent += ' GLERR ' + e.message; }
 const pts = [[31.7880, 35.2020], [31.7862, 35.2071], [31.7838, 35.2109], [31.7805, 35.2084], [31.7810, 35.2030]];
 L.polyline(pts, { color: '#1a6fb0', weight: 11, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(m);
 L.polyline(pts, { color: '#3ec1f3', weight: 7, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(m);
@@ -36,7 +37,8 @@ L.marker(pts[3], { icon: ic('', '3') }).addTo(m);
 L.marker(pts[4], { icon: ic('fin', '🏁') }).addTo(m);
 L.marker([31.7850, 35.2090], { icon: L.divIcon({ className: '', html: '<div class="wzme"><svg viewBox="0 0 24 24"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z" fill="#fff"/></svg></div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(m);
 pts.forEach(p => L.circleMarker(p, { radius: 2, color: 'red' }).addTo(m));
-const map = gl.getMaplibreMap();
+if (gl) { const map = gl.getMaplibreMap();
 map.on('error', e => { document.getElementById('msg').textContent += ' ERR ' + (e.error && e.error.message); });
-map.on('idle', () => { document.getElementById('msg').textContent += ' idle'; });
+map.on('idle', () => { document.getElementById('msg').textContent += ' idle'; }); }
+document.getElementById('msg').textContent += ' webgl:' + !!document.createElement('canvas').getContext('webgl2') + ' L:' + typeof L.maplibreGL;
 </script></body></html>
