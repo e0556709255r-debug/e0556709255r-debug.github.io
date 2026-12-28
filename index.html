@@ -270,6 +270,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
 .qin{width:88px}
 .detb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:800;font-size:17px}
 .detb.on{background:#dff3e4;border:2px solid #22a052;color:#14532d}
+.detb.plus{font-size:26px;font-weight:600;line-height:1}
 .detp{display:grid;gap:8px;padding:8px 4px 12px;border-bottom:1px solid var(--line);background:var(--card)}
 .detp .chips{padding:0}.detp .amt{width:110px;flex:none}.detp .dn{flex:1;min-width:0}
 .dsum{display:block;font-size:13px;color:var(--mute);font-weight:400}
@@ -1836,7 +1837,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 42;
+const APP_VER = 43;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2253,7 +2254,8 @@ function payTotals(ds) {
   return [c ? `מזומן ${money(c)}` : '', k ? `צ'קים ${money(k)}` : '', o ? `תשלום ${money(o)}` : ''].filter(Boolean).join(' · ');
 }
 // The ₪ button beside a chosen point, and the small panel it opens under it.
-function detBtn(pf, id, d, on) { return `<button type="button" class="detb${cleanDet(d) ? ' on' : ''}" data-${pf}detb="${esc(id)}" aria-label="תשלום והערה" title="תשלום והערה"${on ? '' : ' hidden'}>₪</button>`; }
+// in route planning the button shows "+" (add payment and note); in today's points it shows ₪
+function detBtn(pf, id, d, on) { return `<button type="button" class="detb${cleanDet(d) ? ' on' : ''}${pf === 'w' ? ' plus' : ''}" data-${pf}detb="${esc(id)}" aria-label="תשלום והערה" title="תשלום והערה"${on ? '' : ' hidden'}>${pf === 'w' ? '+' : '₪'}</button>`; }
 function detPanel(pf, id, d) {
   d = d || {};
   return `<div class="detp" data-${pf}det="${esc(id)}"><div class="chips">${[['', 'בלי תשלום'], ['cash', 'מזומן'], ['check', "צ'ק"]].map(([v, t]) => `<button type="button" class="chip" data-${pf}pay="${v}" aria-pressed="${(d.pay || '') === v}">${t}</button>`).join('')}</div>`
