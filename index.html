@@ -215,6 +215,7 @@ div.pick{cursor:default}div.pick>label{display:flex;gap:12px;align-items:center;
   <div id="routeOut"><p class="empty">טוען…</p></div>
   <div id="dkMap" class="dkmap" hidden></div>
   </div>
+  <button type="button" class="fab" data-act="addOpen" aria-label="הוספת נקודה למסלול" title="הוספת נקודה למסלול"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </details>
 <details id="msgBox" class="card plan">
   <summary id="msgSum0"><span>הודעות</span><button type="button" class="xbtn" data-close="msgBox" aria-label="סגור" title="סגור">×</button></summary>
@@ -433,7 +434,9 @@ body.ovl{overflow:hidden}
 }
 #printArea table{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}
 #printArea th,#printArea td{border:1.5px solid #000;padding:7px 8px;text-align:center;vertical-align:middle;word-wrap:break-word}
-#printArea caption{border:2px solid #000;border-bottom:0;padding:8px;font-size:26px;font-weight:700}
+#printArea caption{border:2px solid #000;border-bottom:0;padding:8px;font-size:26px;font-weight:700;overflow:hidden}
+#printArea .pqr{float:left;width:4.6cm;margin:-4px 0 0 4px;text-align:center;font-size:11px;font-weight:400;line-height:1.25}
+#printArea .pqr svg{display:block;width:4.6cm;height:4.6cm;margin:0 auto 2px}
 #printArea th{font-size:18px;font-weight:700}
 #printArea td.nm{text-align:right;padding-inline-start:12px}
 #printArea td.no{font-weight:700;padding:7px 2px}
@@ -468,6 +471,15 @@ body.ovl{overflow:hidden}
 .dlgBox .dup b{font-size:18px}.dlgBox .dup .row{margin-top:10px;gap:8px}.dlgBox .dup .row button{flex:1}
 .dlgBox .big{width:100%;margin-top:6px}.dlgBox .duo .big{margin-top:0}
 .dlgBox #resBody p:last-child{margin-bottom:14px}
+.dlgBox .cart{width:110px;height:156px;display:block;margin:0 auto 2px}
+.fab{position:fixed;left:18px;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:29;width:62px;height:62px;min-height:62px;padding:0;border-radius:50%;background:var(--yel);color:#16191e;border:0;box-shadow:0 6px 18px #0006;display:none;place-items:center}
+#runBox[open] .fab{display:grid}
+#runBox[open] #routeOut{padding-bottom:84px}
+.fab svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.plusic{font-size:22px;font-weight:700;line-height:0;vertical-align:-2px}
+.slot{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--card);margin-top:6px;cursor:pointer}
+.slot input{width:20px;height:20px;margin:0;flex:none;accent-color:#1a6fb0}
+#addSlots{max-height:38vh;overflow-y:auto}
 .dlgBox .shek{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--yel);color:#16191e;font:800 30px/1 Rubik,Arial,sans-serif}.dlgBox .cancel{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mute);font-weight:700}
 .ordb{flex:none;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-weight:700;font-size:17px}
 .ordb.on{background:var(--yel);border:2px solid var(--yel);color:#16191e}
@@ -506,17 +518,16 @@ body.ovl{overflow:hidden}
 .lvList li.dn .n{background:#0f7a4a;border-color:#0f7a4a;color:#fff}.lvList li.dn b{color:var(--mute)}
 .lvList li.nx .n{background:var(--yel)}
 .mk.me{width:20px;height:20px;border:3px solid #fff;background:#1a73e8;box-shadow:0 0 0 2px #1a73e8}
-.wzmap .mk:not(.me){--pc:#1a6fb0;position:relative;top:-25px;box-sizing:border-box;border-width:3px;border-color:var(--pc);background:#fff;color:#123553;box-shadow:0 2px 5px #0006}
-.wzmap .mk:not(.me)::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;border:7px solid transparent;border-top:11px solid var(--pc);border-bottom:0}
-.wzmap .mk.nx{--pc:#0b5c9e;background:#3ec1f3;color:#05263d;transform:scale(1.2);transform-origin:50% 42px}
-.wzmap .mk.dn{--pc:#8d97a3;background:#c3cad2;color:#fff}
-.wzmap .mk.sq{--pc:#178a4b;background:#2fc072;color:#fff;border-radius:50%}
-.wzmap .mk.fin{--pc:#262a31;background:#3a414d;color:#fff;border-radius:50%}
-.wzmap .mk.me{background:#3ec1f3;box-shadow:0 0 0 2px #1a6fb0,0 1px 5px #0006}
-.wzme{width:30px;height:30px;border-radius:50%;background:#3ec1f3;border:3px solid #fff;box-shadow:0 0 0 2px #1a6fb0,0 2px 6px #0006;display:grid;place-items:center;box-sizing:border-box}
-.wzme svg{width:16px;height:16px;transition:transform .3s}
-.wzmap .leaflet-container{background:#f3f1ec}
-@media (prefers-color-scheme:dark){.wzmap .leaflet-container{background:#1f2733}}
+.wzmap .mk:not(.me){--pc:#2fc6e8;position:relative;top:-25px;box-sizing:border-box;border-width:3px;border-color:#fff;background:var(--pc);color:#07384a;box-shadow:0 2px 6px #0005}
+.wzmap .mk:not(.me)::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;border:7px solid transparent;border-top:11px solid #fff;border-bottom:0;filter:drop-shadow(0 2px 1px #0003)}
+.wzmap .mk.nx{--pc:#7a3cf0;color:#fff;transform:scale(1.2);transform-origin:50% 42px}
+.wzmap .mk.dn{--pc:#b8bdc4;color:#fff}
+.wzmap .mk.sq,.wzmap .mk.fin{--pc:#2fc6e8;color:#07384a;border-radius:50%}
+.wzmap .mk.me{background:#2fc6e8;box-shadow:0 0 0 2px #fff,0 1px 5px #0006}
+.wzme{width:58px;height:58px;border-radius:50%;background:#9fb3c64d;display:grid;place-items:center}
+.wzme svg{width:34px;height:34px;transition:transform .3s;filter:drop-shadow(0 3px 2px #0004)}
+.wzmap .leaflet-container{background:#f3f4f3}
+@media (prefers-color-scheme:dark){.wzmap .leaflet-container{background:#1d232b}}
 .seg{gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:0 10px 10px 0}.seg button:last-child{border-radius:10px 0 0 10px}
 .seg button[aria-pressed=true]{background:var(--btn);color:#fff}
 </style>
@@ -529,6 +540,11 @@ body.ovl{overflow:hidden}
   <div class="row" style="justify-content:space-between"><b style="font-size:19px">הוספת נקודה למסלול</b><button type="button" class="b3 sm" data-act="addClose">סגור</button></div>
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
+  <div id="addWhere" class="ordch" hidden><b>איפה להכניס?</b>
+    <label class="och"><input type="radio" name="addPos" value="auto" checked><span><b>במקום הכי טוב</b><span class="mute">האפליקציה מכניסה איפה שהכי פחות מאריך את הדרך, בלי לשנות את שאר הסדר</span></span></label>
+    <label class="och"><input type="radio" name="addPos" value="man"><span><b>אני אבחר איפה</b><span class="mute" id="addManNote">בוחרים אחרי איזו עצירה</span></span></label>
+    <div id="addSlots" hidden></div>
+  </div>
   <div class="duo" style="margin-top:12px"><button type="button" class="b1" id="addGo" disabled>הוסף למסלול</button><button type="button" class="b3" data-act="addNew">מקום חדש שלא שמור</button></div>
 </div>
 <div id="shareSheet" class="sheet" hidden>
@@ -551,6 +567,27 @@ body.ovl{overflow:hidden}
   <div id="resBody"></div>
   <button type="button" class="b1 big" data-act="resGo">המשך במסלול</button>
   <button type="button" class="b3 big" data-act="resNew">מסלול חדש</button>
+</div></div>
+<div id="cartSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="cartT">
+  <svg class="cart" viewBox="0 0 120 170" aria-hidden="true">
+    <ellipse cx="60" cy="163" rx="46" ry="5" fill="#0000001f"/>
+    <path d="M38 38 L22 46" stroke="#23272e" stroke-width="6" stroke-linecap="round"/>
+    <rect x="40" y="16" width="8" height="112" rx="3" fill="#cfd5dc" stroke="#8d96a1" stroke-width="1.5"/>
+    <rect x="72" y="16" width="8" height="112" rx="3" fill="#cfd5dc" stroke="#8d96a1" stroke-width="1.5"/>
+    <rect x="43" y="70" width="3" height="56" fill="#ffffff8c"/><rect x="75" y="70" width="3" height="56" fill="#ffffff8c"/>
+    <rect x="30" y="6" width="60" height="15" rx="7.5" fill="#23272e"/>
+    <rect x="36" y="9" width="48" height="4" rx="2" fill="#4a515c"/>
+    <rect x="35" y="58" width="50" height="14" rx="4" fill="#e5484d"/>
+    <rect x="35" y="66" width="50" height="6" rx="3" fill="#c2363b"/>
+    <path d="M36 112 h14 v18 h-14z M70 112 h14 v18 h-14z" fill="#23272e"/>
+    <path d="M30 142 h60 l12 14 h-84z" fill="#cfd5dc" stroke="#8d96a1" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M44 146 h10 v6 h-12z M60 146 h10 l2 6 h-12z" fill="#a9b1bb"/>
+    <circle cx="29" cy="134" r="15" fill="#23272e"/><circle cx="29" cy="134" r="7" fill="#e5484d"/><circle cx="29" cy="134" r="2.5" fill="#23272e"/>
+    <circle cx="91" cy="134" r="15" fill="#23272e"/><circle cx="91" cy="134" r="7" fill="#e5484d"/><circle cx="91" cy="134" r="2.5" fill="#23272e"/>
+  </svg>
+  <h3 id="cartT">לא לשכוח את העגלה!</h3>
+  <p id="cartWho"></p>
+  <button type="button" class="b1 big" data-act="cartOk">לקחתי את העגלה ✓</button>
 </div></div>
 <div id="paySheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="payQ">
   <div class="ic"><span class="shek">₪</span></div><h3 id="payQ">איך משלמים?</h3>
@@ -1686,9 +1723,24 @@ function whText() {
   ids.forEach((id, i) => { const p = places.get(id), x = detLine(W.sel[id], W.det[id]); t += `${i + 1}. ${p.name}${x ? ` — ${x}` : ''}\n`; });
   t += `\nסה״כ ${ids.length} נקודות${pop ? ` · פופקורן ${pop}` : ''}${pays ? `\nלגבות: ${pays}` : ''}\n`;
   if (W.note.trim()) t += `📝 ${W.note.trim()}\n`;
-  const base = embedded || DEMO ? APP_URL : location.origin + location.pathname;
-  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${base}#p=${b64u(JSON.stringify(whItems(ids)))}`;
+  t += `\nלפתיחה באפליקציה מסלול חלוקה:\n${whLink(ids)}`;
   return t;
+}
+// the link that opens this planning in the app (WhatsApp, and the QR on the printed sheet)
+function whLink(ids) { return `${embedded || DEMO ? APP_URL : location.origin + location.pathname}#p=${b64u(JSON.stringify(whItems(ids)))}`; }
+// a QR code (SVG) for a link; '' when it cannot be made (no connection the first time, or too long)
+var qrP = null;
+function loadQR() {
+  if (window.qrcode) return Promise.resolve();
+  if (!qrP) qrP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = res; sc.onerror = () => { qrP = null; rej(); }; document.head.appendChild(sc); });
+  return qrP;
+}
+async function qrSvg(url) {
+  try { await Promise.race([loadQR(), new Promise((_, rej) => setTimeout(rej, 6000))]); } catch (e) { return ''; }
+  for (const lv of ['M', 'L']) {
+    try { const q = qrcode(0, lv); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); } catch (e) {} // margin: white around it, so phones can read it
+  }
+  return '';
 }
 function waPhone(v) {
   let d = String(v || '').replace(/\D/g, '');
@@ -1724,7 +1776,7 @@ document.addEventListener('keydown', e => {
 /* ---------- the phone's Back button closes the open window instead of leaving the app ----------
    Each window that opens adds a step to the browser history; Back takes the step and closes the top window.
    A window closed with its own button takes its step out again. */
-const LAYER_CLOSE = { paySheet: '[data-payk=any]', whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
+const LAYER_CLOSE = { cartSheet: '[data-act=cartOk]', paySheet: '[data-payk=any]', whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
 function openLayers() {
   const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
   ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
@@ -1852,7 +1904,7 @@ function whOrderSoon() {
   if ($('#whBox').open) drawWhMap(); // the points at once, the order when it is worked out
   whOrdT = setTimeout(async () => { if ($('#whBox').open) { await whOrder(); drawWhMap(); } }, 900);
 }
-function whPrintHtml(order) {
+function whPrintHtml(order, qr) {
   const ids = order || whIds(), num = n => n.toLocaleString('he-IL', { maximumFractionDigits: 2, useGrouping: false });
   let pop = 0, sum = 0, cash = 0, chk = 0;
   const rows = ids.map((id, i) => {
@@ -1863,7 +1915,7 @@ function whPrintHtml(order) {
     return `<tr><td class="no">${i + 1}</td><td class="nm">${esc(p.name)}</td><td>${esc(pay)}</td><td>${q || ''}</td><td>${esc(d.note || '')}</td></tr>`;
   }).join('');
   const split = cash && chk ? `<div style="font-size:13px;font-weight:400">מזומן ${num(cash)} · צ'קים ${num(chk)}</div>` : '';
-  return `<table><caption>דף יציאה</caption><colgroup><col style="width:6%"><col style="width:26%"><col style="width:22%"><col style="width:20%"><col style="width:26%"></colgroup>`
+  return `<table><caption>${qr ? `<div class="pqr">${qr}<span>סורקים — והמסלול נפתח באפליקציה</span></div>` : ''}דף יציאה</caption><colgroup><col style="width:6%"><col style="width:26%"><col style="width:22%"><col style="width:20%"><col style="width:26%"></colgroup>`
     + `<thead><tr><th>#</th><th>שם לקוח</th><th>תשלום</th><th>כמות פופקורן</th><th>הערות</th></tr></thead><tbody>${rows}</tbody>`
     + `<tfoot><tr><td></td><td></td><td>${sum ? num(sum) : ''}${split}</td><td>${pop || ''}</td><td></td></tr></tfoot></table>`
     + (W.note.trim() ? `<div class="note"><b>הערה:</b> ${esc(W.note.trim())}</div>` : '');
@@ -1874,7 +1926,8 @@ $('#whPrint').onclick = async () => {
   const key = whKey(), b = $('#whPrint');
   let order = whOrd.key === key && whOrd.ids;
   if (!order) { b.disabled = true; b.textContent = 'מחשב את הסדר…'; order = await whOrder(); b.disabled = false; b.textContent = '🖨 הדפס דף יציאה'; }
-  $('#printArea').innerHTML = whPrintHtml(order.filter(id => W.sel[id] != null && places.has(id)));
+  const ids2 = order.filter(id => W.sel[id] != null && places.has(id));
+  $('#printArea').innerHTML = whPrintHtml(ids2, await qrSvg(whLink(ids2)));
   try { window.print(); whMarkOut('print'); } catch (e) { toast('ההדפסה לא נפתחה כאן — נסה מהאפליקציה עצמה'); }
 };
 $('#whSend').onclick = () => {
@@ -1989,7 +2042,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 51;
+const APP_VER = 52;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2448,7 +2501,7 @@ async function drawLiveMap(d, nx) {
   if (lvLayers) lvLayers.remove();
   lvLayers = L.layerGroup().addTo(lvMap);
   const ll = st.map(x => [x.la, x.lo]);
-  L.polyline(ll, wzOn() ? { color: '#1a6fb0', weight: 5, opacity: 0.85, dashArray: '6 8' } : { color: '#262a31', weight: 5, opacity: 0.7, dashArray: '6 8' }).addTo(lvLayers);
+  L.polyline(ll, wzOn() ? { color: '#7a3cf0', weight: 5, opacity: 0.85, dashArray: '6 8' } : { color: '#262a31', weight: 5, opacity: 0.7, dashArray: '6 8' }).addTo(lvLayers);
   const icon = mkIcon;
   d.st.forEach((x, i) => { if (isFinite(x.la) && isFinite(x.lo)) L.marker([x.la, x.lo], { icon: icon(x.d ? 'dn' : i === nx ? 'nx' : '', x.d ? '✓' : String(i + 1)), zIndexOffset: i === nx ? 1000 : x.d ? -100 : 0 }).addTo(lvLayers).bindPopup(`<b>${i + 1}. ${esc(x.n)}</b><br>${x.d ? 'בוצע' : 'הגעה ~' + fmtT(x.e)}`); });
   if (d.pos) { L.marker([d.pos.la, d.pos.lo], { icon: icon('me', '', 20), zIndexOffset: 2000 }).addTo(lvLayers).bindPopup(`הנהג היה כאן ${ago(d.pos.t)}`); ll.push([d.pos.la, d.pos.lo]); }
@@ -2662,13 +2715,13 @@ function renderRoute() {
     h += `<div id="next"><div class="k">העצירה הבאה · ${nextI + 1} מתוך ${st.length}</div><h3>${esc(s.name)}${route.qty[s.id] ? `<span class="qty">פופקורן ${route.qty[s.id]}</span>` : ''}</h3>${payTxt(dd) ? `<div class="collect">לגבות: ${esc(payTxt(dd))}</div>` : ''}${dd && dd.note ? `<p class="nt">📝 ${esc(dd.note)}</p>` : ''}${s.note ? `<p class="nt">${esc(s.note)}</p>` : ''}${tl.rt ? `<div class="k">${nextI > 0 || route.startPt ? `נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? `${nextI > 0 || route.startPt ? ' · ' : ''}${winTxt(s)}` : ''}</div>` : `<div class="k">הגעה <span class="ltr">~${fmtT(tl.arr[nextI])}</span>${nextI > 0 || route.startPt ? ` · נסיעה ${fmtMin(s.tmin != null ? s.tmin : baseMin(s))}` : ''}${winTxt(s) ? ` · ${winTxt(s)}` : ''}</div>`}${tl.late[nextI] ? `<div class="warn">⚠ צפוי איחור של ${fmtMin(tl.late[nextI] / 60000)}</div>` : ''}
       ${rtLine(s, nextI, tl)}
       <div class="bar"><i style="width:${Math.round(doneN / st.length * 100)}%"></i></div><div class="k">${doneN} בוצעו</div>
-      <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button>${nextI === st.length - 1 ? '<button type="button" class="b1 finb" data-act="finish">🏁 סיום</button>' : ''}</div>${extraBtns(s.id, true) ? `<div class="row nxx" style="margin-top:8px">${extraBtns(s.id, true)}</div>` : ''}</div>`;
+      <div class="row" style="margin-top:12px"><a class="btn b1" href="${esc(waze(s))}" target="_blank" rel="noopener">נווט בוויז</a><a class="btn b3" href="${esc(gnav(s))}" target="_blank" rel="noopener">גוגל מפות</a><button type="button" class="b3" data-done="${esc(s.id)}">סיימתי כאן ✓</button></div>${extraBtns(s.id, true) ? `<div class="row nxx" style="margin-top:8px">${extraBtns(s.id, true)}</div>` : ''}</div>`;
     const rem = st.map((x, i) => ({ lat: x.lat, lng: x.lng, label: String(i + 1), done: route.done[x.id] })).filter(x => !x.done);
     if (endP) rem.push({ lat: endP.lat, lng: endP.lng, label: 'סיום' });
     const ch = chunks(rem, 9);
     h += '<div class="glinks">' + ch.map((c, i) => `<a class="btn b3" href="${esc(c.u)}" target="_blank" rel="noopener">${ch.length === 1 ? (doneN ? 'כל ההמשך בגוגל מפות' : 'כל המסלול בגוגל מפות') : `גוגל מפות · עצירות ${esc(c.a)}–${esc(c.b)}`}</a>`).join('') + '</div>';
   }
-  h += `<div class="row r3"><button type="button" class="b2" data-act="addOpen">הוסף נקודה</button>${canGPS && st.length - doneN > 1 ? '<button type="button" class="b3" data-act="reopt">סדר מהמיקום שלי</button>' : ''}<button type="button" class="sqb2 b3" data-act="map" aria-label="המסלול על המפה" title="המסלול על המפה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>`;
+  h += `<div class="row r3"><button type="button" class="b2" data-act="addOpen"><span class="plusic" aria-hidden="true">+</span> הוסף נקודה</button>${canGPS && st.length - doneN > 1 ? '<button type="button" class="b3" data-act="reopt">סדר מהמיקום שלי</button>' : ''}<button type="button" class="sqb2 b3" data-act="map" aria-label="המסלול על המפה" title="המסלול על המפה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>`;
 
   h += '<ol id="stops">';
   if (route.startPt) h += `<li><span class="num sq">יציאה</span><div><div class="nm">${esc(route.startPt.name)}</div></div></li>`;
@@ -3204,16 +3257,31 @@ async function replan(rem) {
 }
 function stopOf(p) { return { id: p.id, name: p.name, note: p.note || '', lat: p.lat, lng: p.lng, open: p.open || '', close: p.close || '' }; }
 const clone = o => JSON.parse(JSON.stringify(o));
-async function addStops(ps) {
+// new stops go into the stops still ahead: where they add the least driving (the rest keep their order), or at `pos` that he chose
+async function addStops(ps, pos) {
   if (S.busy || !ps.length) return;
   S.busy = true;
   const old = clone(route);
-  toast('מחשב את הסדר מחדש…');
+  toast('מכניס את הנקודה למסלול…');
   try {
     const have = new Set(route.stops.map(s => s.id));
-    const rem = route.stops.filter(s => !route.done[s.id]);
+    const add = ps.filter(p => !have.has(p.id)).map(stopOf);
     route.sel = [...new Set([...route.sel, ...ps.map(p => p.id)])];
-    await replan([...rem, ...ps.filter(p => !have.has(p.id)).map(stopOf)]);
+    const done = route.stops.filter(s => route.done[s.id]), back = !!(route.retLeg && route.endPt), last = done[done.length - 1];
+    const origin = last ? { name: last.name, lat: last.lat, lng: last.lng } : route.startPt;
+    let seq = route.stops.filter(s => !route.done[s.id]);
+    const t0 = done.length ? Date.now() : route.depAt || Date.now();
+    if (pos != null && add.length === 1) seq.splice(Math.max(0, Math.min(pos, seq.length)), 0, add[0]);
+    else for (const a of add) seq = insertCheap(origin, seq, back ? route.endPt : null, a, t0);
+    const L = await legsFor(origin || null, seq, back ? route.endPt : null);
+    route.stops = [...done, ...withLegs(seq, L.legs)];
+    if (back) route.retLeg = L.ret;
+    route.mode = L.mode;
+    saveRoute();
+    renderAll();
+    etaSoon(0, true);
+    const k = add.length ? seq.findIndex(x => x.id === add[0].id) : -1;
+    if (add.length === 1 && k >= 0) { toast(`נוסף: ${add[0].name} — ${k === 0 ? 'העצירה הבאה' : 'אחרי ' + seq[k - 1].name}`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); }); return; }
     toast(ps.length > 1 ? `נוספו ${ps.length} נקודות — הסדר עודכן` : `נוסף: ${ps[0].name} — הסדר עודכן`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
   } catch (e) { toast(e.message || 'החישוב נכשל'); }
   finally { S.busy = false; }
@@ -3230,6 +3298,26 @@ async function removeStop(id) {
   } catch (e) { toast(e.message || 'החישוב נכשל'); }
   finally { S.busy = false; }
 }
+// where the new stop goes: the best place, or a place he picks among the stops still ahead
+function renderAddWhere() {
+  const rem = route.stops.filter(s => !route.done[s.id]);
+  $('#addWhere').hidden = !S.addSel.size || !rem.length;
+  if ($('#addWhere').hidden) return;
+  const man = (document.querySelector('input[name=addPos]:checked') || {}).value === 'man', one = S.addSel.size === 1;
+  $('#addManNote').textContent = one ? 'בוחרים אחרי איזו עצירה' : 'לנקודה אחת בכל פעם';
+  document.querySelector('input[name=addPos][value=man]').disabled = !one;
+  if (!one && man) document.querySelector('input[name=addPos][value=auto]').checked = true;
+  const show = man && one;
+  $('#addSlots').hidden = !show;
+  if (!show) return;
+  const cur = S.addSlot != null && S.addSlot <= rem.length ? S.addSlot : rem.length;
+  $('#addSlots').innerHTML = [`<label class="slot"><input type="radio" name="addSlot" value="0"${cur === 0 ? ' checked' : ''}><span>ראשונה — לפני <b>${esc(rem[0].name)}</b></span></label>`]
+    .concat(rem.map((s, i) => `<label class="slot"><input type="radio" name="addSlot" value="${i + 1}"${cur === i + 1 ? ' checked' : ''}><span>${i === rem.length - 1 ? 'אחרונה — ' : ''}אחרי <b>${esc(s.name)}</b></span></label>`)).join('');
+}
+$('#addWhere').addEventListener('change', e => {
+  if (e.target.name === 'addSlot') S.addSlot = +e.target.value;
+  else renderAddWhere();
+});
 function renderAdd() {
   const inRoute = new Set(route.stops.map(s => s.id));
   const list = filt($('#qA').value, '').filter(p => !inRoute.has(p.id));
@@ -3238,6 +3326,7 @@ function renderAdd() {
     : `<p class="empty">${places.size ? 'לא נמצאו מקומות שמורים נוספים' : 'אין עדיין מקומות שמורים'}</p>`;
   $('#addGo').disabled = !S.addSel.size;
   $('#addGo').textContent = S.addSel.size > 1 ? `הוסף ${S.addSel.size} למסלול` : 'הוסף למסלול';
+  renderAddWhere();
 }
 // Back after a long break (over two hours away): carry on with the open route, or start a new one.
 const SEENK = 'deliv-seen', AWAY = 2 * 3600e3;
@@ -3397,7 +3486,9 @@ function dlyHtml(m) {
   return `<span class="dly${m < 0 ? ' ok' : ''}" title="${m > 0 ? 'איחור' : 'הקדמה'} מול התכנון"><bdi dir="ltr">${m > 0 ? '+' : '−'}${x[1]}</bdi> ${x[2]}</span>`;
 }
 var rtBusy = false;
-async function rtTick(force) {
+// every 2 minutes (and when the app comes back): where he is by GPS — free. Google's time to the next stop: only after
+// "סיימתי כאן" (g) or when 40 minutes passed since Google was last asked.
+async function rtTick(force, g) {
   if (!rtActive() || document.hidden || rtBusy || S.ordList) return;
   if (!force && S.rt && Date.now() - S.rt.t < 100000) return;
   rtBusy = true;
@@ -3417,11 +3508,11 @@ async function rtTick(force) {
         if (!route.arrAt[s.id]) { route.arrAt[s.id] = Date.now(); saveRoute(); }
         S.rt = { t: Date.now(), mins: 0, src: 'gps' };
       } else {
-        let mins = null;
+        let mins = null, src = 'gps';
         const key = mkey();
-        if (key && !embedded) { try { mins = await gLeg(pos, s, Date.now(), key); } catch (e) {} }
-        if (mins == null) mins = hav(pos, s) * 1.3 * rush(Date.now()) * cal();
-        S.rt = { t: Date.now(), mins, src: mins != null && key ? 'google' : 'gps' };
+        if (key && !embedded && (g || gDue())) { gMark(); try { mins = await gLeg(pos, s, Date.now(), key); if (mins != null) src = 'google'; } catch (e) {} }
+        if (mins == null) mins = hav(pos, s) * 1.3 * rush(Date.now()) * cal(); // the estimate, learned from Google's times
+        S.rt = { t: Date.now(), mins, src };
       }
     } else S.rt = { t: Date.now(), mins: null, src: 'time' };
     renderRoute();
@@ -3429,6 +3520,7 @@ async function rtTick(force) {
   } finally { rtBusy = false; }
 }
 setInterval(() => rtTick(), 2 * 60000);
+setInterval(() => { if (!document.hidden && route.stops.length && rtActive() && gDue() && mkey()) etaSoon(0, true); }, 60000); // the 40-minute refresh
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => rtTick(true), 800); });
 async function gLeg(a, b, t, key) {
   const body = { origin: { location: { latLng: { latitude: +a.lat, longitude: +a.lng } } }, destination: { location: { latLng: { latitude: +b.lat, longitude: +b.lng } } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE' };
@@ -3446,10 +3538,18 @@ async function gLeg(a, b, t, key) {
 }
 // Works out each leg's driving time for the hour you will be on it: Google's traffic forecast when there is a key, else an estimate.
 let etaRun = 0, etaTimer = 0;
-function etaSoon(ms) { clearTimeout(etaTimer); etaTimer = setTimeout(computeEta, ms == null ? 700 : ms); }
+/* Google's traffic times cost API calls (the free quota): they are asked for when he plans, adds or reorders,
+   after "סיימתי כאן", and otherwise at most every 40 minutes. In between: the estimate, learned from Google's last times. */
+const GATK = 'deliv-g-at', G_EVERY = 40 * 60000;
+const gDue = () => Date.now() - (+lsGet(GATK) || 0) >= G_EVERY;
+const gMark = () => lsSet(GATK, String(Date.now()));
+// every call comes from something he did (planned, added, reordered, a stop done, a new departure time): Google is asked
+function etaSoon(ms, g = true) { if (g) S.gForce = true; clearTimeout(etaTimer); etaTimer = setTimeout(computeEta, ms == null ? 700 : ms); }
 async function computeEta() {
   const st = route.stops;
   if (!st.length) return;
+  const useG = !!(S.gForce || gDue());
+  S.gForce = false;
   const run = ++etaRun, dw = dwellMin() * 60000;
   const legs = [];
   let t = route.depAt || route.at || Date.now(), prev = route.startPt;
@@ -3463,7 +3563,11 @@ async function computeEta() {
   if (route.retLeg && route.endPt) legs.push({ from: prev, to: route.endPt, t, est: baseMin(route.retLeg) * rush(t) * cal(), end: true });
   let src = 'est', err = null;
   const key = mkey();
-  if (key && !embedded) {
+  if (key && !embedded && !useG && route.etaSrc === 'google') { // not now: keep Google's times from last time for the legs ahead
+    legs.forEach(l => { const v = l.end ? route.retLeg && route.retLeg.tmin : l.to.tmin; if (v != null) l.g = v; });
+    src = 'google';
+  } else if (key && !embedded) {
+    gMark();
     S.etaBusy = true;
     renderEta();
     try {
@@ -3695,13 +3799,13 @@ function routeLayers(m, old, fit) {
 // orange highways, Hebrew names. Free vector tiles from OpenFreeMap (no key, no limits).
 function wzStyle(dark) {
   const C = dark ? {
-    bg: '#1f2733', park: '#24382f', wood: '#233528', water: '#17304a', wline: '#1d3a57', bld: '#2a3442', bldL: '#323e4e',
-    minor: '#3a4657', minorC: '#2b3442', sec: '#53617a', secC: '#2f394a', pri: '#8a7538', priC: '#5c4e25',
-    mw: '#b0782c', mwC: '#6e4b1c', rail: '#46505e', txt: '#e3e8ef', halo: '#1f2733', town: '#ffffff', sub: '#aab4c2', hn: '#8f9bab'
+    bg: '#1d232b', park: '#1e3a2b', wood: '#1c3528', water: '#15304a', wline: '#1b3a57', bld: '#29303a', bldL: '#29303a',
+    minor: '#39414c', minorC: '#2c333c', sec: '#444e5a', secC: '#313943', pri: '#4e5966', priC: '#363f4a',
+    mw: '#5a6673', mwC: '#3d4651', rail: '#3f4752', txt: '#d3d9e1', halo: '#1d232b', town: '#ffffff', sub: '#9aa4b1', hn: '#8f9bab', ref: '#c7372e'
   } : {
-    bg: '#f3f1ec', park: '#d3ecc4', wood: '#cfe6c0', water: '#a9d8f5', wline: '#8fcaf0', bld: '#e6e2da', bldL: '#d9d4ca',
-    minor: '#ffffff', minorC: '#d5d1c9', sec: '#fffbe6', secC: '#e0d6a8', pri: '#ffe27a', priC: '#e0b93c',
-    mw: '#ffb84d', mwC: '#d98b1f', rail: '#c8c4bc', txt: '#3b4150', halo: '#ffffff', town: '#1f2430', sub: '#6d7482', hn: '#8a8f99'
+    bg: '#f3f4f3', park: '#c1efca', wood: '#cbf1d2', water: '#a9d9f3', wline: '#8ccbf0', bld: '#dfe1e4', bldL: '#d6d9dc',
+    minor: '#cdd0d4', minorC: '#babec3', sec: '#c5c9ce', secC: '#aeb3b9', pri: '#bdc2c8', priC: '#a4aab1',
+    mw: '#b2b8bf', mwC: '#979fa7', rail: '#c3c6ca', txt: '#3e434b', halo: '#f3f4f3', town: '#2a2e34', sub: '#6b717a', hn: '#7d838c', ref: '#e0352b'
   };
   const nm = ['coalesce', ['get', 'name:he'], ['get', 'name']];
   const z = (...a) => ['interpolate', ['exponential', 1.5], ['zoom'], ...a];
@@ -3734,7 +3838,7 @@ function wzStyle(dark) {
       { id: 'lu', type: 'fill', source: 'o', 'source-layer': 'landuse', filter: cls('cemetery', 'pitch', 'stadium', 'grass', 'recreation_ground', 'playground'), paint: { 'fill-color': C.park, 'fill-opacity': 0.7 } },
       { id: 'water', type: 'fill', source: 'o', 'source-layer': 'water', filter: notTun, paint: { 'fill-color': C.water } },
       { id: 'wway', type: 'line', source: 'o', 'source-layer': 'waterway', filter: notTun, paint: { 'line-color': C.wline, 'line-width': z(10, 0.5, 16, 3, 20, 8) } },
-      { id: 'bld', type: 'fill', source: 'o', 'source-layer': 'building', minzoom: 14.5, paint: { 'fill-color': C.bld, 'fill-outline-color': C.bldL, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 1] } },
+      { id: 'bld', type: 'fill', source: 'o', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': C.bld, 'fill-outline-color': C.bldL, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, 1] } },
       lines('rail', ['all', cls('rail', 'transit'), notTun], C.rail, z(10, 0.5, 16, 2, 20, 4), { 'line-dasharray': [3, 2] }),
       ...road('svc', ['all', isLine, cls('service', 'track')], C.minor, C.minorC, 14),
       ...road('minor', ['all', isLine, cls('minor')], C.minor, C.minorC, 12),
@@ -3743,12 +3847,12 @@ function wzStyle(dark) {
       ...road('mw', cls('motorway'), C.mw, C.mwC, 5),
       { id: 'rd_name', type: 'symbol', source: 'o', 'source-layer': 'transportation_name', minzoom: 13,
         filter: cls('minor', 'secondary', 'tertiary', 'primary', 'trunk', 'service'),
-        layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 17, 14], 'text-padding': 4 },
+        layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 17, 14.5], 'text-padding': 4 },
         paint: { 'text-color': C.txt, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
       { id: 'mw_ref', type: 'symbol', source: 'o', 'source-layer': 'transportation_name', minzoom: 8,
         filter: ['all', cls('motorway', 'trunk', 'primary'), ['has', 'ref']],
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 400, 'text-field': ['get', 'ref'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-rotation-alignment': 'viewport' },
-        paint: { 'text-color': dark ? '#1f2733' : '#ffffff', 'text-halo-color': C.mwC, 'text-halo-width': 3 } },
+        paint: { 'text-color': '#ffffff', 'text-halo-color': C.ref, 'text-halo-width': 3.2 } },
       { id: 'hn', type: 'symbol', source: 'o', 'source-layer': 'housenumber', minzoom: 17,
         layout: { 'text-field': ['get', 'housenumber'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
         paint: { 'text-color': C.hn, 'text-halo-color': C.halo, 'text-halo-width': 1 } },
@@ -3814,7 +3918,7 @@ function mkIcon(cls, html, sz) {
 // the route along the roads: Waze blue, or the usual dark road with a yellow lane
 function routeLine(ll, grp, thin) {
   const ls = wzOn()
-    ? [L.polyline(ll, { color: '#1a6fb0', weight: thin ? 9 : 11, opacity: 1 }), L.polyline(ll, { color: '#3ec1f3', weight: thin ? 5.5 : 7, opacity: 1 })]
+    ? [L.polyline(ll, { color: '#45189c', weight: thin ? 9 : 11, opacity: 1 }), L.polyline(ll, { color: '#7a3cf0', weight: thin ? 5.5 : 7, opacity: 1 })]
     : [L.polyline(ll, { color: '#262a31', weight: thin ? 7 : 9, opacity: thin ? 0.8 : 0.85 }), L.polyline(ll, { color: '#ffc21a', weight: thin ? 2 : 2.5, dashArray: '8 10' })];
   ls.forEach(l => l.addTo(grp));
   return g => ls.forEach(l => l.setLatLngs(g));
@@ -3822,7 +3926,7 @@ function routeLine(ll, grp, thin) {
 function meMarker(c) {
   if (!wzOn()) return L.circleMarker([c.latitude, c.longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 });
   const rot = isFinite(c.heading) && c.heading !== null ? ` style="transform:rotate(${Math.round(c.heading)}deg)"` : '';
-  return L.marker([c.latitude, c.longitude], { zIndexOffset: 3000, icon: L.divIcon({ className: '', html: `<div class="wzme"><svg viewBox="0 0 24 24"${rot}><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5z" fill="#fff"/></svg></div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }) });
+  return L.marker([c.latitude, c.longitude], { zIndexOffset: 3000, icon: L.divIcon({ className: '', html: `<div class="wzme"><svg viewBox="0 0 24 24"${rot}><path d="M12 3 21 19.5 12 16 3 19.5z" fill="#1ec2dc" stroke="#e9fbff" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 19.5 12 16 21 19.5 12 17.8z" fill="#0f8ea6"/></svg></div>`, iconSize: [58, 58], iconAnchor: [29, 29], popupAnchor: [0, -22] }) });
 }
 // after the look changes: new map pictures, pins and lines on every map that is open
 function restyleMaps() {
@@ -3931,7 +4035,7 @@ document.addEventListener('click', e => {
     updRet();
     openAdd();
   } else if (d.act === 'addPlace') { if (!$('#addBox').open) { resetForm(); S.returnTo = null; updRet(); } openAdd(); }
-  else if (d.act === 'addOpen') { S.addSel = new Set(); $('#qA').value = ''; renderAdd(); $('#addSheet').hidden = false; }
+  else if (d.act === 'addOpen') { S.addSel = new Set(); S.addSlot = null; $('#qA').value = ''; document.querySelector('input[name=addPos][value=auto]').checked = true; renderAdd(); $('#addSheet').hidden = false; }
   else if (d.act === 'addClose') $('#addSheet').hidden = true;
   else if (d.act === 'setClose') $('#setSheet').hidden = true;
   else if (d.act === 'nvClose') $('#navSheet').hidden = true;
@@ -4003,7 +4107,9 @@ document.addEventListener('click', e => {
     S.rt = null;
     saveRoute();
     renderRoute();
-    if (rtActive()) { etaSoon(1500); setTimeout(() => rtTick(true), 2500); }
+    if (!was) { const st = route.stops.find(x => x.id === d.done); $('#cartWho').textContent = st ? `סיימת ב${st.name}` : ''; $('#cartSheet').hidden = false; }
+    // a stop done: now (and only now, or every 40 minutes) the times are worked out again with Google
+    if (!was && route.stops.length) { etaSoon(1500, true); setTimeout(() => rtTick(true, true), 2500); }
   } else if (d.a !== undefined) {
     if (b.closest('#areaP')) { S.areaP = d.a; renderPlaces(); } else { S.areaR = d.a; renderPicker(); }
   } else if (d.act === 'reopt') reopt();
@@ -4020,6 +4126,7 @@ document.addEventListener('click', e => {
     renderRoute();
   } else if (d.act === 'new') resetDay();
   else if (d.act === 'finish') finishRoute();
+  else if (d.act === 'cartOk') $('#cartSheet').hidden = true;
 });
 $('#addList').addEventListener('change', e => {
   const id = e.target.dataset.aid;
@@ -4027,12 +4134,16 @@ $('#addList').addEventListener('change', e => {
   if (e.target.checked) S.addSel.add(id); else S.addSel.delete(id);
   $('#addGo').disabled = !S.addSel.size;
   $('#addGo').textContent = S.addSel.size > 1 ? `הוסף ${S.addSel.size} למסלול` : 'הוסף למסלול';
+  renderAddWhere();
 });
 $('#qA').oninput = renderAdd;
 $('#addGo').onclick = () => {
   const ps = [...S.addSel].map(id => places.get(id)).filter(Boolean);
+  const man = (document.querySelector('input[name=addPos]:checked') || {}).value === 'man' && ps.length === 1;
+  const rem = route.stops.filter(s => !route.done[s.id]);
+  const pos = man ? (S.addSlot != null && S.addSlot <= rem.length ? S.addSlot : rem.length) : null;
   $('#addSheet').hidden = true;
-  addStops(ps);
+  addStops(ps, pos);
 };
 $('#photoIn').onchange = e => readPhotos(e.target.files);
 $('#setBtn').onclick = () => DEMO ? demoNo('בגרסה המלאה: מפתחות לקריאת תמונות ולפקקים, הבית, וגיבוי') : openSettings();
