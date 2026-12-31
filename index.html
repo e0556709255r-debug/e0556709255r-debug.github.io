@@ -474,6 +474,7 @@ body.ovl{overflow:hidden}
 .dlgBox .dup b{font-size:18px}.dlgBox .dup .row{margin-top:10px;gap:8px}.dlgBox .dup .row button{flex:1}
 .dlgBox .big{width:100%;margin-top:6px}.dlgBox .duo .big{margin-top:0}
 .dlgBox #resBody p:last-child{margin-bottom:14px}
+.dlgBox .wab{background:#1fa855;color:#fff;font-weight:700}
 .dlgBox .cart{width:110px;height:156px;display:block;margin:0 auto 2px}
 .fab{position:fixed;left:18px;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:29;width:62px;height:62px;min-height:62px;padding:0;border-radius:50%;background:var(--yel);color:#16191e;border:0;box-shadow:0 6px 18px #0006;display:none;place-items:center}
 #runBox[open] .fab{display:grid}
@@ -591,6 +592,13 @@ body.ovl{overflow:hidden}
   <h3 id="cartT">לא לשכוח את העגלה!</h3>
   <p id="cartWho"></p>
   <button type="button" class="b1 big" data-act="cartOk">לקחתי את העגלה ✓</button>
+</div></div>
+<div id="callSheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="callT">
+  <div class="ic">📞</div><h3 id="callT"></h3>
+  <p><b class="ltr" id="callNum"></b></p>
+  <a class="btn b1 big" id="callTel" href="#">📞 חיוג</a>
+  <a class="btn big wab" id="callWa" href="#" target="_blank" rel="noopener">💬 הודעה בוואטסאפ</a>
+  <button type="button" class="b3 big" data-act="callClose">ביטול</button>
 </div></div>
 <div id="paySheet" class="dlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="payQ">
   <div class="ic"><span class="shek">₪</span></div><h3 id="payQ">איך משלמים?</h3>
@@ -1439,7 +1447,7 @@ function extraBtns(id, big) {
   const p = places.get(id);
   if (!p) return '';
   const cls = big ? 'btn b3' : 'btn b3 sm';
-  return `${p.phone ? `<a class="${cls} callb" href="tel:${esc(p.phone)}" aria-label="חייג ל${esc(p.name)}">📞 חייג</a>` : ''}${p.photo ? `<button type="button" class="${big ? 'b3' : 'b3 sm'}" data-photo="${esc(p.id)}" aria-label="תמונה של הכניסה">📷 תמונה</button>` : ''}`;
+  return `${p.phone ? `<button type="button" class="${cls} callb" data-call="${esc(p.id)}" aria-label="חיוג או הודעה בוואטסאפ ל${esc(p.name)}">📞 חייג</button>` : ''}${p.photo ? `<button type="button" class="${big ? 'b3' : 'b3 sm'}" data-photo="${esc(p.id)}" aria-label="תמונה של הכניסה">📷 תמונה</button>` : ''}`;
 }
 var PHC = 'maslul-photos', phMem = {};
 async function phCacheGet(id, t) {
@@ -1534,7 +1542,23 @@ async function openPhoto(id) {
   if ($('#photoView').hidden) return;
   $('#phBody').innerHTML = d ? `<img alt="הכניסה ל${esc(p.name)}" src="${d}">` : '<p class="mute">התמונה לא נטענה — בדוק את החיבור לאינטרנט.</p>';
 }
+// the call button: a small window with two choices — a phone call or a WhatsApp message
+function openCall(id) {
+  const p = places.get(id);
+  if (!p || !p.phone) return;
+  const wa = waPhone(p.phone);
+  $('#callT').textContent = p.name;
+  $('#callNum').textContent = fmtPhone(p.phone);
+  $('#callTel').href = 'tel:' + p.phone;
+  $('#callWa').href = wa ? 'https://wa.me/' + wa : '#';
+  $('#callWa').hidden = !wa;
+  $('#callSheet').hidden = false;
+}
 document.addEventListener('click', e => {
+  const c = e.target.closest('[data-call]');
+  if (c) { e.preventDefault(); openCall(c.dataset.call); return; }
+  if (e.target.closest('[data-act=callClose]') || e.target.id === 'callSheet') { $('#callSheet').hidden = true; return; }
+  if (e.target.closest('#callTel, #callWa')) { setTimeout(() => { $('#callSheet').hidden = true; }, 400); return; }
   const b = e.target.closest('[data-photo]');
   if (b) { e.preventDefault(); openPhoto(b.dataset.photo); return; }
   if (e.target.closest('[data-act=phClose]') || e.target.id === 'photoView') $('#photoView').hidden = true;
@@ -1779,7 +1803,7 @@ document.addEventListener('keydown', e => {
 /* ---------- the phone's Back button closes the open window instead of leaving the app ----------
    Each window that opens adds a step to the browser history; Back takes the step and closes the top window.
    A window closed with its own button takes its step out again. */
-const LAYER_CLOSE = { cartSheet: '[data-act=cartOk]', paySheet: '[data-payk=any]', whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
+const LAYER_CLOSE = { callSheet: '[data-act=callClose]', cartSheet: '[data-act=cartOk]', paySheet: '[data-payk=any]', whResSheet: '[data-act=whResGo]', photoView: '[data-act=phClose]', dupSheet: '[data-act=dupClose]', addSheet: '[data-act=addClose]', shareSheet: '[data-act=shareClose]', resumeSheet: '[data-act=resGo]', inSheet: '[data-act=inClose]', navSheet: '[data-act=nvClose]', pickSheet: '[data-act=pkClose]', setSheet: '[data-act=setClose]', sheet: '#sheetClose', mapSheet: '[data-act=mapClose]', liveView: '[data-act=lvClose]', planBox: '[data-close]', whBox: '[data-close]' };
 function openLayers() {
   const L = [...document.querySelectorAll('.dlg:not([hidden]), .sheet:not([hidden])')];
   ['#mapSheet', '#liveView'].forEach(q => { const e = $(q); if (e && !e.hidden) L.push(e); });
@@ -2049,7 +2073,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 55;
+const APP_VER = 56;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
