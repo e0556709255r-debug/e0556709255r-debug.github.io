@@ -474,6 +474,8 @@ body.ovl{overflow:hidden}
 .dlgBox .dup b{font-size:18px}.dlgBox .dup .row{margin-top:10px;gap:8px}.dlgBox .dup .row button{flex:1}
 .dlgBox .big{width:100%;margin-top:6px}.dlgBox .duo .big{margin-top:0}
 .dlgBox #resBody p:last-child{margin-bottom:14px}
+.fuelb{width:100%;margin-top:10px;justify-content:flex-start;gap:12px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--yel);text-align:start}
+.fuelb .fic{font-size:28px;line-height:1}.fuelb>span:last-child{display:grid;gap:1px}.fuelb b{font-size:17px}.fuelb>span:last-child>span{font-size:13px;color:var(--mute);font-weight:400}
 .dlgBox .wab{background:#1fa855;color:#fff;font-weight:700}
 .dlgBox .cart{width:110px;height:156px;display:block;margin:0 auto 2px}
 .fab{position:fixed;left:18px;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:29;width:62px;height:62px;min-height:62px;padding:0;border-radius:50%;background:var(--yel);color:#16191e;border:0;box-shadow:0 6px 18px #0006;display:none;place-items:center}
@@ -542,6 +544,7 @@ body.ovl{overflow:hidden}
 <div id="toast" role="status" hidden></div>
 <div id="addSheet" class="sheet" hidden>
   <div class="row" style="justify-content:space-between"><b style="font-size:19px">הוספת נקודה למסלול</b><button type="button" class="b3 sm" data-act="addClose">סגור</button></div>
+  <button type="button" class="fuelb" data-act="addFuel"><span class="fic" aria-hidden="true">⛽</span><span><b>דלק</b><span>התחנה הכי קרובה אליך — כעצירה הבאה</span></span></button>
   <input id="qA" type="search" placeholder="חיפוש במקומות השמורים" autocomplete="off" style="margin-top:10px">
   <div id="addList"></div>
   <div id="addWhere" class="ordch" hidden><b>איפה להכניס?</b>
@@ -2073,7 +2076,7 @@ window.addEventListener('hashchange', () => { const p = readPlanHash(); if (p) {
 /* ---------- keeping every phone on the newest version ----------
    The app asks the site which version is out (the number in sw.js). When there is a newer one,
    it reloads by itself as it opens or comes back to the screen; if he is in the middle of something, a green bar offers it. */
-const APP_VER = 56;
+const APP_VER = 57;
 function busyNow() {
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.sheet:not([hidden]), .dlg:not([hidden]), #liveView:not([hidden]), #mapSheet:not([hidden])') || !!S.busy;
@@ -2366,7 +2369,7 @@ async function shareOut(text) {
 }
 // Only the stops and their details: no home, no departure or arrival times.
 function routeShareText() {
-  const st = route.stops;
+  const st = route.stops.filter(x => !x.fuel);
   const day = new Date(route.depAt || route.at || Date.now());
   let t = `🚚 מסלול חלוקה — ${day.getDate()}.${day.getMonth() + 1}\n\n`;
   st.forEach((x, i) => { const d = detLine(route.qty[x.id], route.det[x.id]); t += `${i + 1}. ${route.done[x.id] ? '✓ ' : ''}${x.name}${d ? ' — ' + d : ''}\n`; });
@@ -3289,15 +3292,15 @@ async function replan(rem) {
 function stopOf(p) { return { id: p.id, name: p.name, note: p.note || '', lat: p.lat, lng: p.lng, open: p.open || '', close: p.close || '' }; }
 const clone = o => JSON.parse(JSON.stringify(o));
 // new stops go into the stops still ahead: where they add the least driving (the rest keep their order), or at `pos` that he chose
-async function addStops(ps, pos) {
+async function addStops(ps, pos, snap) {
   if (S.busy || !ps.length) return;
   S.busy = true;
-  const old = clone(route);
+  const old = snap || clone(route);
   toast('מכניס את הנקודה למסלול…');
   try {
     const have = new Set(route.stops.map(s => s.id));
-    const add = ps.filter(p => !have.has(p.id)).map(stopOf);
-    route.sel = [...new Set([...route.sel, ...ps.map(p => p.id)])];
+    const add = ps.filter(p => !have.has(p.id)).map(p => p.fuel ? { ...stopOf(p), fuel: true } : stopOf(p));
+    route.sel = [...new Set([...route.sel, ...ps.filter(p => places.has(p.id)).map(p => p.id)])];
     const done = route.stops.filter(s => route.done[s.id]), back = !!(route.retLeg && route.endPt), last = done[done.length - 1];
     const origin = last ? { name: last.name, lat: last.lat, lng: last.lng } : route.startPt;
     let seq = route.stops.filter(s => !route.done[s.id]);
@@ -3316,6 +3319,66 @@ async function addStops(ps, pos) {
     toast(ps.length > 1 ? `נוספו ${ps.length} נקודות — הסדר עודכן` : `נוסף: ${ps[0].name} — הסדר עודכן`, 'בטל', () => { route = normRoute(old); saveRoute(); renderAll(); });
   } catch (e) { toast(e.message || 'החישוב נכשל'); }
   finally { S.busy = false; }
+}
+/* ---------- fuel: the nearest station goes in as the next stop ----------
+   Stations come from OpenStreetMap (free, no key and no Google quota). Only stations with a Hebrew name
+   or of an Israeli chain are taken, so it never sends him to a station in a place Israelis may not enter. */
+const FUEL_BR = [[/\bpaz\b|פז/i, 'פז'], [/delek|דלק/i, 'דלק'], [/sonol|סונול/i, 'סונול'], [/dor ?alon|דור ?אלון|\balon\b|אלון/i, 'דור אלון'], [/\bten|טן/i, 'Ten'], [/yellow|ילו/i, 'ילו'], [/tapuz|תפוז/i, 'תפוז'], [/menta|מנטה/i, 'מנטה'], [/sadot|שדות/i, 'שדות']];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const isHeb = t => /[\u05d0-\u05ea]/.test(t || '');
+function fuelOf(e) {
+  const g = e.tags || {}, lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon;
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  const nm = g['name:he'] || (isHeb(g.name) ? g.name : '');
+  const br = (FUEL_BR.find(([re]) => re.test([g.brand, g.operator, g['brand:he'], g['name:en'], isHeb(g.name) ? '' : g.name].filter(Boolean).join(' '))) || [])[1] || '';
+  if (!nm && !br) return null; // no Hebrew name and not an Israeli chain: skip it
+  const city = isHeb(g['addr:city']) ? g['addr:city'] : '';
+  const label = nm && nm !== 'תחנת דלק' ? nm + (br && !nm.includes(br) ? ` (${br})` : '') : 'תחנת דלק' + (br ? ' ' + br : '') + (city ? ' ' + city : '');
+  return { id: 'fuel-' + e.type[0] + e.id, name: '⛽ ' + label, lat, lng, note: '', fuel: true };
+}
+async function fuelNear(pt, r) {
+  const q = `[out:json][timeout:20];nwr["amenity"="fuel"](around:${r},${pt.lat.toFixed(5)},${pt.lng.toFixed(5)});out center tags;`;
+  let err = null;
+  for (const u of OVERPASS) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+    try {
+      const res = await fetch(u + '?data=' + encodeURIComponent(q), { signal: ac.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      return (j.elements || []).map(fuelOf).filter(Boolean);
+    } catch (e) { err = e; } finally { clearTimeout(t); }
+  }
+  throw err || new Error('fuel');
+}
+// where he is now: the GPS if it answers quickly, else the last stop he finished, else the start
+async function herePos() {
+  if (canGPS) {
+    const g = await new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => res(null), { maximumAge: 20000, timeout: 12000, enableHighAccuracy: true }));
+    if (g) return { ...g, gps: true };
+  }
+  const done = route.stops.filter(s => route.done[s.id]), last = done[done.length - 1] || route.startPt;
+  return last ? { lat: +last.lat, lng: +last.lng, gps: false } : null;
+}
+async function addFuel() {
+  if (S.busy) return;
+  $('#addSheet').hidden = true;
+  toast('מחפש את תחנת הדלק הכי קרובה…');
+  try {
+    const me = await herePos();
+    if (!me) { toast('לא הצלחתי לדעת איפה אתה — בדוק שה-GPS דלוק'); return; }
+    let list = [];
+    for (const r of [6000, 25000, 60000]) { list = await fuelNear(me, r); if (list.length) break; }
+    if (!list.length) { toast('לא מצאתי תחנת דלק קרובה'); return; }
+    list.sort((a, b) => hav(me, a) - hav(me, b));
+    const f = list[0], ahead = route.stops.filter(s => !route.done[s.id]), same = s => s.fuel && (s.id === f.id || s.id.startsWith(f.id + '-'));
+    if (ahead.length && same(ahead[0])) { toast(f.name + ' כבר העצירה הבאה'); return; }
+    const snap = clone(route), old = ahead.find(same);
+    if (old) route.stops = route.stops.filter(s => s !== old); // it was further on: bring it to the front
+    else if (route.stops.some(same)) f.id += '-' + Date.now().toString(36); // he already filled up there today: a new stop
+    const km = hav(me, f);
+    await addStops([f], 0, snap);
+    if ($('#toast .tmsg')) $('#toast .tmsg').textContent += ` · ${km < 1 ? Math.round(km * 1000) + ' מ׳' : km.toFixed(1) + ' ק״מ'} ${me.gps ? 'ממך' : 'מהעצירה האחרונה'}`;
+  } catch (e) { toast('לא הצלחתי לחפש תחנות דלק — בדוק את החיבור לאינטרנט ונסה שוב'); }
 }
 async function removeStop(id) {
   if (S.busy) return;
@@ -4120,6 +4183,7 @@ document.addEventListener('click', e => {
   }
   else if (d.act === 'pkClose') pkClose(null);
   else if (d.act === 'setHome') chooseHome().then(() => { renderSettings(); renderPicker(); });
+  else if (d.act === 'addFuel') addFuel();
   else if (d.act === 'addNew') {
     $('#addSheet').hidden = true;
     resetForm();
@@ -4138,7 +4202,7 @@ document.addEventListener('click', e => {
     S.rt = null;
     saveRoute();
     renderRoute();
-    if (!was) { const st = route.stops.find(x => x.id === d.done); $('#cartWho').textContent = st ? `סיימת ב${st.name}` : ''; $('#cartSheet').hidden = false; }
+    if (!was && !(route.stops.find(x => x.id === d.done) || {}).fuel) { const st = route.stops.find(x => x.id === d.done); $('#cartWho').textContent = st ? `סיימת ב${st.name}` : ''; $('#cartSheet').hidden = false; }
     // a stop done: now (and only now, or every 40 minutes) the times are worked out again with Google
     if (!was && route.stops.length) { etaSoon(1500, true); setTimeout(() => rtTick(true, true), 2500); }
   } else if (d.a !== undefined) {
